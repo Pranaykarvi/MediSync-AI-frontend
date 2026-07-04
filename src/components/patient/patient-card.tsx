@@ -1,0 +1,79 @@
+'use client'
+
+import Link from 'next/link'
+import { User, ChevronRight } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { MonoValue } from '@/components/ui/MonoValue'
+import type { Patient } from '@/types/patient'
+
+interface PatientCardProps {
+  patient: Patient
+  href?: string
+  className?: string
+}
+
+export function PatientCard({ patient, href, className }: PatientCardProps) {
+  const content = (
+    <div
+      className={cn(
+        'group relative overflow-hidden rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-card transition-all duration-fast',
+        href && 'hover:border-primary/30 hover:shadow-elevated hover:-translate-y-0.5',
+        className
+      )}
+    >
+      <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-primary/5 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+      <div className="flex items-start gap-4">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-muted text-primary">
+          <User className="h-5 w-5" aria-hidden />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h3 className="truncate text-base font-semibold text-text-primary">{patient.name}</h3>
+              <MonoValue size="xs" color="muted" className="mt-0.5 block">
+                {patient.abhaId ?? patient.id}
+              </MonoValue>
+            </div>
+            <MonoValue size="xs" color="muted" className="shrink-0">
+              {patient.age}y · {patient.gender.charAt(0).toUpperCase()}
+            </MonoValue>
+          </div>
+          {patient.chronicConditions.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {patient.chronicConditions.slice(0, 3).map((c) => (
+                <span
+                  key={c}
+                  className="rounded-md border border-border-subtle bg-bg-elevated px-2 py-0.5 text-[11px] font-medium text-text-secondary"
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-3 text-xs text-text-muted">
+            <span>
+              Last visit:{' '}
+              {patient.lastVisit
+                ? new Date(patient.lastVisit).toLocaleDateString('en-IN')
+                : '—'}
+            </span>
+            <span className="font-medium text-text-secondary">{patient.totalCases} cases</span>
+          </div>
+        </div>
+        {href && (
+          <ChevronRight className="h-4 w-4 shrink-0 text-text-muted opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+        )}
+      </div>
+    </div>
+  )
+
+  if (href) {
+    return (
+      <Link href={href} aria-label={`View patient ${patient.name}`}>
+        {content}
+      </Link>
+    )
+  }
+
+  return content
+}

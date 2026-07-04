@@ -1,0 +1,488 @@
+'use client'
+
+import { use, useMemo, useState } from 'react'
+import Link from 'next/link'
+import {
+  Clock,
+  User,
+  FileText,
+  Image as ImageIcon,
+  Share2,
+  UserPlus,
+  Printer,
+  Download,
+  RefreshCw,
+} from 'lucide-react'
+import { TriageBadge } from '@/components/clinical/TriageBadge'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { MonoValue } from '@/components/ui/MonoValue'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { VitalsGrid } from '@/components/clinical/vitals-grid'
+import { AgentPulseRing } from '@/components/clinical/AgentPulseRing'
+import { AgentCard } from '@/components/clinical/AgentCard'
+import { DiagnosisCard } from '@/components/clinical/DiagnosisCard'
+import { InterAgentConsensus } from '@/components/clinical/inter-agent-consensus'
+import { RiskScorePanel } from '@/components/clinical/risk-score-panel'
+import { EvidenceTrail } from '@/components/clinical/evidence-trail'
+import { ConflictHighlight } from '@/components/clinical/conflict-highlight'
+import { useCase } from '@/hooks/useCases'
+import { vitalsToGrid, latestVitals } from '@/lib/clinical-utils'
+import { cn, formatRelativeTime, formatDate } from '@/lib/utils'
+import { AGENT_META } from '@/types/agent'
+import type { AgentId, AgentStatus } from '@/types/agent'
+import type { EvidenceItem, PipelineStatus } from '@/types/case'
+
+const TABS = [
+  'Overview',
+  'Differential',
+  'Evidence',
+  'Timeline',
+  'Medications',
+  'Documents',
+  'Notes',
+] as const
+
+type Tab = (typeof TABS)[number]
+
+function pipelineVariant(status: PipelineStatus) {
+  const map = {
+    idle: 'muted',
+    running: 'info',
+    complete: 'success',
+    error: 'danger',
+  } as const
+  return map[status]
+}
+
+function pipelineLabel(status: PipelineStatus): string {
+  const map: Record<PipelineStatus, string> = {
+    idle: 'Idle',
+    running: 'Running',
+    complete: 'Complete',
+    error: 'Error',
+  }
+  return map[status]
+}
+
+function buildTimeline(caseData: NonNullable<ReturnType<typeof useCase>['data']>) {
+  const events: { time: string; actor: string; description: string }[] = []
+
+  events.push({
+    time: formatRelativeTime(caseData.updatedAt),
+    actor: 'System',
+    description: `Case updated — pipeline ${caseData.pipelineStatus}`,
+  })
+
+  caseData.notes.forEach((note) => {
+    events.push({
+      time: formatRelativeTime(note.createdAt),
+      actor: note.authorName,
+      description: note.content.slice(0, 120) + (note.content.length > 120 ? '…' : ''),
+    })
+  })
+
+  caseData.vitals.forEach((v) => {
+    events.push({
+      time: formatRelativeTime(v.recordedAt),
+      actor: v.recordedBy,
+      description: `Vitals recorded — BP ${v.bpSystolic}/${v.bpDiastolic}, HR ${v.heartRate}, Temp ${v.temperatureCelsius}°C`,
+    })
+  })
+
+  caseData.uploadedDocuments.forEach((doc) => {
+    events.push({
+      time: formatRelativeTime(doc.uploadedAt),
+      actor: doc.uploadedBy,
+      description: `Document uploaded: ${doc.fileName}`,
+    })
+  })
+
+  events.push({
+    time: formatRelativeTime(caseData.createdAt),
+    actor: 'System',
+    description: 'Case created',
+  })
+
+  return events
+}
+
+function collectEvidence(
+  differential: NonNullable<ReturnType<typeof useCase>['data']>['differential']
+): EvidenceItem[] {
+  const seen = new Set<string>()
+  const items: EvidenceItem[] = []
+  for (const dx of differential) {
+    for (const ev of dx.supportingEvidence) {
+      if (!seen.has(ev.id)) {
+        seen.add(ev.id)
+        items.push(ev)
+      }
+    }
+  }
+  return items
+}
+
+export default function CaseDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
+  const { data: caseData, isLoading, isError } = useCase(id)
+  const [activeTab, setActiveTab] = useState<Tab>('Overview')
+
+  const agentStatuses = useMemo(() => {
+    if (!caseData) return undefined
+    const map: Partial<Record<AgentId, AgentStatus>> = {}
+    caseData.agentOutputs.forEach((o) => {
+      map[o.agentId] = o.status
+    })
+    return map
+  }, [caseData])
+
+  const timeline = useMemo(
+    () => (caseData ? buildTimeline(caseData) : []),
+    [caseData]
+  )
+
+  const evidenceItems = useMemo(
+    () => (caseData ? collectEvidence(caseData.differential) : []),
+    [caseData]
+  )
+
+  const latest = caseData ? latestVitals(caseData.vitals) : undefined
+  const agreementPct = caseData
+    ? Math.round(
+        caseData.interAgentAgreementScore <= 1
+          ? caseData.interAgentAgreementScore * 100
+          : caseData.interAgentAgreementScore
+      )
+    : 0
+
+  if (isLoading) {
+    return <LoadingSkeleton variant="page" />
+  }
+
+  if (isError || !caseData) {
+    return (
+      <EmptyState
+        title="Case not found"
+        description={`No case exists with ID ${id}.`}
+        action={{
+          label: 'Back to cases',
+          onClick: () => {
+            window.location.href = '/app/cases'
+          },
+        }}
+      />
+    )
+  }
+
+  const nlpSummary =
+    caseData.agentOutputs.find((o) => o.agentId === 'nlp')?.summary ?? caseData.clinicalNotes
+
+  const allDrugWarnings = caseData.differential.flatMap((d) => d.drugWarnings)
+
+  return (
+    <div className="flex h-[calc(100vh-4rem)] overflow-hidden bg-bg-base animate-fade-in">
+      {/* Left panel — 60% */}
+      <div className="flex w-[60%] min-w-0 flex-col overflow-hidden border-r border-border-subtle">
+        <header className="shrink-0 border-b border-border-subtle bg-gradient-to-r from-bg-surface to-bg-elevated/40 px-6 py-4">
+          <div className="mb-2 flex flex-wrap items-center gap-3">
+            <h1 className="text-xl font-bold tracking-tight text-text-primary">
+              {caseData.patientName ?? 'Unknown Patient'}
+            </h1>
+            <TriageBadge level={caseData.triageLevel} size="sm" />
+            <span className="rounded-md border border-border-subtle bg-bg-elevated px-2.5 py-0.5 text-xs font-medium text-text-secondary">
+              {caseData.department}
+            </span>
+            <StatusBadge
+              label={pipelineLabel(caseData.pipelineStatus)}
+              variant={pipelineVariant(caseData.pipelineStatus)}
+              size="sm"
+              dot
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
+            <MonoValue size="xs" color="muted">
+              {caseData.id}
+            </MonoValue>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3 w-3" aria-hidden />
+              Opened {formatDate(caseData.createdAt)}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <User className="h-3 w-3" aria-hidden />
+              {caseData.assignedDoctorName}
+            </span>
+          </div>
+        </header>
+
+        <nav
+          className="app-tabs shrink-0 overflow-x-auto bg-bg-surface px-6"
+          aria-label="Case workspace tabs"
+        >
+          {TABS.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={cn('app-tab whitespace-nowrap', activeTab === tab && 'app-tab-active')}
+              aria-selected={activeTab === tab}
+              role="tab"
+            >
+              {tab}
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex-1 overflow-y-auto p-6" role="tabpanel">
+          {activeTab === 'Overview' && (
+            <div className="space-y-6">
+              <div className="panel rounded-xl border border-warning/30 bg-gradient-to-br from-warning-muted/40 to-bg-surface p-5 shadow-card">
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                  Chief Complaint
+                </p>
+                <p className="text-sm font-medium leading-relaxed text-text-primary">{caseData.chiefComplaint}</p>
+              </div>
+
+              {latest && (
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+                    Latest Vitals
+                  </p>
+                  <VitalsGrid vitals={vitalsToGrid(latest)} compact />
+                </div>
+              )}
+
+              <div>
+                <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+                  Risk Scores
+                </p>
+                <RiskScorePanel scores={caseData.riskScores} />
+              </div>
+
+              <div className="card p-4">
+                <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-2">
+                  Clinical Summary (NLP)
+                </p>
+                <p className="text-sm text-text-secondary leading-relaxed">{nlpSummary}</p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'Differential' && (
+            <div className="space-y-4">
+              {caseData.differential.map((dx) => (
+                <DiagnosisCard key={dx.id} diagnosis={dx} />
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'Evidence' && <EvidenceTrail items={evidenceItems} />}
+
+          {activeTab === 'Timeline' && (
+            <div className="relative space-y-6 pl-6">
+              <div className="absolute left-2 top-0 bottom-0 w-px bg-border-subtle" aria-hidden />
+              {timeline.map((event, i) => (
+                <div key={i} className="relative">
+                  <span
+                    className="absolute -left-4 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-bg-base bg-primary"
+                    aria-hidden
+                  />
+                  <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                    <MonoValue size="xs" color="muted">
+                      {event.time}
+                    </MonoValue>
+                    <span className="text-xs font-medium text-text-secondary">{event.actor}</span>
+                  </div>
+                  <p className="text-sm text-text-primary">{event.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'Medications' && (
+            <div className="space-y-6">
+              {allDrugWarnings.length > 0 ? (
+                <div className="space-y-2">
+                  <p className="text-xs font-medium uppercase tracking-widest text-text-muted">
+                    Drug Warnings
+                  </p>
+                  {allDrugWarnings.map((w) => (
+                    <div
+                      key={w.id}
+                      className="rounded-lg border border-danger/30 bg-danger-muted p-3 text-sm text-danger"
+                    >
+                      <span className="font-medium">
+                        {w.drug1} + {w.drug2}
+                      </span>
+                      : {w.description}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-text-muted">No medication warnings flagged by agents.</p>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'Documents' && (
+            <div className="space-y-3">
+              {caseData.uploadedDocuments.length === 0 ? (
+                <p className="text-sm text-text-muted py-4 text-center">No documents uploaded.</p>
+              ) : (
+                caseData.uploadedDocuments.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="card flex items-start gap-4 p-4"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-bg-elevated">
+                      {doc.fileType === 'pdf' ? (
+                        <FileText className="h-5 w-5 text-info" aria-hidden />
+                      ) : (
+                        <ImageIcon className="h-5 w-5 text-warning" aria-hidden />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <MonoValue size="xs" className="block truncate font-medium text-text-primary">
+                        {doc.fileName}
+                      </MonoValue>
+                      <p className="text-xs text-text-muted mt-1">
+                        {doc.uploadedBy} · {formatRelativeTime(doc.uploadedAt)}
+                      </p>
+                      {doc.ocrText && (
+                        <p className="text-xs text-text-secondary mt-2 line-clamp-2">{doc.ocrText}</p>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {activeTab === 'Notes' && (
+            <div className="space-y-4">
+              {caseData.notes.length === 0 ? (
+                <p className="text-sm text-text-muted py-4 text-center">No clinical notes yet.</p>
+              ) : (
+                caseData.notes.map((note) => (
+                  <article key={note.id} className="card p-4">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-bg-elevated text-xs font-bold text-text-primary">
+                        {note.authorName
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')
+                          .slice(0, 2)}
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-text-primary">{note.authorName}</p>
+                        <p className="text-xs text-text-muted">{formatDate(note.createdAt, 'dd MMM yyyy, HH:mm')}</p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-text-secondary leading-relaxed">{note.content}</p>
+                  </article>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Right panel — 40% agent workspace */}
+      <aside
+        className="w-[40%] shrink-0 overflow-y-auto bg-bg-surface"
+        aria-label="Agent pipeline panel"
+      >
+        <div className="p-4 space-y-4">
+          <div className="flex flex-col items-center py-4">
+            <AgentPulseRing variant="workspace" agentStatuses={agentStatuses} />
+            <p className="mt-2 text-xs font-medium text-text-secondary">
+              {caseData.pipelineStatus === 'running'
+                ? 'Analysis in progress'
+                : caseData.pipelineStatus === 'complete'
+                  ? 'Analysis complete'
+                  : 'Pipeline idle'}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs font-medium uppercase tracking-widest text-text-muted px-1">
+              Agent Outputs
+            </p>
+            {caseData.agentOutputs.map((output) => (
+              <AgentCard key={output.agentId} output={output} />
+            ))}
+          </div>
+
+          <div className="card p-4 flex justify-center">
+            <InterAgentConsensus agreement={agreementPct} size="md" />
+          </div>
+
+          {caseData.conflicts.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium uppercase tracking-widest text-text-muted px-1">
+                Conflict Highlights
+              </p>
+              {caseData.conflicts.map((conflict) => {
+                const agentA = conflict.agent1Id as AgentId
+                const agentB = conflict.agent2Id as AgentId
+                return (
+                  <ConflictHighlight
+                    key={conflict.id}
+                    conflict={{
+                      id: conflict.id,
+                      agentA,
+                      agentALabel: AGENT_META[agentA]?.name ?? conflict.agent1Id,
+                      agentAPosition: conflict.agent1Claim,
+                      agentB,
+                      agentBLabel: AGENT_META[agentB]?.name ?? conflict.agent2Id,
+                      agentBPosition: conflict.agent2Claim,
+                      topic: conflict.conflictType.replace(/_/g, ' '),
+                      resolution: conflict.resolution,
+                    }}
+                  />
+                )
+              })}
+            </div>
+          )}
+
+          <div className="border-t border-border-subtle pt-4">
+            <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+              Quick Actions
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { label: 'Share Case', icon: Share2, href: undefined },
+                { label: 'Request Specialist', icon: UserPlus, href: undefined },
+                { label: 'Print Summary', icon: Printer, href: `/app/cases/${id}/print` },
+                { label: 'Export FHIR', icon: Download, href: undefined },
+                { label: 'Re-analyze', icon: RefreshCw, href: undefined },
+              ].map(({ label, icon: Icon, href }) =>
+                href ? (
+                  <Link
+                    key={label}
+                    href={href}
+                    className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
+                    aria-label={label}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">{label}</span>
+                  </Link>
+                ) : (
+                  <button
+                    key={label}
+                    type="button"
+                    className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
+                    aria-label={label}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">{label}</span>
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  )
+}

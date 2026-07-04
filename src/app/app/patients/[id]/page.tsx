@@ -1,0 +1,307 @@
+'use client'
+
+import { use, useMemo } from 'react'
+import Link from 'next/link'
+import { AlertTriangle, FileText } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { PatientHeader, HealthTimeline } from '@/components/patient'
+import { LabTrendSparkline } from '@/components/charts/lab-trend-sparkline'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { MonoValue } from '@/components/ui/MonoValue'
+import { usePatient } from '@/hooks/usePatients'
+import { useCases } from '@/hooks/useCases'
+import { getCaseById } from '@/lib/mock/cases'
+import { cn, formatDate, formatRelativeTime, formatConfidence } from '@/lib/utils'
+
+export default function PatientProfilePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
+  const { data: patient, isLoading: patientLoading, isError } = usePatient(id)
+  const { data: allCases, isLoading: casesLoading } = useCases()
+
+  const patientCases = useMemo(
+    () => (allCases ?? []).filter((c) => c.patientId === id),
+    [allCases, id]
+  )
+
+  const activeCases = useMemo(
+    () =>
+      patientCases.filter((c) => c.status === 'active' || c.status === 'critical'),
+    [patientCases]
+  )
+
+  const labTrends = useMemo(() => {
+    const fullCases = patientCases
+      .map((c) => getCaseById(c.id))
+      .filter(Boolean)
+    const plateletSeries: number[] = []
+    const glucoseSeries: number[] = []
+
+    fullCases.forEach((c) => {
+      c?.labResults.forEach((lab) => {
+        if (lab.name.toLowerCase().includes('platelet')) plateletSeries.push(lab.value)
+        if (lab.name.toLowerCase().includes('glucose')) glucoseSeries.push(lab.value)
+      })
+    })
+
+    return [
+      { label: 'Platelet count', unit: '/µL', data: plateletSeries, color: 'var(--agent-lab)' },
+      { label: 'Blood glucose', unit: 'mg/dL', data: glucoseSeries, color: 'var(--warning)' },
+    ].filter((s) => s.data.length > 0)
+  }, [patientCases])
+
+  const timelineEvents = useMemo(() => {
+    type TimelineEvent = {
+      id: string
+      timestamp: string
+      type: 'case_opened' | 'vitals' | 'lab' | 'diagnosis' | 'prescription' | 'note' | 'pipeline' | 'alert' | 'consult'
+      title: string
+      description?: string
+      actor?: string
+    }
+
+    const events: TimelineEvent[] = []
+
+    patientCases.forEach((c) => {
+      const full = getCaseById(c.id)
+      events.push({
+        id: `${c.id}-opened`,
+        timestamp: formatRelativeTime(c.createdAt),
+        type: 'case_opened',
+        title: `Case opened — ${c.chiefComplaint}`,
+        description: c.topDiagnosis
+          ? `Top diagnosis: ${c.topDiagnosis} (${formatConfidence(c.topDiagnosisConfidence ?? 0)})`
+          : undefined,
+        actor: c.assignedDoctorName,
+      })
+      if (full?.pipelineStatus === 'complete') {
+        events.push({
+          id: `${c.id}-pipeline`,
+          timestamp: formatRelativeTime(c.updatedAt),
+          type: 'pipeline',
+          title: 'AI pipeline complete',
+          description: `${full.differential.length} differential diagnoses generated`,
+          actor: 'MediSync AI',
+        })
+      }
+      full?.vitals.slice(-1).forEach((v) => {
+        events.push({
+          id: v.id,
+          timestamp: formatRelativeTime(v.recordedAt),
+          type: 'vitals',
+          title: 'Vitals recorded',
+          description: `BP ${v.bpSystolic}/${v.bpDiastolic}, HR ${v.heartRate}, Temp ${v.temperatureCelsius}°C`,
+          actor: v.recordedBy,
+        })
+      })
+    })
+
+    return events.slice(0, 12)
+  }, [patientCases])
+
+  if (patientLoading || casesLoading) {
+    return (
+      <div className="p-6">
+        <LoadingSkeleton variant="page" />
+      </div>
+    )
+  }
+
+  if (isError || !patient) {
+    return (
+      <div className="p-6">
+        <EmptyState
+          icon={FileText}
+          title="Patient not found"
+          description={`No patient record exists for ID ${id}.`}
+          action={{
+            label: 'Back to registry',
+            onClick: () => {
+              window.location.href = '/app/patients'
+            },
+          }}
+        />
+      </div>
+    )
+  }
+
+  const location = `${patient.location.district}, ${patient.location.state} · ${patient.location.tier}`
+
+  return (
+    <div className="p-6 space-y-6">
+      <PageHeader
+        title={patient.name}
+        subtitle="Longitudinal clinical record"
+        actions={
+          <Link
+            href={`/app/patients/${id}/vitals`}
+            className="rounded-md border border-border-subtle bg-bg-elevated px-4 py-2 text-sm text-text-secondary hover:text-text-primary hover:border-primary/40 transition-colors duration-fast"
+          >
+            View vitals history
+          </Link>
+        }
+      />
+
+      <PatientHeader
+        name={patient.name}
+        id={patient.abhaId ?? patient.id}
+        age={patient.age}
+        gender={patient.gender}
+        bloodGroup={patient.bloodGroup}
+        location={location}
+        contact={patient.contact}
+        triageLevel={activeCases[0]?.triageLevel}
+        caseId={activeCases[0]?.id}
+        department={activeCases[0]?.department}
+        pipelineStatus={activeCases[0]?.pipelineStatus}
+        className="border-border-subtle bg-bg-surface"
+      />
+
+      {patient.allergies.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-danger/30 bg-danger-muted px-4 py-3">
+          <AlertTriangle className="h-4 w-4 text-danger shrink-0" aria-hidden />
+          <span className="text-sm text-danger">
+            <span className="font-semibold">Allergies:</span> {patient.allergies.join(', ')}
+          </span>
+        </div>
+      )}
+
+      <section>
+        <h2 className="text-base font-semibold text-text-primary mb-4">Active Cases</h2>
+        {activeCases.length === 0 ? (
+          <EmptyState
+            title="No active cases"
+            description="This patient has no open or critical cases."
+          />
+        ) : (
+          <div className="space-y-3">
+            {activeCases.map((c) => (
+              <Link
+                key={c.id}
+                href={`/app/cases/${c.id}`}
+                className="card block p-4 hover:border-primary/30 transition-colors duration-fast"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <MonoValue size="xs" className="text-text-muted">
+                      {c.id}
+                    </MonoValue>
+                    <p className="text-sm font-medium text-text-primary mt-0.5">
+                      {c.chiefComplaint}
+                    </p>
+                    <p className="text-xs text-text-muted mt-1">
+                      {c.department} · {c.assignedDoctorName}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <StatusBadge
+                      label={c.status}
+                      variant={c.status === 'critical' ? 'danger' : 'info'}
+                      dot
+                      size="sm"
+                    />
+                    {c.topDiagnosis && (
+                      <MonoValue size="xs" className="text-text-secondary">
+                        {c.topDiagnosis} · {formatConfidence(c.topDiagnosisConfidence ?? 0)}
+                      </MonoValue>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {labTrends.length > 0 && (
+        <section>
+          <h2 className="text-base font-semibold text-text-primary mb-4">Lab Trends</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {labTrends.map((series) => (
+              <div key={series.label} className="card p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-text-primary">{series.label}</p>
+                    <MonoValue size="lg" className="font-semibold text-text-primary mt-1">
+                      {series.data[series.data.length - 1]?.toLocaleString('en-IN')}
+                      <span className="text-xs text-text-muted ml-1">{series.unit}</span>
+                    </MonoValue>
+                  </div>
+                  <LabTrendSparkline
+                    data={series.data}
+                    color={series.color}
+                    label={`${series.label} trend`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="text-base font-semibold text-text-primary mb-4">Health Timeline</h2>
+        {timelineEvents.length === 0 ? (
+          <p className="text-sm text-text-muted">No clinical events recorded yet.</p>
+        ) : (
+          <div className="card p-5">
+            <HealthTimeline events={timelineEvents} />
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-base font-semibold text-text-primary mb-4">Case History</h2>
+        {patientCases.length === 0 ? (
+          <p className="text-sm text-text-muted">No cases on record.</p>
+        ) : (
+          <div className="card overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle bg-bg-elevated">
+                  {['Case ID', 'Complaint', 'Status', 'Updated', ''].map((h) => (
+                    <th
+                      key={h}
+                      className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted"
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle">
+                {patientCases.map((c) => (
+                  <tr key={c.id} className="hover:bg-bg-elevated/50 transition-colors duration-fast">
+                    <td className="px-4 py-3">
+                      <MonoValue size="xs" className="text-text-muted">
+                        {c.id}
+                      </MonoValue>
+                    </td>
+                    <td className="px-4 py-3 text-text-primary">{c.chiefComplaint}</td>
+                    <td className="px-4 py-3">
+                      <StatusBadge label={c.status} variant="muted" size="sm" />
+                    </td>
+                    <td className="px-4 py-3 text-text-muted text-xs">
+                      {formatDate(c.updatedAt)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/app/cases/${c.id}`}
+                        className={cn(
+                          'text-xs text-primary hover:underline'
+                        )}
+                      >
+                        View
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
