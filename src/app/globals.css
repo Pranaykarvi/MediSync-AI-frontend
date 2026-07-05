@@ -177,11 +177,10 @@
   --content-max-width: 1440px;
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* NOTE: no unlayered universal reset here — Tailwind v4 preflight already
+   resets margin/padding inside @layer base. An unlayered `* { margin: 0;
+   padding: 0 }` would override every p-*/m-*/space-y-* utility (unlayered
+   CSS beats layered CSS), collapsing spacing across the app. */
 
 html {
   font-size: 15px;

@@ -226,7 +226,7 @@ export default function DashboardPage() {
                           <span className="text-text-muted">—</span>
                         )}
                       </td>
-                      <td className="pr-6">
+                      <td className="whitespace-nowrap pr-6">
                         <MonoValue size="xs" color="muted">
                           {formatRelativeTime(c.updatedAt)}
                         </MonoValue>

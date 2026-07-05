@@ -67,7 +67,7 @@ export function TriageBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded border font-medium',
+        'inline-flex items-center whitespace-nowrap rounded border font-medium',
         sizeClasses[size],
         config.bg,
         config.text,

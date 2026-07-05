@@ -17,7 +17,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useTelemedicineSessions } from '@/hooks/useTelemedicine'
-import { formatDate, formatRelativeTime } from '@/lib/utils'
+import { cn, formatDate, formatRelativeTime } from '@/lib/utils'
 import type { TelemedicineSession } from '@/types/telemedicine'
 
 const SPECIALISTS = [
@@ -96,34 +96,41 @@ export default function TelemedicinePage() {
                 upcoming.map((session) => (
                   <article
                     key={session.id}
-                    className="rounded-xl border border-border-subtle bg-bg-elevated p-4 transition-all hover:border-primary/25 hover:shadow-card"
+                    className="flex items-center gap-3.5 rounded-xl border border-border-subtle bg-bg-elevated p-4 transition-all hover:border-primary/25 hover:shadow-card"
                   >
-                    <div className="mb-3 flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-muted text-sm font-bold text-primary">
-                        {initials(session.patientName)}
-                      </div>
-                      <div className="min-w-0 flex-1">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-muted text-sm font-bold text-primary">
+                      {initials(session.patientName)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
                         <p className="truncate font-medium text-text-primary">{session.patientName}</p>
                         <StatusBadge label={session.status} variant={sessionStatusVariant(session.status)} size="sm" dot />
                       </div>
+                      <div className="mt-1 flex items-center gap-1.5 text-xs text-text-secondary">
+                        <Clock className="h-3 w-3 shrink-0 text-text-muted" />
+                        <MonoValue size="xs">{formatDate(session.scheduledAt, 'MMM d · HH:mm')}</MonoValue>
+                        <span className="truncate text-text-muted">
+                          ({formatRelativeTime(session.scheduledAt)})
+                        </span>
+                      </div>
+                      {session.specialistName ? (
+                        <p className="mt-1 truncate text-xs text-text-muted">
+                          Specialist: {session.specialistName}
+                        </p>
+                      ) : null}
                     </div>
-
-                    <div className="mb-3 flex items-center gap-2 text-sm text-text-secondary">
-                      <Clock className="h-3.5 w-3.5 text-text-muted" />
-                      <MonoValue>{formatDate(session.scheduledAt, 'MMM d · HH:mm')}</MonoValue>
-                      <span className="text-text-muted">({formatRelativeTime(session.scheduledAt)})</span>
-                    </div>
-
-                    {session.specialistName ? (
-                      <p className="mb-3 text-xs text-text-muted">Specialist: {session.specialistName}</p>
-                    ) : null}
-
-                    <div className="flex gap-2">
-                      <Link href={`/app/telemedicine/${session.id}`} className="btn-primary flex-1 justify-center">
-                        <Video className="h-3.5 w-3.5" />
-                        Join Session
-                      </Link>
-                    </div>
+                    <Link
+                      href={`/app/telemedicine/${session.id}`}
+                      className={cn(
+                        'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors duration-fast',
+                        session.status === 'active'
+                          ? 'bg-primary text-text-inverse hover:bg-primary-hover'
+                          : 'border border-primary/30 text-primary hover:bg-primary-muted'
+                      )}
+                    >
+                      <Video className="h-3.5 w-3.5" aria-hidden />
+                      {session.status === 'active' ? 'Join Now' : 'Join'}
+                    </Link>
                   </article>
                 ))
               )}

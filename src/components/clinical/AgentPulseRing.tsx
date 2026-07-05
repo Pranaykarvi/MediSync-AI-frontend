@@ -83,31 +83,35 @@ function AnimatedOrbitDot({
   if (!active) return null
 
   return (
-    <motion.g
-      animate={reducedMotion ? {} : { rotate: 360 }}
-      transition={{
-        duration: speed,
-        repeat: Infinity,
-        ease: 'linear',
-      }}
-      style={{ transformOrigin: '0px 0px' }}
-      initial={{ rotate: startAngle }}
-    >
-      <circle
-        cx={0}
-        cy={-radius}
-        r={dotSize / 2}
-        fill={color}
-        style={{ filter: `drop-shadow(0 0 ${dotSize}px ${color}80)` }}
-      />
-      <circle
-        cx={0}
-        cy={-radius}
-        r={dotSize}
-        fill={color}
-        opacity={0.2}
-      />
-    </motion.g>
+    // Static rotation keeps dots distributed around the orbit even with
+    // reduced motion or before hydration; the inner group only spins.
+    <g transform={`rotate(${startAngle})`}>
+      <motion.g
+        animate={reducedMotion ? undefined : { rotate: 360 }}
+        transition={{
+          duration: speed,
+          repeat: Infinity,
+          ease: 'linear',
+        }}
+        style={{ transformOrigin: '0px 0px' }}
+        initial={false}
+      >
+        <circle
+          cx={0}
+          cy={-radius}
+          r={dotSize / 2}
+          fill={color}
+          style={{ filter: `drop-shadow(0 0 ${dotSize}px ${color}80)` }}
+        />
+        <circle
+          cx={0}
+          cy={-radius}
+          r={dotSize}
+          fill={color}
+          opacity={0.2}
+        />
+      </motion.g>
+    </g>
   )
 }
 
