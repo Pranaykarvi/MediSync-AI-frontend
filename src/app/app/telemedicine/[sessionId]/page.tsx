@@ -63,7 +63,7 @@ export default function SessionPage({
 
   if (isLoading) {
     return (
-      <div className="-m-6 min-h-[calc(100dvh-var(--topbar-height))] bg-bg-base p-6">
+      <div className="fullbleed-workspace bg-bg-base p-6">
         <LoadingSkeleton variant="page" />
       </div>
     )
@@ -71,7 +71,7 @@ export default function SessionPage({
 
   if (isError || !session) {
     return (
-      <div className="-m-6 flex min-h-[calc(100dvh-var(--topbar-height))] items-center justify-center bg-bg-base p-6">
+      <div className="fullbleed-workspace flex items-center justify-center bg-bg-base p-6">
         <EmptyState
           icon={Video}
           title="Session not found"
@@ -90,9 +90,9 @@ export default function SessionPage({
   const topDiagnoses = caseData?.differential?.slice(0, 3) ?? []
 
   return (
-    <div className="-m-6 flex min-h-[calc(100dvh-var(--topbar-height))] flex-col bg-bg-base">
+    <div className="fullbleed-workspace flex flex-col bg-bg-base">
       {/* Top bar */}
-      <header className="flex h-[52px] shrink-0 items-center gap-4 border-b border-border bg-bg-surface px-5">
+      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border-subtle bg-bg-surface/95 px-6 backdrop-blur-sm">
         <Link
           href="/app/telemedicine"
           className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-secondary"
@@ -116,36 +116,37 @@ export default function SessionPage({
       <div className="grid flex-1 overflow-hidden lg:grid-cols-[3fr_2fr]">
         {/* Video area */}
         <div className="flex flex-col bg-bg-base">
-          <div className="relative flex flex-1 flex-col items-center justify-center">
+          <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden">
             {ended ? (
               <div className="text-center">
-                <p className="mb-2 text-base text-text-muted">Call Ended</p>
-                <MonoValue className="text-text-muted">
-                  Duration: {formatTime(elapsed)}
-                </MonoValue>
+                <p className="mb-2 text-lg font-medium text-text-secondary">Call Ended</p>
+                <MonoValue className="text-text-muted">Duration: {formatTime(elapsed)}</MonoValue>
               </div>
             ) : (
               <>
-                <Video className="mb-3 h-12 w-12 text-border-strong" aria-hidden />
-                <p className="text-sm text-text-muted">Video feed will appear here</p>
-
-                <div className="absolute bottom-20 flex justify-center gap-10">
-                  {[
-                    { name: session.patientName, role: 'Patient' },
-                    { name: session.doctorName, role: 'Doctor (You)' },
-                  ].map((p) => (
-                    <div key={p.role} className="text-center">
-                      <div className="mx-auto mb-1.5 flex h-14 w-14 items-center justify-center rounded-full border-2 border-primary bg-primary-muted text-base font-bold text-primary">
-                        {p.name
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')
-                          .slice(0, 2)}
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-40"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 60% 50% at 50% 50%, color-mix(in srgb, var(--primary) 15%, transparent), transparent)',
+                  }}
+                />
+                <div className="relative z-10 flex aspect-video w-full max-w-3xl flex-col items-center justify-center rounded-2xl border border-border-subtle bg-gradient-to-b from-bg-elevated to-bg-surface shadow-elevated">
+                  <div className="mb-4 flex gap-8">
+                    {[
+                      { name: session.patientName, role: 'Patient' },
+                      { name: session.doctorName, role: 'Doctor (You)' },
+                    ].map((p) => (
+                      <div key={p.role} className="text-center">
+                        <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-primary/40 bg-primary-muted text-xl font-bold text-primary shadow-glow-primary">
+                          {p.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                        </div>
+                        <p className="text-sm font-medium text-text-primary">{p.name}</p>
+                        <p className="text-xs text-text-muted">{p.role}</p>
                       </div>
-                      <p className="text-xs font-medium text-text-primary">{p.name}</p>
-                      <p className="text-2xs text-text-muted">{p.role}</p>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                  <p className="text-xs text-text-muted">Secure telemedicine session · end-to-end encrypted</p>
                 </div>
 
                 {screenShare ? (
@@ -158,7 +159,7 @@ export default function SessionPage({
             )}
           </div>
 
-          <div className="flex h-[72px] shrink-0 items-center justify-center gap-5 border-t border-border bg-bg-surface/95">
+          <div className="flex h-20 shrink-0 items-center justify-center gap-4 border-t border-border-subtle bg-bg-surface/95 px-6 backdrop-blur-sm">
             <ControlButton
               icon={micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
               label={micOn ? 'Mute' : 'Unmute'}
@@ -258,7 +259,7 @@ export default function SessionPage({
             <button
               type="button"
               onClick={handleSaveNotes}
-              className="mt-3 rounded-md border border-border bg-bg-elevated py-2 text-sm text-text-secondary hover:text-text-primary transition-colors"
+              className="btn-secondary mt-3 w-full"
             >
               Save Notes
             </button>

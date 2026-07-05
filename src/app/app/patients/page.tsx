@@ -20,19 +20,29 @@ export default function PatientsPage() {
         subtitle="Search and manage all registered patients in your facility."
       />
 
-      <div className="relative max-w-lg">
-        <Search
-          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by name, ABHA ID, or patient ID..."
-          aria-label="Search patients"
-          className="app-input pl-9"
-        />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full max-w-lg">
+          <Search
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, ABHA ID, or patient ID..."
+            aria-label="Search patients"
+            className="app-input pl-9"
+          />
+        </div>
+        {!isLoading && !isError && patients && patients.length > 0 && (
+          <p className="shrink-0 text-sm text-text-muted">
+            Showing{' '}
+            <span className="font-medium text-text-secondary">{patients.length}</span> patient
+            {patients.length !== 1 ? 's' : ''}
+            {search ? ` matching "${search}"` : ''}
+          </p>
+        )}
       </div>
 
       {isLoading && <LoadingSkeleton variant="card" />}
@@ -58,23 +68,15 @@ export default function PatientsPage() {
       )}
 
       {!isLoading && !isError && patients && patients.length > 0 && (
-        <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {patients.map((patient) => (
-              <PatientCard
-                key={patient.id}
-                patient={patient}
-                href={`/app/patients/${patient.id}`}
-              />
-            ))}
-          </div>
-          <p className="text-sm text-text-muted">
-            Showing{' '}
-            <span className="font-medium text-text-secondary">{patients.length}</span> patient
-            {patients.length !== 1 ? 's' : ''}
-            {search ? ` matching "${search}"` : ''}
-          </p>
-        </>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {patients.map((patient) => (
+            <PatientCard
+              key={patient.id}
+              patient={patient}
+              href={`/app/patients/${patient.id}`}
+            />
+          ))}
+        </div>
       )}
     </div>
   )

@@ -53,16 +53,21 @@ export default function SignInPage() {
 
         <div className="flex flex-col items-center">
           <AgentPulseRing size="lg" />
-          <p className="mt-4 text-sm text-text-muted text-center">
+          <p className="mt-5 text-sm font-medium text-text-secondary text-center">
             8 specialized AI agents working in parallel
           </p>
         </div>
 
-        <div className="flex gap-6 text-xs text-text-muted">
-          <span>ABDM Compliant</span>
-          <span>FHIR R4</span>
-          <span>12 Languages</span>
-          <span>Offline-First</span>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          {['ABDM Compliant', 'FHIR R4', '12 Languages', 'Offline-First'].map((label) => (
+            <span
+              key={label}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary"
+            >
+              <span className="h-1 w-1 rounded-full bg-primary" aria-hidden />
+              {label}
+            </span>
+          ))}
         </div>
       </div>
 

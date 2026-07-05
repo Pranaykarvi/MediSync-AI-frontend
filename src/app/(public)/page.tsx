@@ -233,7 +233,7 @@ export default function LandingPage() {
                     <p className="font-mono text-xl font-bold tracking-tight text-text-primary">
                       {stat.value}
                     </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-text-muted">{stat.label}</p>
+                    <p className="mt-1 text-xs leading-snug text-text-secondary">{stat.label}</p>
                   </div>
                 ))}
               </div>

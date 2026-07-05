@@ -67,6 +67,7 @@
 
   --radius-compact: var(--radius-sm);
   --radius-card: var(--radius-lg);
+  --radius-modal: 16px;
 
   --color-triage-green: var(--triage-green);
   --color-triage-yellow: var(--triage-yellow);
@@ -155,6 +156,7 @@
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 20px;
+  --radius-modal: 16px;
   --radius-full: 9999px;
 
   /* === SHADOWS === */
@@ -199,10 +201,28 @@ body {
     radial-gradient(ellipse 60% 40% at 100% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent);
 }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--bg-base); }
-::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  border-radius: 4px;
+  border: 2px solid var(--bg-base);
+}
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent; }
+
+/* Numeric inputs: hide default browser spinners, style consistently */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
 
 ::selection { background: var(--primary-muted); color: var(--text-primary); }
 
@@ -226,6 +246,13 @@ body {
 .fullbleed-workspace {
   height: calc(100vh - var(--topbar-height));
   overflow: hidden;
+}
+
+.page-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  animation: fade-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 .card {
@@ -512,7 +539,14 @@ body {
   box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.025);
 }
 
-.stat-card {}
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
 
 /* === Landing page === */
 .landing-container {

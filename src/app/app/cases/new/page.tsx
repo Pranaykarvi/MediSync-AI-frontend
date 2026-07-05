@@ -198,7 +198,7 @@ function StepIndicator({
                     ? 'text-primary'
                     : isCompleted
                       ? 'text-text-secondary'
-                      : 'text-text-disabled'
+                      : 'text-text-muted'
                 )}
               >
                 {step.label}
@@ -207,8 +207,8 @@ function StepIndicator({
             {idx < STEPS.length - 1 && (
               <div
                 className={cn(
-                  'mx-1 mb-5 h-px flex-1 transition-all duration-fast',
-                  isPast ? 'bg-primary/60' : 'bg-border-subtle'
+                  'mx-1.5 mb-5 h-0.5 flex-1 rounded-full transition-all duration-fast',
+                  isPast ? 'bg-primary/70' : 'bg-border-strong/60'
                 )}
                 aria-hidden
               />
@@ -378,11 +378,11 @@ export default function NewCasePage() {
       <StepIndicator currentStep={currentStep} completedSteps={completedSteps} />
 
       <div className="card p-6">
-        <div className="mb-5">
-          <p className="text-xs font-medium text-text-muted uppercase tracking-widest">
+        <div className="mb-5 border-b border-border-subtle pb-4">
+          <p className="text-[11px] font-semibold text-primary uppercase tracking-[0.16em]">
             Step {currentStep} of {STEPS.length}
           </p>
-          <h2 className="text-lg font-semibold text-text-primary mt-0.5">
+          <h2 className="text-lg font-semibold text-text-primary mt-1">
             {currentStep === 6 ? 'Review & Submit' : STEPS[currentStep - 1].label}
           </h2>
         </div>

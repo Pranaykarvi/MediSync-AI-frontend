@@ -137,13 +137,13 @@ function AlertCard({
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {!isReviewed && !isDismissed && (
-            <button type="button" onClick={() => onReview(alert.id)} className="btn-secondary text-xs">
+            <button type="button" onClick={() => onReview(alert.id)} className="btn-sm inline-flex items-center gap-1.5">
               <CheckCircle className="h-3.5 w-3.5" aria-hidden />
               Review
             </button>
           )}
           {isReviewed && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-success/30 bg-success-muted px-3 py-1.5 text-xs font-medium text-success">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-success/30 bg-success-muted px-3 text-xs font-medium text-success">
               <CheckCircle className="h-3.5 w-3.5" aria-hidden />
               Reviewed
             </span>
@@ -152,21 +152,21 @@ function AlertCard({
             <button
               type="button"
               onClick={() => onEscalate(alert.id)}
-              className="inline-flex items-center gap-1 rounded-md border border-warning/30 px-3 py-1.5 text-xs font-medium text-warning transition-colors hover:bg-warning-muted"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-warning/30 px-3 text-xs font-medium text-warning transition-colors hover:bg-warning-muted"
             >
               <ArrowUpCircle className="h-3.5 w-3.5" aria-hidden />
               Escalate
             </button>
           )}
           {!isDismissed && alert.status === 'active' && (
-            <button type="button" onClick={() => onDismiss(alert.id)} className="btn-secondary text-xs">
+            <button type="button" onClick={() => onDismiss(alert.id)} className="btn-sm inline-flex items-center gap-1.5">
               <X className="h-3.5 w-3.5" aria-hidden />
               Dismiss
             </button>
           )}
           <Link
             href={`/app/cases/${alert.caseId}`}
-            className="inline-flex items-center gap-1 rounded-md border border-primary/30 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary-muted"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/30 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary-muted"
           >
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             View Case

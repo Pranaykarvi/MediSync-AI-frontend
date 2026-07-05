@@ -216,7 +216,9 @@ export default function DashboardPage() {
                             <span className="font-medium text-text-primary">{c.topDiagnosis}</span>
                             {c.topDiagnosisConfidence != null && (
                               <MonoValue size="xs" color="primary" className="mt-0.5 block">
-                                {c.topDiagnosisConfidence}%
+                                {c.topDiagnosisConfidence <= 1
+                                  ? Math.round(c.topDiagnosisConfidence * 100)
+                                  : Math.round(c.topDiagnosisConfidence)}%
                               </MonoValue>
                             )}
                           </div>
@@ -275,10 +277,10 @@ export default function DashboardPage() {
             <PanelHeader title="Quick Actions" />
             <PanelBody className="space-y-2">
               {[
-                { href: '/app/cases/new', label: 'New Case', icon: Plus, primary: true },
                 { href: '/app/patients', label: 'Patient Registry', icon: Users, primary: false },
                 { href: '/app/telemedicine', label: 'Schedule Teleconsult', icon: Video, primary: false },
                 { href: '/app/analytics', label: 'View Analytics', icon: BarChart3, primary: false },
+                { href: '/app/alerts', label: 'Review Alerts', icon: AlertTriangle, primary: false },
               ].map(({ href, label, icon: Icon, primary }) => (
                 <Link
                   key={href}

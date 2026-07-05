@@ -28,10 +28,13 @@ export async function getAuditLog(filters?: AuditFilters): Promise<AuditEntry[]>
       results = results.filter((e) => e.actionType.toLowerCase().includes(q))
     }
     if (filters?.from) {
-      results = results.filter((e) => e.timestamp >= filters.from!)
+      const fromMs = new Date(`${filters.from}T00:00:00`).getTime()
+      results = results.filter((e) => new Date(e.timestamp).getTime() >= fromMs)
     }
     if (filters?.to) {
-      results = results.filter((e) => e.timestamp <= filters.to!)
+      // Include the whole end day, not just its midnight
+      const toMs = new Date(`${filters.to}T23:59:59.999`).getTime()
+      results = results.filter((e) => new Date(e.timestamp).getTime() <= toMs)
     }
 
     // Return most recent first

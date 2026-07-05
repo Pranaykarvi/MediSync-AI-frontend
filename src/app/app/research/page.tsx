@@ -12,30 +12,27 @@ import {
   Loader2,
   ShieldCheck,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { StatCard } from '@/components/ui/StatCard'
+import { Panel, PanelHeader, PanelBody } from '@/components/ui/Panel'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { useResearchExports, useCreateResearchExport } from '@/hooks/useResearch'
 
-type ExportFormat = 'fhir' | 'csv'
-
-interface PreviousExport {
-  id: string
-  date: string
-  parameters: string
-  records: string | null
-  format: string
-  status: 'ready' | 'processing' | 'expired'
-}
+type ExportFormat = 'fhir_r4' | 'csv'
 
 const ICD_CONDITIONS = [
-  { code: 'J18.9', label: 'Pneumonia, unspecified' },
-  { code: 'B50', label: 'Malaria (Plasmodium falciparum)' },
-  { code: 'E11', label: 'Type 2 Diabetes Mellitus' },
-  { code: 'I10', label: 'Essential Hypertension' },
-  { code: 'A15', label: 'Respiratory Tuberculosis' },
-  { code: 'K29', label: 'Gastritis' },
-  { code: 'J45', label: 'Asthma' },
-  { code: 'I21', label: 'Acute Myocardial Infarction' },
+  { code: '1D20', label: 'Dengue fever' },
+  { code: '1F40.0', label: 'Malaria (Plasmodium falciparum)' },
+  { code: '5A10', label: 'Type 2 Diabetes Mellitus' },
+  { code: 'BA00', label: 'Essential Hypertension' },
+  { code: '1B10.1', label: 'Pulmonary tuberculosis' },
+  { code: 'CA22.0', label: 'Acute exacerbation of COPD' },
+  { code: 'JA24.1', label: 'Pre-eclampsia, severe' },
+  { code: 'ME84.2', label: 'Sepsis' },
 ]
 
 const EXPORT_FIELDS = [
@@ -48,46 +45,10 @@ const EXPORT_FIELDS = [
   { key: 'outcome', label: 'Outcome', defaultChecked: false },
 ]
 
-const PREVIOUS_EXPORTS: PreviousExport[] = [
-  {
-    id: 'exp-001',
-    date: '2026-06-15',
-    parameters: 'Malaria cases, Jan–Jun 2026, District=Pali',
-    records: '892',
-    format: 'CSV',
-    status: 'ready',
-  },
-  {
-    id: 'exp-002',
-    date: '2026-05-30',
-    parameters: 'Diabetes patients all districts, 2025',
-    records: '3,241',
-    format: 'FHIR R4',
-    status: 'ready',
-  },
-  {
-    id: 'exp-003',
-    date: '2026-07-04T09:15:00Z',
-    parameters: 'Pneumonia cases Q2 2026',
-    records: null,
-    format: 'CSV',
-    status: 'processing',
-  },
-  {
-    id: 'exp-004',
-    date: '2026-04-10',
-    parameters: 'Hypertension management cohort 2024',
-    records: '1,847',
-    format: 'CSV',
-    status: 'expired',
-  },
-]
-
-const cardClass = 'rounded-xl border border-border bg-bg-surface p-6'
-const inputClass =
-  'w-full rounded-md border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-border-focus'
-
 export default function ResearchPage() {
+  const { data: exports, isLoading, isError, refetch } = useResearchExports()
+  const createExport = useCreateResearchExport()
+
   const [dateFrom, setDateFrom] = useState('2026-01-01')
   const [dateTo, setDateTo] = useState('2026-07-04')
   const [selectedConditions, setSelectedConditions] = useState<Set<string>>(new Set())
@@ -100,7 +61,9 @@ export default function ResearchPage() {
   const [aggregateOnly, setAggregateOnly] = useState(false)
   const [estimatedCount, setEstimatedCount] = useState(1247)
   const [isCalculating, setIsCalculating] = useState(false)
-  const [exportStatus, setExportStatus] = useState<'idle' | 'processing' | 'ready'>('idle')
+
+  const readyCount = exports?.filter((e) => e.status === 'ready').length ?? 0
+  const processingCount = exports?.filter((e) => e.status === 'processing').length ?? 0
 
   useEffect(() => {
     setIsCalculating(true)
@@ -129,317 +92,260 @@ export default function ResearchPage() {
     })
   }
 
+  async function handleRequestExport() {
+    try {
+      await createExport.mutateAsync({
+        dateFrom,
+        dateTo,
+        conditions: [...selectedConditions],
+        fieldsIncluded: [...selectedFields],
+        exportFormat,
+        pseudonymize,
+        aggregateOnly,
+      })
+      toast.success('Export queued — you will be notified when ready')
+    } catch {
+      toast.error('Failed to queue export')
+    }
+  }
+
+  if (isLoading) return <LoadingSkeleton variant="page" />
+
+  if (isError) {
+    return (
+      <div className="page-layout">
+        <PageHeader title="Research & Data Export" subtitle="De-identified population health data" />
+        <EmptyState
+          icon={Database}
+          title="Unable to load exports"
+          action={{ label: 'Retry', onClick: () => refetch() }}
+        />
+      </div>
+    )
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="page-layout">
       <PageHeader
         title="Research & Data Export"
         subtitle="De-identified population health data for research"
       />
 
-      <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Ready Exports" value={readyCount} icon={CheckCircle2} variant="success" />
+        <StatCard label="Processing" value={processingCount} icon={Clock} variant="primary" />
+        <StatCard
+          label="Est. Records"
+          value={isCalculating ? '…' : `~${estimatedCount.toLocaleString()}`}
+          icon={Database}
+        />
+      </div>
+
+      <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-muted px-4 py-3">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-        <p className="text-sm leading-relaxed text-warning">
+        <p className="text-sm leading-relaxed text-text-secondary">
           All exports are de-identified per DPDP Act 2023. Personal identifiers are removed or
           pseudonymized before data leaves the system.
         </p>
       </div>
 
-      {/* De-identification settings */}
-      <section className={cardClass}>
-        <div className="mb-4 flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-primary" />
-          <h2 className="text-base font-semibold text-text-primary">De-identification Settings</h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {(
-            [
-              {
-                key: 'pseudo',
-                label: 'Pseudonymize patient IDs',
-                checked: pseudonymize,
-                onChange: setPseudonymize,
-              },
-              {
-                key: 'dates',
-                label: 'Shift event dates ±30 days',
-                checked: removeDates,
-                onChange: setRemoveDates,
-              },
-              {
-                key: 'aggregate',
-                label: 'Aggregate-only mode (no row-level)',
-                checked: aggregateOnly,
-                onChange: setAggregateOnly,
-              },
-            ] as const
-          ).map((opt) => (
-            <label
-              key={opt.key}
-              className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-bg-elevated p-3 hover:border-border-focus transition-colors"
-            >
-              <input
-                type="checkbox"
-                checked={opt.checked}
-                onChange={(e) => opt.onChange(e.target.checked)}
-                className="mt-0.5 accent-primary"
-              />
-              <span className="text-sm text-text-secondary">{opt.label}</span>
-            </label>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-text-muted">
-          Method: Safe Harbour (HIPAA-equivalent) · Consent basis: Research exemption, DPDP §17
-        </p>
-      </section>
-
-      {/* Dataset builder */}
-      <section className={`${cardClass} space-y-5`}>
-        <div className="flex items-center gap-2">
-          <Database className="h-4 w-4 text-primary" />
-          <h2 className="text-base font-semibold text-text-primary">Dataset Builder</h2>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-text-secondary">
-              From
-            </label>
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-text-secondary">
-              To
-            </label>
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-text-secondary">
-            Condition filter
-          </label>
-          <div className="max-h-40 overflow-y-auto rounded-md border border-border bg-bg-elevated p-2">
-            {ICD_CONDITIONS.map((c) => (
-              <label
-                key={c.code}
-                className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 hover:bg-bg-hover"
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedConditions.has(c.code)}
-                  onChange={() => toggleCondition(c.code)}
-                  className="accent-primary"
-                />
-                <MonoValue className="text-primary">{c.code}</MonoValue>
-                <span className="text-sm text-text-secondary">{c.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-text-secondary">
-            Fields to include
-          </label>
-          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 md:grid-cols-3">
-            {EXPORT_FIELDS.map((field) => (
-              <label
-                key={field.key}
-                className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 hover:bg-bg-hover"
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedFields.has(field.key)}
-                  onChange={() => toggleField(field.key)}
-                  className="accent-primary"
-                />
-                <span className="text-sm text-text-secondary">{field.label}</span>
-              </label>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-text-muted">
-            Name, ABHA ID, phone, and address are always excluded.
-          </p>
-        </div>
-
-        <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-text-secondary">
-            Export format
-          </label>
-          <div className="flex flex-wrap gap-4">
+      <Panel>
+        <PanelHeader title="De-identification Settings" description="Safe harbour method · DPDP §17 research exemption" />
+        <PanelBody>
+          <div className="grid gap-3 sm:grid-cols-3">
             {(
               [
-                { value: 'fhir' as const, label: 'FHIR R4 JSON', Icon: FileJson },
-                { value: 'csv' as const, label: 'CSV', Icon: FileText },
+                { key: 'pseudo', label: 'Pseudonymize patient IDs', checked: pseudonymize, onChange: setPseudonymize },
+                { key: 'dates', label: 'Shift event dates ±30 days', checked: removeDates, onChange: setRemoveDates },
+                { key: 'aggregate', label: 'Aggregate-only mode (no row-level)', checked: aggregateOnly, onChange: setAggregateOnly },
               ] as const
-            ).map(({ value, label, Icon }) => (
-              <label key={value} className="flex cursor-pointer items-center gap-2">
+            ).map((opt) => (
+              <label
+                key={opt.key}
+                className="flex cursor-pointer items-start gap-2 rounded-lg border border-border-subtle bg-bg-elevated p-4 transition-colors hover:border-primary/30"
+              >
                 <input
-                  type="radio"
-                  name="export-format"
-                  checked={exportFormat === value}
-                  onChange={() => setExportFormat(value)}
-                  className="accent-primary"
+                  type="checkbox"
+                  checked={opt.checked}
+                  onChange={(e) => opt.onChange(e.target.checked)}
+                  className="mt-0.5 accent-primary"
                 />
-                <Icon className="h-3.5 w-3.5 text-text-muted" />
-                <span className="text-sm text-text-secondary">{label}</span>
+                <span className="text-sm text-text-secondary">{opt.label}</span>
               </label>
             ))}
           </div>
-        </div>
+        </PanelBody>
+      </Panel>
 
-        <div className="flex items-center gap-3 rounded-md border border-border bg-bg-elevated px-4 py-3">
-          <Database className="h-4 w-4 text-text-muted" />
-          {isCalculating ? (
-            <span className="flex items-center gap-2 text-sm text-text-muted">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Calculating…
-            </span>
-          ) : (
-            <p className="text-sm text-text-secondary">
-              <MonoValue className="mr-1 text-text-primary">
-                ~{estimatedCount.toLocaleString()}
-              </MonoValue>
-              records match your filters
-            </p>
-          )}
-        </div>
-
-        {exportStatus === 'idle' ? (
-          <button
-            type="button"
-            onClick={() => {
-              setExportStatus('processing')
-              setTimeout(() => setExportStatus('ready'), 2000)
-            }}
-            className="w-full rounded-md btn-primary transition-colors"
-          >
-            Request Export
-          </button>
-        ) : null}
-
-        {exportStatus === 'processing' ? (
-          <button
-            type="button"
-            disabled
-            className="flex w-full btn-primary justify-center opacity-70"
-          >
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Processing export…
-          </button>
-        ) : null}
-
-        {exportStatus === 'ready' ? (
-          <div className="space-y-3 rounded-md border border-success/20 bg-success/10 p-4">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-success" />
-              <span className="text-sm font-medium text-success">Export ready</span>
+      <Panel>
+        <PanelHeader title="Dataset Builder" description="Configure filters and export format" />
+        <PanelBody className="space-y-5">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="app-label">From</label>
+              <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="app-input" />
             </div>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                className="inline-flex items-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-medium text-text-primary"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Download ({exportFormat === 'fhir' ? 'FHIR R4' : 'CSV'})
-              </button>
-              <button
-                type="button"
-                onClick={() => setExportStatus('idle')}
-                className="rounded-md border border-border px-4 py-2 text-sm text-text-secondary hover:text-text-primary"
-              >
-                Request New Export
-              </button>
+            <div>
+              <label className="app-label">To</label>
+              <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="app-input" />
             </div>
           </div>
-        ) : null}
-      </section>
 
-      {/* Previous exports */}
-      <section className="overflow-hidden rounded-xl border border-border bg-bg-surface">
-        <div className="flex items-center gap-2 border-b border-border px-6 py-4">
-          <Clock className="h-4 w-4 text-primary" />
-          <h2 className="text-base font-semibold text-text-primary">Previous Exports</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <div>
+            <label className="app-label">Condition filter (ICD-11)</label>
+            <div className="max-h-44 overflow-y-auto rounded-lg border border-border-subtle bg-bg-elevated p-2">
+              {ICD_CONDITIONS.map((c) => (
+                <label key={c.code} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover">
+                  <input
+                    type="checkbox"
+                    checked={selectedConditions.has(c.code)}
+                    onChange={() => toggleCondition(c.code)}
+                    className="accent-primary"
+                  />
+                  <MonoValue className="text-primary">{c.code}</MonoValue>
+                  <span className="text-sm text-text-secondary">{c.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="app-label">Fields to include</label>
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 md:grid-cols-3">
+              {EXPORT_FIELDS.map((field) => (
+                <label key={field.key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover">
+                  <input
+                    type="checkbox"
+                    checked={selectedFields.has(field.key)}
+                    onChange={() => toggleField(field.key)}
+                    className="accent-primary"
+                  />
+                  <span className="text-sm text-text-secondary">{field.label}</span>
+                </label>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-text-muted">Name, ABHA ID, phone, and address are always excluded.</p>
+          </div>
+
+          <div>
+            <label className="app-label">Export format</label>
+            <div className="flex flex-wrap gap-4">
+              {(
+                [
+                  { value: 'fhir_r4' as const, label: 'FHIR R4 JSON', Icon: FileJson },
+                  { value: 'csv' as const, label: 'CSV', Icon: FileText },
+                ] as const
+              ).map(({ value, label, Icon }) => (
+                <label key={value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border-subtle bg-bg-elevated px-4 py-2.5 hover:border-primary/30">
+                  <input
+                    type="radio"
+                    name="export-format"
+                    checked={exportFormat === value}
+                    onChange={() => setExportFormat(value)}
+                    className="accent-primary"
+                  />
+                  <Icon className="h-4 w-4 text-text-muted" />
+                  <span className="text-sm text-text-secondary">{label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-lg border border-border-subtle bg-bg-elevated px-4 py-3">
+            <ShieldCheck className="h-4 w-4 text-success" />
+            {isCalculating ? (
+              <span className="flex items-center gap-2 text-sm text-text-muted">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Calculating…
+              </span>
+            ) : (
+              <p className="text-sm text-text-secondary">
+                <MonoValue className="mr-1 text-text-primary">~{estimatedCount.toLocaleString()}</MonoValue>
+                records match your filters
+              </p>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleRequestExport}
+            disabled={createExport.isPending}
+            className="btn-primary w-full"
+          >
+            {createExport.isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Processing export…
+              </>
+            ) : (
+              'Request Export'
+            )}
+          </button>
+        </PanelBody>
+      </Panel>
+
+      <Panel>
+        <PanelHeader title="Previous Exports" description={`${exports?.length ?? 0} export requests`} />
+        <PanelBody className="overflow-x-auto p-0">
+          <table className="data-table">
             <thead>
-              <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-text-muted">
+              <tr>
                 {['Date', 'Parameters', 'Records', 'Format', 'Status', 'Action'].map((col) => (
-                  <th key={col} className="px-6 py-3">
-                    {col}
-                  </th>
+                  <th key={col}>{col}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {PREVIOUS_EXPORTS.map((exp) => (
-                <tr key={exp.id} className="hover:bg-bg-hover transition-colors">
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <MonoValue className="text-text-muted">{exp.date.slice(0, 10)}</MonoValue>
-                  </td>
-                  <td className="max-w-xs px-6 py-4 text-text-secondary">{exp.parameters}</td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    {exp.records ? (
-                      <MonoValue>{exp.records}</MonoValue>
-                    ) : (
-                      <span className="text-text-muted">—</span>
-                    )}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-text-secondary">{exp.format}</td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <StatusBadge
-                      label={
-                        exp.status === 'ready'
-                          ? 'Ready'
-                          : exp.status === 'processing'
-                            ? 'Processing'
-                            : 'Expired'
-                      }
-                      variant={
-                        exp.status === 'ready'
-                          ? 'success'
-                          : exp.status === 'processing'
-                            ? 'warning'
-                            : 'muted'
-                      }
-                      dot
-                    />
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    {exp.status === 'ready' ? (
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary-hover"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        Download
-                      </button>
-                    ) : exp.status === 'processing' ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-warning">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        Processing
-                      </span>
-                    ) : (
-                      <span className="text-xs text-text-muted">Expired</span>
-                    )}
+            <tbody>
+              {(exports ?? []).length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-sm text-text-muted">
+                    No exports yet. Configure a dataset above to get started.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                (exports ?? []).map((exp) => (
+                  <tr key={exp.id}>
+                    <td>
+                      <MonoValue className="text-text-muted">{exp.createdAt.slice(0, 10)}</MonoValue>
+                    </td>
+                    <td className="max-w-xs text-text-secondary">{exp.parameters ?? 'Custom export'}</td>
+                    <td>
+                      {exp.records != null ? (
+                        <MonoValue>{String(exp.records)}</MonoValue>
+                      ) : (
+                        <span className="text-text-muted">—</span>
+                      )}
+                    </td>
+                    <td className="text-text-secondary">{exp.format ?? 'CSV'}</td>
+                    <td>
+                      <StatusBadge
+                        label={exp.status === 'ready' ? 'Ready' : exp.status === 'processing' ? 'Processing' : 'Expired'}
+                        variant={exp.status === 'ready' ? 'success' : exp.status === 'processing' ? 'warning' : 'muted'}
+                        dot
+                      />
+                    </td>
+                    <td>
+                      {exp.status === 'ready' ? (
+                        <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary-hover">
+                          <Download className="h-3.5 w-3.5" />
+                          Download
+                        </button>
+                      ) : exp.status === 'processing' ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-warning">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Processing
+                        </span>
+                      ) : (
+                        <span className="text-xs text-text-muted">Expired</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
-        </div>
-      </section>
+        </PanelBody>
+      </Panel>
     </div>
   )
 }

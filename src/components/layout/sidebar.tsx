@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard,
   FolderOpen,
@@ -16,8 +15,6 @@ import {
   Settings,
   Shield,
   FlaskConical,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   Plus,
   Search,
@@ -77,7 +74,7 @@ function NavLink({
     <Link
       href={item.href}
       className={cn(
-        'group relative flex items-center rounded-[7px] transition-all duration-fast',
+        'group relative flex items-center rounded-[7px] transition-colors duration-fast',
         collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-[34px] px-3 gap-2.5',
         isActive
           ? 'bg-primary-muted text-primary'
@@ -103,24 +100,15 @@ function NavLink({
         aria-hidden
       />
 
-      <AnimatePresence>
-        {!collapsed && (
-          <motion.span
-            initial={{ opacity: 0, width: 0 }}
-            animate={{ opacity: 1, width: 'auto' }}
-            exit={{ opacity: 0, width: 0 }}
-            className="text-sm font-medium whitespace-nowrap overflow-hidden"
-          >
-            {item.label}
-          </motion.span>
-        )}
-      </AnimatePresence>
+      {!collapsed && (
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.label}</span>
+      )}
 
       {item.badge !== undefined && item.badge > 0 && (
         <span
           className={cn(
-            'ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-2xs font-semibold text-text-primary',
-            collapsed && 'absolute -top-0.5 -right-0.5 ml-0'
+            'flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-danger px-1 text-2xs font-semibold text-text-primary',
+            collapsed ? 'absolute -top-0.5 -right-0.5' : 'ml-auto'
           )}
           aria-label={`${item.badge} unread`}
         >
@@ -129,7 +117,7 @@ function NavLink({
       )}
 
       {collapsed && (
-        <div className="pointer-events-none absolute left-full ml-2 hidden rounded-md border border-border-subtle bg-bg-elevated px-2 py-1 text-xs font-medium text-text-primary whitespace-nowrap shadow-elevated group-hover:block z-50">
+        <div className="pointer-events-none absolute left-full ml-3 hidden rounded-md border border-border-subtle bg-bg-overlay px-2.5 py-1.5 text-xs font-medium text-text-primary whitespace-nowrap shadow-elevated group-hover:block z-50">
           {item.label}
         </div>
       )}
@@ -139,7 +127,7 @@ function NavLink({
 
 export function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname()
-  const { sidebarCollapsed, toggleSidebar } = useUIStore()
+  const { sidebarCollapsed } = useUIStore()
   const activeAlertCount = useAlertStore(
     (s) => s.alerts.filter((a) => a.status === 'active').length
   )
@@ -151,7 +139,7 @@ export function Sidebar({ className }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'relative flex flex-col border-r border-border-subtle/50 transition-all duration-slow ease-smooth',
+        'relative flex flex-col overflow-hidden border-r border-border-subtle/50 transition-[width] duration-slow ease-smooth',
         sidebarCollapsed ? 'w-sidebar-collapsed' : 'w-sidebar',
         className
       )}
@@ -169,23 +157,12 @@ export function Sidebar({ className }: SidebarProps) {
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow-primary">
           <span className="text-xs font-bold text-text-inverse">M</span>
         </div>
-        <AnimatePresence>
-          {!sidebarCollapsed && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="overflow-hidden"
-            >
-              <p className="text-sm font-semibold text-text-primary whitespace-nowrap">
-                MediSync AI
-              </p>
-              <p className="text-xs text-text-muted whitespace-nowrap">
-                Clinical Intelligence
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {!sidebarCollapsed && (
+          <div className="min-w-0 overflow-hidden">
+            <p className="truncate text-sm font-semibold text-text-primary">MediSync AI</p>
+            <p className="truncate text-xs text-text-muted">Clinical Intelligence</p>
+          </div>
+        )}
       </div>
 
       <div
@@ -198,7 +175,7 @@ export function Sidebar({ className }: SidebarProps) {
           href="/app/cases/new"
           className={cn(
             'flex items-center justify-center gap-2 rounded-lg btn-primary transition-colors duration-fast',
-            sidebarCollapsed ? 'h-9 w-9' : 'w-full'
+            sidebarCollapsed ? 'h-9 w-9 !px-0' : 'w-full'
           )}
           aria-label={sidebarCollapsed ? 'New Case' : undefined}
           title={sidebarCollapsed ? 'New Case' : undefined}
@@ -208,35 +185,35 @@ export function Sidebar({ className }: SidebarProps) {
         </Link>
       </div>
 
-      {/* Fake search bar — click-target for Cmd+K */}
+      {/* Search — click-target for Cmd+K */}
       {!sidebarCollapsed && (
         <div className="border-b border-border-subtle px-3 py-2.5">
           <div
-            className="flex h-8 cursor-default items-center gap-2 rounded-md border border-border-subtle bg-bg-base px-2.5"
+            className="flex h-8 cursor-default items-center gap-2 rounded-md border border-border-subtle bg-bg-base px-2.5 transition-colors duration-fast hover:border-border-strong"
             role="button"
             tabIndex={0}
             aria-label="Search or jump to… (Cmd+K)"
           >
-            <Search className="h-3.5 w-3.5 shrink-0 text-text-disabled" aria-hidden />
-            <span className="flex-1 text-xs text-text-disabled">Search or jump to…</span>
-            <kbd className="inline-flex items-center gap-px rounded border border-border-subtle px-1 py-0.5 font-mono text-[10px] leading-none text-text-disabled">
+            <Search className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden />
+            <span className="flex-1 truncate text-xs text-text-muted">Search or jump to…</span>
+            <kbd className="inline-flex shrink-0 items-center gap-px rounded border border-border-subtle px-1 py-0.5 font-mono text-[10px] leading-none text-text-muted">
               ⌘K
             </kbd>
           </div>
         </div>
       )}
 
-      <nav className="flex-1 overflow-y-auto py-3 space-y-4 px-2">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden py-3 space-y-4 px-2">
         {GROUPS.map((group) => {
           const items = navItems.filter((item) => item.group === group)
           return (
             <div key={group}>
               {!sidebarCollapsed && (
                 <div className="mb-1.5 flex items-center gap-2 px-2">
-                  <span className="h-px flex-1 bg-border-subtle/60" />
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-text-disabled">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-text-muted">
                     {GROUP_LABELS[group]}
                   </p>
+                  <span className="h-px flex-1 bg-border-subtle/60" />
                 </div>
               )}
               <ul className="space-y-0.5" role="list">
@@ -276,23 +253,10 @@ export function Sidebar({ className }: SidebarProps) {
               </p>
               <p className="truncate text-[11px] text-text-muted">Physician</p>
             </div>
-            <ChevronUp className="h-3.5 w-3.5 shrink-0 text-text-disabled" aria-hidden />
+            <ChevronUp className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden />
           </div>
         )}
       </div>
-
-      <button
-        type="button"
-        onClick={toggleSidebar}
-        className="absolute -right-3 top-16 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-border-subtle bg-bg-elevated text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors duration-fast shadow-elevated"
-        aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      >
-        {sidebarCollapsed ? (
-          <ChevronRight className="h-3 w-3" aria-hidden />
-        ) : (
-          <ChevronLeft className="h-3 w-3" aria-hidden />
-        )}
-      </button>
     </aside>
   )
 }

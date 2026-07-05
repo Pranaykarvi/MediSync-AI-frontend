@@ -46,9 +46,7 @@ export function AppShell({
           id="main-content"
           tabIndex={-1}
         >
-          <div
-            className="app-shell-content mx-auto max-w-[var(--content-max-width)] px-4 py-6 sm:px-6 sm:py-8"
-          >
+          <div className="app-shell-content mx-auto w-full max-w-[var(--content-max-width)] px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
             {children}
           </div>
         </main>

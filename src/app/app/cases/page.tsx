@@ -169,8 +169,8 @@ export default function CasesPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[200px]">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[220px]">
           <Search
             className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted pointer-events-none"
             aria-hidden
@@ -185,45 +185,54 @@ export default function CasesPage() {
           />
         </div>
 
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className={INPUT_CLASS}
-          aria-label="Filter by status"
-        >
-          <option value="all">All Statuses</option>
-          <option value="active">Active</option>
-          <option value="closed">Closed</option>
-          <option value="pending_review">Pending Review</option>
-          <option value="critical">Critical</option>
-        </select>
+        <div className="relative shrink-0">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="appearance-none rounded-lg border border-border-subtle bg-bg-elevated py-0 pl-3 pr-8 text-[13px] text-text-primary h-10 focus:outline-none focus:border-primary"
+            aria-label="Filter by status"
+          >
+            <option value="all">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="closed">Closed</option>
+            <option value="pending_review">Pending Review</option>
+            <option value="critical">Critical</option>
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" aria-hidden />
+        </div>
 
-        <select
-          value={triageFilter}
-          onChange={(e) => setTriageFilter(e.target.value)}
-          className={INPUT_CLASS}
-          aria-label="Filter by triage level"
-        >
-          <option value="all">All Triage</option>
-          <option value="red">Critical (Red)</option>
-          <option value="orange">Semi-Critical (Orange)</option>
-          <option value="yellow">Urgent (Yellow)</option>
-          <option value="green">Non-Urgent (Green)</option>
-        </select>
+        <div className="relative shrink-0">
+          <select
+            value={triageFilter}
+            onChange={(e) => setTriageFilter(e.target.value)}
+            className="appearance-none rounded-lg border border-border-subtle bg-bg-elevated py-0 pl-3 pr-8 text-[13px] text-text-primary h-10 focus:outline-none focus:border-primary"
+            aria-label="Filter by triage level"
+          >
+            <option value="all">All Triage</option>
+            <option value="red">Critical (Red)</option>
+            <option value="orange">Semi-Critical (Orange)</option>
+            <option value="yellow">Urgent (Yellow)</option>
+            <option value="green">Non-Urgent (Green)</option>
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" aria-hidden />
+        </div>
 
-        <select
-          value={departmentFilter}
-          onChange={(e) => setDepartmentFilter(e.target.value)}
-          className={INPUT_CLASS}
-          aria-label="Filter by department"
-        >
-          <option value="all">All Departments</option>
-          {departments.map((dept) => (
-            <option key={dept} value={dept}>
-              {dept}
-            </option>
-          ))}
-        </select>
+        <div className="relative shrink-0">
+          <select
+            value={departmentFilter}
+            onChange={(e) => setDepartmentFilter(e.target.value)}
+            className="appearance-none rounded-lg border border-border-subtle bg-bg-elevated py-0 pl-3 pr-8 text-[13px] text-text-primary h-10 focus:outline-none focus:border-primary"
+            aria-label="Filter by department"
+          >
+            <option value="all">All Departments</option>
+            {departments.map((dept) => (
+              <option key={dept} value={dept}>
+                {dept}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" aria-hidden />
+        </div>
       </div>
 
       {filteredCases.length === 0 ? (

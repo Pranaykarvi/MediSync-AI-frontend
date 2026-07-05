@@ -18,12 +18,13 @@ interface AgentDisagreementChartProps {
 }
 
 export function AgentDisagreementChart({ data, className }: AgentDisagreementChartProps) {
-  const chartData = data.map((d) => ({
-    department: d.department,
-    disagreement: Math.round(d.disagreementRate * 100),
-    agreement: Math.round((1 - d.disagreementRate) * 100),
-    totalCases: d.totalCases,
-  }))
+  const chartData = [...data]
+    .sort((a, b) => b.disagreementRate - a.disagreementRate)
+    .map((d) => ({
+      department: d.department,
+      disagreement: Math.round(d.disagreementRate * 100),
+      totalCases: d.totalCases,
+    }))
 
   return (
     <div
@@ -32,37 +33,46 @@ export function AgentDisagreementChart({ data, className }: AgentDisagreementCha
       aria-label="Agent disagreement rates by department"
     >
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
+        <BarChart
+          data={chartData}
+          layout="vertical"
+          margin={{ top: 4, right: 16, left: 8, bottom: 0 }}
+          barCategoryGap="28%"
+        >
+          <CartesianGrid stroke="var(--color-border-subtle)" strokeDasharray="3 3" horizontal={false} />
           <XAxis
-            dataKey="department"
-            tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }}
-            axisLine={{ stroke: 'var(--color-border)' }}
-            tickLine={false}
-            interval={0}
-            angle={-20}
-            textAnchor="end"
-            height={50}
-          />
-          <YAxis
-            tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
+            type="number"
+            domain={[0, 'dataMax + 4']}
+            tick={{ fill: 'var(--color-text-muted)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `${v}%`}
           />
+          <YAxis
+            type="category"
+            dataKey="department"
+            width={110}
+            tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }}
+            axisLine={false}
+            tickLine={false}
+          />
           <Tooltip
+            cursor={{ fill: 'var(--color-bg-hover)', opacity: 0.4 }}
             contentStyle={{
               background: 'var(--color-bg-elevated)',
               border: '1px solid var(--color-border)',
               borderRadius: 8,
               fontSize: 12,
+              boxShadow: 'var(--shadow-elevated)',
             }}
-            formatter={(value: number, name: string) => [
-              `${value}%`,
-              name === 'disagreement' ? 'Disagreement' : 'Agreement',
-            ]}
+            formatter={(value: number) => [`${value}%`, 'Disagreement']}
           />
-          <Bar dataKey="disagreement" fill="var(--color-warning)" radius={[4, 4, 0, 0]} />
+          <Bar
+            dataKey="disagreement"
+            fill="var(--color-primary)"
+            radius={[0, 4, 4, 0]}
+            maxBarSize={18}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -23,24 +23,29 @@ export interface DrugInventory {
   isLowStock: boolean
 }
 
+// All dates relative to now (July 2026)
+const hoursAgo = (n: number) => new Date(Date.now() - n * 60 * 60 * 1000).toISOString()
+const hoursFromNow = (n: number) => new Date(Date.now() + n * 60 * 60 * 1000).toISOString()
+const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString()
+
 export const mockBedOccupancy: BedData[] = [
-  { wardName: 'CCU', bedNumber: 'CCU-01', patientName: 'Rajesh Kumar', admittedAt: '2024-01-15T10:00:00Z', riskScore: 0.87, isOccupied: true },
-  { wardName: 'CCU', bedNumber: 'CCU-02', patientName: 'Mohammed Akhtar', admittedAt: '2024-01-15T07:00:00Z', riskScore: 0.71, isOccupied: true },
+  { wardName: 'CCU', bedNumber: 'CCU-01', patientName: 'Rajesh Kumar', admittedAt: hoursAgo(3), riskScore: 0.87, isOccupied: true },
+  { wardName: 'CCU', bedNumber: 'CCU-02', patientName: 'Mohammed Akhtar', admittedAt: hoursAgo(6), riskScore: 0.71, isOccupied: true },
   { wardName: 'CCU', bedNumber: 'CCU-03', isOccupied: false },
-  { wardName: 'CCU', bedNumber: 'CCU-04', patientName: 'Ananya Krishnan', admittedAt: '2024-01-14T18:00:00Z', riskScore: 0.45, isOccupied: true },
-  { wardName: 'General Ward A', bedNumber: 'GWA-01', patientName: 'Sunita Devi', admittedAt: '2024-01-15T08:30:00Z', riskScore: 0.58, isOccupied: true },
+  { wardName: 'CCU', bedNumber: 'CCU-04', patientName: 'Ananya Krishnan', admittedAt: daysAgo(1), riskScore: 0.45, isOccupied: true },
+  { wardName: 'General Ward A', bedNumber: 'GWA-01', patientName: 'Sunita Devi', admittedAt: hoursAgo(5), riskScore: 0.58, isOccupied: true },
   { wardName: 'General Ward A', bedNumber: 'GWA-02', isOccupied: false },
-  { wardName: 'General Ward A', bedNumber: 'GWA-03', patientName: 'Lakshmi Rao', admittedAt: '2024-01-14T14:00:00Z', riskScore: 0.22, isOccupied: true },
+  { wardName: 'General Ward A', bedNumber: 'GWA-03', patientName: 'Lakshmi Rao', admittedAt: daysAgo(1), riskScore: 0.22, isOccupied: true },
   { wardName: 'General Ward A', bedNumber: 'GWA-04', isOccupied: false },
-  { wardName: 'General Ward A', bedNumber: 'GWA-05', patientName: 'Pradeep Joshi', admittedAt: '2024-01-13T09:00:00Z', riskScore: 0.34, isOccupied: true },
+  { wardName: 'General Ward A', bedNumber: 'GWA-05', patientName: 'Pradeep Joshi', admittedAt: daysAgo(2), riskScore: 0.34, isOccupied: true },
   { wardName: 'General Ward B', bedNumber: 'GWB-01', isOccupied: false },
-  { wardName: 'General Ward B', bedNumber: 'GWB-02', patientName: 'Fatima Begum', admittedAt: '2024-01-14T22:00:00Z', riskScore: 0.41, isOccupied: true },
+  { wardName: 'General Ward B', bedNumber: 'GWB-02', patientName: 'Fatima Begum', admittedAt: hoursAgo(10), riskScore: 0.41, isOccupied: true },
   { wardName: 'General Ward B', bedNumber: 'GWB-03', isOccupied: false },
-  { wardName: 'ICU', bedNumber: 'ICU-01', patientName: 'Balram Yadav', admittedAt: '2024-01-14T02:00:00Z', riskScore: 0.93, isOccupied: true },
+  { wardName: 'ICU', bedNumber: 'ICU-01', patientName: 'Balram Yadav', admittedAt: daysAgo(2), riskScore: 0.93, isOccupied: true },
   { wardName: 'ICU', bedNumber: 'ICU-02', isOccupied: false },
-  { wardName: 'ICU', bedNumber: 'ICU-03', patientName: 'Geeta Singh', admittedAt: '2024-01-15T01:00:00Z', riskScore: 0.89, isOccupied: true },
+  { wardName: 'ICU', bedNumber: 'ICU-03', patientName: 'Geeta Singh', admittedAt: hoursAgo(7), riskScore: 0.89, isOccupied: true },
   { wardName: 'Paediatric Ward', bedNumber: 'PW-01', isOccupied: false },
-  { wardName: 'Paediatric Ward', bedNumber: 'PW-02', patientName: 'Aryan Sharma (5y)', admittedAt: '2024-01-14T11:00:00Z', riskScore: 0.28, isOccupied: true },
+  { wardName: 'Paediatric Ward', bedNumber: 'PW-02', patientName: 'Aryan Sharma (5y)', admittedAt: daysAgo(1), riskScore: 0.28, isOccupied: true },
   { wardName: 'Paediatric Ward', bedNumber: 'PW-03', isOccupied: false },
 ]
 
@@ -49,7 +54,7 @@ export const mockOTSchedule: OTSchedule[] = [
     id: 'OT-001',
     patientName: 'Rajesh Kumar',
     procedure: 'Percutaneous Coronary Intervention (PCI)',
-    scheduledAt: '2024-01-15T13:00:00Z',
+    scheduledAt: hoursFromNow(1.5),
     surgeon: 'Dr. Ramesh Gupta',
     status: 'scheduled',
   },
@@ -57,7 +62,7 @@ export const mockOTSchedule: OTSchedule[] = [
     id: 'OT-002',
     patientName: 'Kamlesh Patel',
     procedure: 'Laparoscopic Cholecystectomy',
-    scheduledAt: '2024-01-15T09:00:00Z',
+    scheduledAt: hoursAgo(4),
     surgeon: 'Dr. Sunil Rao',
     status: 'completed',
   },
@@ -65,7 +70,7 @@ export const mockOTSchedule: OTSchedule[] = [
     id: 'OT-003',
     patientName: 'Geeta Singh',
     procedure: 'Emergency Appendectomy',
-    scheduledAt: '2024-01-15T11:30:00Z',
+    scheduledAt: hoursAgo(1),
     surgeon: 'Dr. Sunil Rao',
     status: 'in_progress',
   },
@@ -73,7 +78,7 @@ export const mockOTSchedule: OTSchedule[] = [
     id: 'OT-004',
     patientName: 'Balram Yadav',
     procedure: 'Craniotomy for Subdural Hematoma',
-    scheduledAt: '2024-01-15T16:00:00Z',
+    scheduledAt: hoursFromNow(4),
     surgeon: 'Dr. Vivek Iyer',
     status: 'scheduled',
   },
@@ -81,7 +86,7 @@ export const mockOTSchedule: OTSchedule[] = [
     id: 'OT-005',
     patientName: 'Usha Reddy',
     procedure: 'Total Knee Replacement',
-    scheduledAt: '2024-01-15T08:00:00Z',
+    scheduledAt: hoursAgo(2),
     surgeon: 'Dr. Mohan Das',
     status: 'cancelled',
   },

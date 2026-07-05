@@ -166,7 +166,10 @@ function BedsTab({
                     }`}
                   >
                   <div className="mb-2 flex items-center justify-between">
-                    <MonoValue size="xs" className="text-text-muted">
+                    <MonoValue
+                      size="xs"
+                      className={bed.isOccupied ? 'font-semibold text-text-primary' : 'text-text-secondary'}
+                    >
                       {bed.bedNumber}
                     </MonoValue>
                     {bed.isOccupied && bed.riskScore != null ? (

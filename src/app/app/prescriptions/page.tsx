@@ -8,6 +8,8 @@ import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { StatCard } from '@/components/ui/StatCard'
+import { Panel, PanelHeader, PanelBody } from '@/components/ui/Panel'
 import { usePrescriptions } from '@/hooks/usePrescriptions'
 import { formatDate } from '@/lib/utils'
 import type { Prescription } from '@/types/prescription'
@@ -47,8 +49,10 @@ export default function PrescriptionsPage() {
 
   if (isLoading) return <LoadingSkeleton variant="page" />
 
+  const activeCount = sorted.filter((r) => r.status === 'active').length
+
   return (
-    <div className="space-y-6">
+    <div className="page-layout">
       <PageHeader
         title="Prescriptions"
         subtitle="Manage and issue patient prescriptions"
@@ -62,6 +66,17 @@ export default function PrescriptionsPage() {
           </Link>
         }
       />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Total Prescriptions" value={sorted.length} icon={FileText} />
+        <StatCard label="Active" value={activeCount} icon={FileText} variant="success" />
+        <StatCard
+          label="This Month"
+          value={sorted.filter((r) => new Date(r.issuedAt).getMonth() === new Date().getMonth()).length}
+          icon={FileText}
+          variant="primary"
+        />
+      </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative">
@@ -107,68 +122,46 @@ export default function PrescriptionsPage() {
           }}
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-bg-surface">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-sm">
+        <Panel>
+          <PanelHeader title="Prescription Registry" description={`${sorted.length} records`} />
+          <PanelBody className="overflow-x-auto p-0">
+            <table className="data-table min-w-[760px]">
               <thead>
-                <tr className="border-b border-border bg-bg-elevated text-left text-xs font-medium uppercase tracking-wide text-text-muted">
+                <tr>
                   {['Patient', 'Diagnosis', 'Drugs', 'Issued', 'Status', 'Actions'].map((h) => (
-                    <th key={h} className="px-4 py-3">
-                      {h}
-                    </th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {sorted.map((rx) => (
-                  <tr
-                    key={rx.id}
-                    className="border-b border-border-subtle transition-colors hover:bg-bg-hover last:border-0"
-                  >
-                    <td className="px-4 py-3">
+                  <tr key={rx.id}>
+                    <td>
                       <p className="font-medium text-text-primary">{rx.patientName}</p>
                       <p className="mt-0.5 text-xs text-text-muted">{rx.doctorName}</p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <p className="text-text-secondary">{rx.diagnosisName}</p>
-                      <MonoValue size="xs" className="text-text-muted">
-                        {rx.diagnosisIcdCode}
-                      </MonoValue>
+                      <MonoValue size="xs" className="text-text-muted">{rx.diagnosisIcdCode}</MonoValue>
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <MonoValue className="text-text-primary">{rx.drugs.length}</MonoValue>
                       <span className="ml-1 text-text-muted">drug{rx.drugs.length === 1 ? '' : 's'}</span>
                     </td>
-                    <td className="px-4 py-3">
-                      <MonoValue className="text-text-secondary">
-                        {formatDate(rx.issuedAt)}
-                      </MonoValue>
-                      <p className="mt-0.5">
-                        <MonoValue size="xs" className="text-text-muted">
-                          {rx.id}
-                        </MonoValue>
-                      </p>
+                    <td>
+                      <MonoValue className="text-text-secondary">{formatDate(rx.issuedAt)}</MonoValue>
+                      <p className="mt-0.5"><MonoValue size="xs" className="text-text-muted">{rx.id}</MonoValue></p>
                     </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge
-                        label={statusLabel(rx.status)}
-                        variant={statusVariant(rx.status)}
-                        dot
-                      />
+                    <td>
+                      <StatusBadge label={statusLabel(rx.status)} variant={statusVariant(rx.status)} dot />
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <div className="flex gap-2">
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 rounded-md border border-border bg-bg-elevated px-2.5 py-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors"
-                        >
+                        <button type="button" className="btn-sm inline-flex items-center gap-1">
                           <Printer className="h-3.5 w-3.5" aria-hidden />
                           Print
                         </button>
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 rounded-md border border-border bg-bg-elevated px-2.5 py-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors"
-                        >
+                        <button type="button" className="btn-sm inline-flex items-center gap-1">
                           <Eye className="h-3.5 w-3.5" aria-hidden />
                           View
                         </button>
@@ -178,8 +171,8 @@ export default function PrescriptionsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </div>
+          </PanelBody>
+        </Panel>
       )}
     </div>
   )

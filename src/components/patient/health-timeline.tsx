@@ -1,8 +1,19 @@
 'use client'
 
+import {
+  Activity,
+  AlertCircle,
+  Brain,
+  ClipboardList,
+  Cpu,
+  FileText,
+  FlaskConical,
+  Pill,
+  Stethoscope,
+  type LucideIcon,
+} from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { MonoValue } from '@/components/ui/mono-value'
-import { StatusBadge } from '@/components/ui/status-badge'
 
 interface TimelineEvent {
   id: string
@@ -19,40 +30,37 @@ interface HealthTimelineProps {
   className?: string
 }
 
-const eventConfig: Record<TimelineEvent['type'], { color: string; bg: string; icon: string }> = {
-  case_opened:  { color: 'var(--primary)',          bg: 'bg-primary/10',  icon: '📋' },
-  vitals:       { color: 'var(--agent-lab)',         bg: 'bg-info/10',     icon: '💓' },
-  lab:          { color: 'var(--success)',           bg: 'bg-success/10',  icon: '🔬' },
-  diagnosis:    { color: 'var(--agent-nlp)',         bg: 'bg-accent/10',   icon: '🏥' },
-  prescription: { color: 'var(--warning)',           bg: 'bg-warning/10',  icon: '💊' },
-  note:         { color: 'var(--text-secondary)',    bg: 'bg-bg-hover',    icon: '📝' },
-  pipeline:     { color: 'var(--primary)',           bg: 'bg-primary/10',  icon: '⚙️' },
-  alert:        { color: 'var(--danger)',            bg: 'bg-danger/10',   icon: '🔔' },
-  consult:      { color: 'var(--agent-evidence)',    bg: 'bg-accent/10',   icon: '👨‍⚕️' },
+const eventConfig: Record<TimelineEvent['type'], { color: string; bg: string; Icon: LucideIcon }> = {
+  case_opened:  { color: 'var(--primary)',          bg: 'bg-primary/10',  Icon: ClipboardList },
+  vitals:       { color: 'var(--agent-lab)',         bg: 'bg-info/10',     Icon: Activity },
+  lab:          { color: 'var(--success)',           bg: 'bg-success/10',  Icon: FlaskConical },
+  diagnosis:    { color: 'var(--agent-nlp)',         bg: 'bg-accent/10',   Icon: Brain },
+  prescription: { color: 'var(--warning)',           bg: 'bg-warning/10',  Icon: Pill },
+  note:         { color: 'var(--text-secondary)',    bg: 'bg-bg-hover',    Icon: FileText },
+  pipeline:     { color: 'var(--primary)',           bg: 'bg-primary/10',  Icon: Cpu },
+  alert:        { color: 'var(--danger)',            bg: 'bg-danger/10',   Icon: AlertCircle },
+  consult:      { color: 'var(--agent-evidence)',    bg: 'bg-accent/10',   Icon: Stethoscope },
 }
 
 export function HealthTimeline({ events, className }: HealthTimelineProps) {
   return (
     <div className={cn('relative', className)}>
-      <div
-        className="absolute left-5 top-2 bottom-2 w-px bg-border-subtle"
-        aria-hidden
-      />
+      <div className="absolute left-5 top-2 bottom-2 w-px bg-border-subtle" aria-hidden />
 
       <ol className="space-y-4" aria-label="Clinical timeline">
         {events.map((event) => {
-          const config = eventConfig[event.type]
+          const { color, bg, Icon } = eventConfig[event.type]
           return (
             <li key={event.id} className="relative flex gap-4 pl-12">
               <div
                 className={cn(
-                  'absolute top-1 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border-2 border-bg-base text-xs',
-                  config.bg
+                  'absolute top-1 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border',
+                  bg
                 )}
-                style={{ borderColor: config.color, left: '1.25rem' }}
+                style={{ borderColor: color, left: '1.25rem' }}
                 aria-hidden
               >
-                <span className="text-xs leading-none">{config.icon}</span>
+                <Icon className="h-2.5 w-2.5" style={{ color }} strokeWidth={2.5} />
               </div>
 
               <div className="flex-1 min-w-0 pt-0.5">

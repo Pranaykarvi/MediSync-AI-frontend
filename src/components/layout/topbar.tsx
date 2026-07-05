@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Bell, Search, ChevronRight } from 'lucide-react'
+import { Bell, ChevronRight, PanelLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useUIStore } from '@/store/useUIStore'
 
 const BREADCRUMB_LABELS: Record<string, string> = {
   app: 'App',
@@ -38,7 +38,7 @@ function Breadcrumbs() {
   const segments = pathname.split('/').filter((s) => Boolean(s) && s !== 'app')
 
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">
       {segments.map((segment, index) => {
         const isLast = index === segments.length - 1
         const label = BREADCRUMB_LABELS[segment] ?? segment
@@ -50,7 +50,7 @@ function Breadcrumbs() {
               <ChevronRight className="h-3.5 w-3.5 text-text-muted shrink-0" aria-hidden />
             )}
             {isLast ? (
-              <span className="font-medium text-text-primary truncate">{label}</span>
+              <span className="font-medium text-text-secondary truncate">{label}</span>
             ) : (
               <Link
                 href={href}
@@ -71,12 +71,12 @@ export function TopBar({
   notificationCount = 0,
   className,
 }: TopBarProps) {
-  const [searchFocused, setSearchFocused] = useState(false)
+  const { sidebarCollapsed, toggleSidebar } = useUIStore()
 
   return (
     <header
       className={cn(
-        'flex h-topbar shrink-0 items-center gap-4 border-b border-border-subtle/60 px-4',
+        'flex h-topbar shrink-0 items-center gap-3 border-b border-border-subtle/60 px-4',
         className
       )}
       style={{
@@ -85,31 +85,20 @@ export function TopBar({
         WebkitBackdropFilter: 'blur(12px)',
       }}
     >
+      <button
+        type="button"
+        onClick={toggleSidebar}
+        className="hidden md:flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors duration-fast"
+        aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-expanded={!sidebarCollapsed}
+      >
+        <PanelLeft className="h-4 w-4" aria-hidden />
+      </button>
+
+      <div className="h-4 w-px shrink-0 bg-border-subtle hidden md:block" aria-hidden />
+
       <div className="flex-1 min-w-0">
         <Breadcrumbs />
-      </div>
-
-      <div
-        className={cn(
-          'relative hidden sm:flex items-center transition-all duration-base',
-          searchFocused ? 'w-80' : 'w-[200px]'
-        )}
-      >
-        <Search
-          className="absolute left-2.5 h-3.5 w-3.5 text-text-muted"
-          aria-hidden
-        />
-        <input
-          type="search"
-          placeholder="Search cases, patients…"
-          onFocus={() => setSearchFocused(true)}
-          onBlur={() => setSearchFocused(false)}
-          className="h-8 w-full rounded-md border border-border-subtle bg-bg-base/60 pl-8 pr-12 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-primary-muted transition-all duration-fast"
-          aria-label="Global search"
-        />
-        <kbd className="absolute right-2 hidden text-xs text-text-muted sm:flex items-center pointer-events-none font-mono">
-          ⌘K
-        </kbd>
       </div>
 
       {pipelineIndicator && (
