@@ -65,7 +65,7 @@ export default function OperationsPage() {
   const occupiedCount = beds.filter((b) => b.isOccupied).length
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="page-layout">
       <PageHeader
         eyebrow="Facility ops"
         title="Hospital Operations"

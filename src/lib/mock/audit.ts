@@ -134,7 +134,7 @@ export const mockAuditLog: AuditEntry[] = [
     actionType: 'USER_INVITED',
     entityType: 'User',
     entityId: 'NURSE-002',
-    description: 'New user invited: Anand Kumar (nurse). Email: anand.kumar@medisync.ai.',
+    description: 'New user invited: Anand Kumar (nurse). Email: anand.kumar@medisync.space.',
     ipAddress: '192.168.1.100',
   },
   {

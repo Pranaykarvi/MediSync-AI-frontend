@@ -13,7 +13,7 @@ export default function PatientsPage() {
   const { data: patients, isLoading, isError } = usePatients(search || undefined)
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="page-layout">
       <PageHeader
         eyebrow="Registry"
         title="Patient Registry"

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   ArrowRight,
   Building2,
@@ -19,6 +20,8 @@ import {
 } from 'lucide-react'
 import { AgentPulseRing } from '@/components/clinical/AgentPulseRing'
 import { LandingNav } from '@/components/landing/LandingNav'
+import { Reveal, RevealGroup, RevealItem } from '@/components/landing/Reveal'
+import { LiveDemoPanel } from '@/components/landing/LiveDemoPanel'
 import { AGENT_META, AGENT_IDS } from '@/types/agent'
 import { cn } from '@/lib/utils'
 
@@ -194,57 +197,92 @@ export default function LandingPage() {
         <div className="landing-container relative z-10">
           <div className="grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div>
-              <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-primary/20 bg-primary-muted px-4 py-1.5">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                <span className="text-[11px] font-semibold tracking-wide text-primary">
-                  Live in clinical pilots across 12 Indian states
-                </span>
-              </div>
+              <Reveal delay={0} y={16}>
+                <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-primary/20 bg-primary-muted px-4 py-1.5">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                  </span>
+                  <span className="text-[11px] font-semibold tracking-wide text-primary">
+                    Live in clinical pilots across 12 Indian states
+                  </span>
+                </div>
+              </Reveal>
 
-              <h1 className="max-w-xl text-5xl font-bold leading-[1.06] tracking-tight text-text-primary lg:text-[3.5rem]">
-                Clinical intelligence for every doctor,{' '}
-                <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                  everywhere in India.
-                </span>
-              </h1>
+              <Reveal delay={0.08}>
+                <h1 className="max-w-xl text-5xl font-bold leading-[1.06] tracking-tight text-text-primary lg:text-[3.5rem]">
+                  Clinical intelligence for every doctor,{' '}
+                  <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                    everywhere in India.
+                  </span>
+                </h1>
+              </Reveal>
 
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-text-secondary">
-                8 specialized AI agents analyze each case simultaneously — from NLP extraction to
-                epidemiological context — in under 90 seconds.
-              </p>
+              <Reveal delay={0.18}>
+                <p className="mt-6 max-w-lg text-lg leading-relaxed text-text-secondary">
+                  8 specialized AI agents analyze each case simultaneously — from NLP extraction to
+                  epidemiological context — in under 90 seconds.
+                </p>
+              </Reveal>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/sign-up" className="landing-btn-primary px-6 py-3 text-sm">
-                  Request Access
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-                <Link href="/demo" className="landing-btn-secondary px-6 py-3 text-sm">
-                  See a Live Demo
-                </Link>
-              </div>
+              <Reveal delay={0.28}>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link href="/sign-up" className="landing-btn-primary px-6 py-3 text-sm">
+                    Request Access
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                  <Link href="/demo" className="landing-btn-secondary px-6 py-3 text-sm">
+                    See a Live Demo
+                  </Link>
+                </div>
+              </Reveal>
 
               {/* Stats row — single connected panel */}
-              <div className="mt-10 flex max-w-lg divide-x divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-bg-surface/80 backdrop-blur-sm">
-                {HERO_STATS.map((stat) => (
-                  <div key={stat.label} className="flex-1 px-4 py-3.5 first:pl-5 last:pr-5">
-                    <p className="font-mono text-xl font-bold tracking-tight text-text-primary">
-                      {stat.value}
-                    </p>
-                    <p className="mt-1 text-xs leading-snug text-text-secondary">{stat.label}</p>
-                  </div>
-                ))}
-              </div>
+              <Reveal delay={0.38}>
+                <div className="mt-10 flex max-w-lg divide-x divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-bg-surface/80 backdrop-blur-sm">
+                  {HERO_STATS.map((stat) => (
+                    <div key={stat.label} className="flex-1 px-4 py-3.5 first:pl-5 last:pr-5">
+                      <p className="font-mono text-xl font-bold tracking-tight text-text-primary">
+                        {stat.value}
+                      </p>
+                      <p className="mt-1 text-xs leading-snug text-text-secondary">{stat.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </Reveal>
             </div>
 
-            <div className="flex justify-center lg:justify-end">
+            <Reveal delay={0.2} y={0} className="flex justify-center lg:justify-end">
               <div className="landing-orbit-frame">
                 <AgentPulseRing variant="hero" showLabels />
               </div>
-            </div>
+            </Reveal>
           </div>
+        </div>
+      </section>
+
+      {/* ── Live product demo ─────────────────────────────────── */}
+      <section id="live-demo" className="landing-section pt-0">
+        <div className="landing-container">
+          <Reveal className="mb-10 mx-auto max-w-2xl text-center">
+            <div className="mb-3 inline-flex items-center gap-2.5">
+              <span className="block h-px w-5 bg-primary/60" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+                See it in action
+              </p>
+              <span className="block h-px w-5 bg-primary/60" />
+            </div>
+            <h2 className="text-3xl font-bold tracking-tight text-text-primary sm:text-[2.25rem]">
+              From chief complaint to ranked differential
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-text-secondary">
+              Watch the pipeline work a cardiac presentation — intake, eight agents, ranked
+              differential with drug safety, all in one pass.
+            </p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <LiveDemoPanel />
+          </Reveal>
         </div>
       </section>
 
@@ -266,9 +304,9 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="landing-tier-grid">
+          <RevealGroup className="landing-tier-grid">
             {TIER_CARDS.map((tier) => (
-              <article key={tier.tier} className="landing-tier-card">
+              <RevealItem key={tier.tier} className="landing-tier-card">
                 {/* Per-tier accent strip */}
                 <div
                   className={cn('absolute inset-x-0 top-0 h-[2px] rounded-t-xl bg-gradient-to-r', tier.topAccent)}
@@ -297,9 +335,76 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-              </article>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
+        </div>
+      </section>
+
+      {/* ── In the field ──────────────────────────────────────── */}
+      <section className="landing-section">
+        <div className="landing-container">
+          <Reveal className="mb-10">
+            <div className="mb-3 flex items-center gap-2.5">
+              <span className="block h-px w-5 bg-primary/60" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+                In the field
+              </p>
+            </div>
+            <h2 className="max-w-xl text-3xl font-bold tracking-tight text-text-primary sm:text-[2.25rem]">
+              Built where medicine actually happens
+            </h2>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary">
+              From a PHC consultation room to a metro ICU — MediSync fits the workflow that exists,
+              not the one on a slide.
+            </p>
+          </Reveal>
+
+          <RevealGroup className="grid gap-4 md:grid-cols-3" stagger={0.12}>
+            {[
+              {
+                src: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&q=75&fit=crop',
+                alt: 'Doctor reviewing patient data on a tablet',
+                caption: 'Point-of-care review',
+                detail: 'Differentials and drug checks at the bedside',
+              },
+              {
+                src: 'https://images.unsplash.com/photo-1584515933487-779824d29309?w=900&q=75&fit=crop',
+                alt: 'Telemedicine consultation on a laptop',
+                caption: 'Specialist reach',
+                detail: 'Teleconsults connect PHCs to district experts',
+              },
+              {
+                src: 'https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=900&q=75&fit=crop',
+                alt: 'Modern hospital corridor',
+                caption: 'Hospital operations',
+                detail: 'Beds, OT and pharmacy on one screen',
+              },
+            ].map((photo) => (
+              <RevealItem
+                key={photo.caption}
+                className="group relative overflow-hidden rounded-2xl border border-border-subtle"
+              >
+                <div className="relative aspect-[4/3]">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[rgba(10,15,30,0.92)] via-[rgba(10,15,30,0.35)] to-transparent"
+                    aria-hidden
+                  />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <p className="text-sm font-semibold text-text-primary">{photo.caption}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">{photo.detail}</p>
+                </div>
+              </RevealItem>
+            ))}
+          </RevealGroup>
         </div>
       </section>
 
@@ -322,11 +427,11 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="landing-agent-grid">
+          <RevealGroup className="landing-agent-grid" stagger={0.06}>
             {AGENT_IDS.map((id) => {
               const meta = AGENT_META[id]
               return (
-                <article key={id} className={cn('landing-agent-card', agentBorderClass[id])}>
+                <RevealItem key={id} className={cn('landing-agent-card', agentBorderClass[id])}>
                   <div className="mb-3 flex items-start justify-between gap-2">
                     <div
                       className="landing-agent-badge"
@@ -349,10 +454,10 @@ export default function LandingPage() {
                     {meta.name}
                   </h3>
                   <p className="text-xs leading-relaxed text-text-secondary">{meta.description}</p>
-                </article>
+                </RevealItem>
               )
             })}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -372,9 +477,9 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          <div className="landing-steps">
+          <RevealGroup className="landing-steps" stagger={0.15}>
             {HOW_IT_WORKS.map((item, index) => (
-              <article key={item.step} className="landing-step-card">
+              <RevealItem key={item.step} className="landing-step-card">
                 {index < HOW_IT_WORKS.length - 1 && (
                   <div className="landing-step-connector hidden md:block" aria-hidden />
                 )}
@@ -394,9 +499,9 @@ export default function LandingPage() {
                     </p>
                   </div>
                 </div>
-              </article>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -419,9 +524,9 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="landing-pricing-grid">
+          <RevealGroup className="landing-pricing-grid" stagger={0.12}>
             {PRICING_TIERS.map((tier) => (
-              <article
+              <RevealItem
                 key={tier.name}
                 className={cn(
                   'landing-pricing-card',
@@ -466,9 +571,9 @@ export default function LandingPage() {
                   {tier.cta}
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
-              </article>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -495,7 +600,7 @@ export default function LandingPage() {
       {/* ── CTA ───────────────────────────────────────────────── */}
       <section className="landing-section">
         <div className="landing-container">
-          <div className="landing-cta-panel mx-auto max-w-3xl text-center">
+          <Reveal className="landing-cta-panel mx-auto max-w-3xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-muted px-4 py-1.5 text-xs font-semibold text-primary">
               <Brain className="h-3.5 w-3.5" aria-hidden />
               Powered by multi-agent clinical AI
@@ -516,7 +621,7 @@ export default function LandingPage() {
                 See Live Demo
               </Link>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 

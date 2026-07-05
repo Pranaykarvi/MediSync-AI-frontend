@@ -254,6 +254,30 @@ input[type='number'] {
   animation: fade-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
+/* Staggered entrance for top-level page sections */
+@media (prefers-reduced-motion: no-preference) {
+  .page-layout > * {
+    animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page-layout > *:nth-child(1) { animation-delay: 0ms; }
+  .page-layout > *:nth-child(2) { animation-delay: 60ms; }
+  .page-layout > *:nth-child(3) { animation-delay: 120ms; }
+  .page-layout > *:nth-child(4) { animation-delay: 180ms; }
+  .page-layout > *:nth-child(5) { animation-delay: 240ms; }
+  .page-layout > *:nth-child(n + 6) { animation-delay: 300ms; }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -569,6 +593,23 @@ input[type='number'] {
     radial-gradient(ellipse 85% 65% at 75% 10%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 65%),
     radial-gradient(ellipse 55% 45% at 15% 35%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
     radial-gradient(ellipse 40% 35% at 55% 55%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero-glow {
+    animation: hero-glow-drift 14s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes hero-glow-drift {
+  from {
+    opacity: 0.85;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-2%, 1.5%, 0) scale(1.05);
+  }
 }
 
 .landing-grid-bg {

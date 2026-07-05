@@ -221,7 +221,7 @@ export default function AlertsPage() {
   }
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="page-layout">
       <PageHeader
         eyebrow="Clinical safety"
         title="Alerts"

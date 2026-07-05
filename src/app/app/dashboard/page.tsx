@@ -90,7 +90,7 @@ export default function DashboardPage() {
   const activeCases = cases?.filter((c) => c.status === 'active' || c.status === 'critical').length ?? 0
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="page-layout">
       <PageHeader
         eyebrow="Clinical workspace"
         title="Dashboard"

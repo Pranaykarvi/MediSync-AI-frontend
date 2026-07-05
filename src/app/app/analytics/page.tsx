@@ -54,7 +54,7 @@ export default function AnalyticsPage() {
   const criticalToday = summary?.criticalAlertsToday ?? 0
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="page-layout">
       <PageHeader
         eyebrow="Performance"
         title="Analytics"

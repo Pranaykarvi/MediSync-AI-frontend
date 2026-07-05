@@ -4,7 +4,7 @@ export const mockUsers: User[] = [
   {
     id: 'DOC-001',
     clerkId: 'clerk_doc001',
-    email: 'priya.sharma@medisync.ai',
+    email: 'priya.sharma@medisync.space',
     name: 'Dr. Priya Sharma',
     role: 'doctor',
     specialty: 'Cardiology',
@@ -15,7 +15,7 @@ export const mockUsers: User[] = [
   {
     id: 'DOC-002',
     clerkId: 'clerk_doc002',
-    email: 'arjun.mehta@medisync.ai',
+    email: 'arjun.mehta@medisync.space',
     name: 'Dr. Arjun Mehta',
     role: 'doctor',
     specialty: 'General Medicine',
@@ -26,7 +26,7 @@ export const mockUsers: User[] = [
   {
     id: 'DOC-003',
     clerkId: 'clerk_doc003',
-    email: 'kavita.nair@medisync.ai',
+    email: 'kavita.nair@medisync.space',
     name: 'Dr. Kavita Nair',
     role: 'doctor',
     specialty: 'Gastroenterology',
@@ -37,7 +37,7 @@ export const mockUsers: User[] = [
   {
     id: 'NURSE-001',
     clerkId: 'clerk_nurse001',
-    email: 'rekha.verma@medisync.ai',
+    email: 'rekha.verma@medisync.space',
     name: 'Rekha Verma',
     role: 'nurse',
     orgId: 'ORG-001',
@@ -47,7 +47,7 @@ export const mockUsers: User[] = [
   {
     id: 'NURSE-002',
     clerkId: 'clerk_nurse002',
-    email: 'anand.kumar@medisync.ai',
+    email: 'anand.kumar@medisync.space',
     name: 'Anand Kumar',
     role: 'nurse',
     orgId: 'ORG-001',
@@ -57,7 +57,7 @@ export const mockUsers: User[] = [
   {
     id: 'ADMIN-001',
     clerkId: 'clerk_admin001',
-    email: 'admin@medisync.ai',
+    email: 'admin@medisync.space',
     name: 'Suresh Rajan',
     role: 'admin',
     orgId: 'ORG-001',
@@ -67,7 +67,7 @@ export const mockUsers: User[] = [
   {
     id: 'SPEC-001',
     clerkId: 'clerk_spec001',
-    email: 'ramesh.gupta@medisync.ai',
+    email: 'ramesh.gupta@medisync.space',
     name: 'Dr. Ramesh Gupta',
     role: 'specialist',
     specialty: 'Interventional Cardiology',
@@ -78,7 +78,7 @@ export const mockUsers: User[] = [
   {
     id: 'ASHA-001',
     clerkId: 'clerk_asha001',
-    email: 'meena.devi@medisync.ai',
+    email: 'meena.devi@medisync.space',
     name: 'Meena Devi',
     role: 'asha_worker',
     orgId: 'ORG-001',

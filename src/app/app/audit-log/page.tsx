@@ -112,7 +112,7 @@ export default function AuditLogPage() {
   if (isLoading) return <LoadingSkeleton variant="page" />
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="page-layout">
       <PageHeader
         eyebrow="Compliance"
         title="Audit Log"
