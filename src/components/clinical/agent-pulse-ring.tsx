@@ -16,14 +16,14 @@ interface AgentRingConfig {
 }
 
 const AGENT_CONFIGS: AgentRingConfig[] = [
-  { id: 'nlp',            label: 'NLP',      color: '#8B5CF6', radius: 36,  speed: 3.8, size: 6, startAngle: 0   },
-  { id: 'hypothesis',     label: 'Hypo',     color: '#3B82F6', radius: 54,  speed: 5.2, size: 7, startAngle: 45  },
-  { id: 'lab',            label: 'Lab',      color: '#06B6D4', radius: 72,  speed: 4.1, size: 6, startAngle: 90  },
-  { id: 'drug',           label: 'Drug',     color: '#F59E0B', radius: 90,  speed: 6.3, size: 7, startAngle: 135 },
-  { id: 'temporal',       label: 'Time',     color: '#10B981', radius: 108, speed: 3.5, size: 6, startAngle: 180 },
-  { id: 'evidence',       label: 'Evidence', color: '#EC4899', radius: 126, speed: 7.1, size: 7, startAngle: 225 },
-  { id: 'imaging',        label: 'Imaging',  color: '#F97316', radius: 144, speed: 4.7, size: 6, startAngle: 270 },
-  { id: 'epidemiological',label: 'Epi',      color: '#6366F1', radius: 162, speed: 5.9, size: 7, startAngle: 315 },
+  { id: 'nlp',            label: 'NLP',      color: 'var(--agent-nlp)',        radius: 36,  speed: 3.8, size: 6, startAngle: 0   },
+  { id: 'hypothesis',     label: 'Hypo',     color: 'var(--agent-hypothesis)', radius: 54,  speed: 5.2, size: 7, startAngle: 45  },
+  { id: 'lab',            label: 'Lab',      color: 'var(--agent-lab)',        radius: 72,  speed: 4.1, size: 6, startAngle: 90  },
+  { id: 'drug',           label: 'Drug',     color: 'var(--agent-drug)',       radius: 90,  speed: 6.3, size: 7, startAngle: 135 },
+  { id: 'temporal',       label: 'Time',     color: 'var(--agent-temporal)',   radius: 108, speed: 3.5, size: 6, startAngle: 180 },
+  { id: 'evidence',       label: 'Evidence', color: 'var(--agent-evidence)',   radius: 126, speed: 7.1, size: 7, startAngle: 225 },
+  { id: 'imaging',        label: 'Imaging',  color: 'var(--agent-imaging)',    radius: 144, speed: 4.7, size: 6, startAngle: 270 },
+  { id: 'epidemiological',label: 'Epi',      color: 'var(--agent-epi)',        radius: 162, speed: 5.9, size: 7, startAngle: 315 },
 ]
 
 interface AgentPulseRingProps {
@@ -167,8 +167,8 @@ export function AgentPulseRing({
         className="overflow-visible"
       >
         {/* Center core */}
-        <circle cx="0" cy="0" r="20" fill="#1A2235" />
-        <circle cx="0" cy="0" r="20" stroke="#3B82F6" strokeWidth="1.5" fill="none" strokeOpacity="0.5" />
+        <circle cx="0" cy="0" r="20" fill="var(--bg-elevated)" />
+        <circle cx="0" cy="0" r="20" stroke="var(--primary)" strokeWidth="1.5" fill="none" strokeOpacity="0.5" />
 
         {/* Pulsing core glow */}
         {!reducedMotion && (
@@ -177,7 +177,7 @@ export function AgentPulseRing({
             cy="0"
             r="20"
             fill="none"
-            stroke="#3B82F6"
+            stroke="var(--primary)"
             strokeWidth="2"
             animate={{ r: [20, 28, 20], opacity: [0.5, 0, 0.5] }}
             transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
@@ -189,7 +189,7 @@ export function AgentPulseRing({
           x="0"
           y="5"
           textAnchor="middle"
-          fill="#3B82F6"
+          fill="var(--primary)"
           fontSize="10"
           fontWeight="600"
           style={{ fontFamily: 'system-ui' }}

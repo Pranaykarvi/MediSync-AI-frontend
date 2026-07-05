@@ -17,7 +17,15 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     '/sign-up(.*)',
   ])
 
+  const isAuthEntryRoute = createRouteMatcher(['/', '/sign-in(.*)', '/sign-up(.*)'])
+
   const handler = clerkMiddleware(async (auth, request) => {
+    const { userId } = await auth()
+
+    if (userId && isAuthEntryRoute(request)) {
+      return NextResponse.redirect(new URL('/app/dashboard', request.url))
+    }
+
     if (!isPublicRoute(request)) {
       await auth.protect()
     }

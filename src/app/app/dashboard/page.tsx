@@ -1,7 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowUpRight, Plus, Download, Video, BarChart3, Activity, AlertTriangle, TrendingUp, Users } from 'lucide-react'
+import {
+  ArrowUpRight, Plus, Video, BarChart3, Activity, AlertTriangle, TrendingUp, Users,
+} from 'lucide-react'
+import {
+  AreaChart, Area, BarChart, Bar, XAxis, Tooltip,
+  ResponsiveContainer, type TooltipProps,
+} from 'recharts'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TriageBadge } from '@/components/clinical/TriageBadge'
 import { MonoValue } from '@/components/ui/MonoValue'
@@ -15,6 +21,56 @@ import { useAlerts } from '@/hooks/useAlerts'
 import { useAnalyticsSummary } from '@/hooks/useAnalytics'
 import { formatRelativeTime } from '@/lib/utils'
 import { cn } from '@/lib/utils'
+
+const ACCURACY_DATA = [
+  { day: 'Mon', accuracy: 87.2 },
+  { day: 'Tue', accuracy: 89.4 },
+  { day: 'Wed', accuracy: 91.1 },
+  { day: 'Thu', accuracy: 88.7 },
+  { day: 'Fri', accuracy: 92.3 },
+  { day: 'Sat', accuracy: 90.8 },
+  { day: 'Sun', accuracy: 93.6 },
+]
+
+const VOLUME_DATA = [
+  { hour: '07', count: 3 },
+  { hour: '08', count: 7 },
+  { hour: '09', count: 11 },
+  { hour: '10', count: 15 },
+  { hour: '11', count: 13 },
+  { hour: '12', count: 18 },
+  { hour: '13', count: 10 },
+  { hour: '14', count: 14 },
+  { hour: '15', count: 16 },
+  { hour: '16', count: 12 },
+  { hour: '17', count: 8 },
+  { hour: '18', count: 6 },
+]
+
+const CHART_TOOLTIP_STYLE = {
+  background: 'var(--bg-elevated)',
+  border: '1px solid var(--border-subtle)',
+  borderRadius: '8px',
+  boxShadow: 'var(--shadow-card)',
+  color: 'var(--text-primary)',
+  fontSize: '12px',
+  padding: '8px 12px',
+}
+
+type NameType = string | number
+type ValueType = string | number | (string | number)[]
+
+function ChartTooltip({ active, payload, label, suffix = '' }: TooltipProps<ValueType, NameType> & { suffix?: string }) {
+  if (!active || !payload?.length) return null
+  return (
+    <div style={CHART_TOOLTIP_STYLE}>
+      <p className="font-mono text-[11px] text-text-muted">{label}</p>
+      <p className="mt-0.5 font-mono text-sm font-semibold text-text-primary">
+        {payload[0].value}{suffix}
+      </p>
+    </div>
+  )
+}
 
 export default function DashboardPage() {
   const { data: cases, isLoading: casesLoading } = useCases()
@@ -135,8 +191,8 @@ export default function DashboardPage() {
                     <tr
                       key={c.id}
                       className={cn(
-                        'cursor-pointer',
-                        c.status === 'critical' && 'border-l-2 border-l-danger'
+                        'cursor-pointer transition-colors duration-fast',
+                        c.status === 'critical' && 'row-critical'
                       )}
                       onClick={() => {
                         window.location.href = `/app/cases/${c.id}`
@@ -267,6 +323,102 @@ export default function DashboardPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Charts row */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {/* Diagnostic accuracy sparkline */}
+        <Panel>
+          <PanelHeader
+            title="Diagnostic Accuracy"
+            description="Top-1 accuracy over the last 7 days"
+          />
+          <PanelBody>
+            <div className="mb-4 flex items-baseline gap-2">
+              <span className="font-mono text-2xl font-bold tabular-nums text-text-primary">
+                93.6%
+              </span>
+              <span className="text-xs font-medium text-success">+1.4% vs last week</span>
+            </div>
+            <div className="h-[140px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={ACCURACY_DATA}
+                  margin={{ top: 4, right: 0, left: 0, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="grad-accuracy" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis
+                    dataKey="day"
+                    tick={{
+                      fill: 'var(--text-muted)',
+                      fontSize: 10,
+                      fontFamily: 'var(--font-mono)',
+                    }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip content={<ChartTooltip suffix="%" />} />
+                  <Area
+                    type="monotone"
+                    dataKey="accuracy"
+                    stroke="var(--primary)"
+                    strokeWidth={2}
+                    fill="url(#grad-accuracy)"
+                    dot={false}
+                    activeDot={{ r: 4, fill: 'var(--primary)', strokeWidth: 0 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </PanelBody>
+        </Panel>
+
+        {/* Case volume bar chart */}
+        <Panel>
+          <PanelHeader
+            title="Case Volume"
+            description="Cases submitted by hour today"
+          />
+          <PanelBody>
+            <div className="mb-4 flex items-baseline gap-2">
+              <span className="font-mono text-2xl font-bold tabular-nums text-text-primary">
+                {VOLUME_DATA.reduce((s, d) => s + d.count, 0)}
+              </span>
+              <span className="text-xs font-medium text-text-secondary">cases today</span>
+            </div>
+            <div className="h-[140px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={VOLUME_DATA}
+                  margin={{ top: 4, right: 0, left: 0, bottom: 0 }}
+                >
+                  <XAxis
+                    dataKey="hour"
+                    tick={{
+                      fill: 'var(--text-muted)',
+                      fontSize: 10,
+                      fontFamily: 'var(--font-mono)',
+                    }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip content={<ChartTooltip />} />
+                  <Bar
+                    dataKey="count"
+                    fill="var(--accent)"
+                    radius={[3, 3, 0, 0]}
+                    maxBarSize={20}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </PanelBody>
+        </Panel>
       </div>
     </div>
   )

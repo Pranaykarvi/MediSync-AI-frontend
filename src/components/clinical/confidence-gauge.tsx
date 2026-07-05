@@ -11,10 +11,10 @@ interface ConfidenceGaugeProps {
 }
 
 function getConfidenceColor(value: number): string {
-  if (value >= 80) return '#10B981'
-  if (value >= 60) return '#F59E0B'
-  if (value >= 40) return '#F97316'
-  return '#EF4444'
+  if (value >= 80) return 'var(--success)'
+  if (value >= 60) return 'var(--warning)'
+  if (value >= 40) return 'var(--agent-imaging)'
+  return 'var(--danger)'
 }
 
 export function ConfidenceGauge({ value, size = 'md', label, className }: ConfidenceGaugeProps) {

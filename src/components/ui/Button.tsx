@@ -10,7 +10,7 @@ const variantClass: Record<ButtonVariant, string> = {
   primary:
     'bg-primary text-text-inverse shadow-glow-primary hover:bg-primary-hover border border-transparent',
   secondary:
-    'bg-bg-elevated text-text-secondary border border-border-default hover:border-primary/40 hover:text-text-primary',
+    'bg-bg-elevated text-text-secondary border border-border hover:border-primary/40 hover:text-text-primary',
   ghost: 'bg-transparent text-text-secondary border border-transparent hover:text-text-primary hover:bg-bg-hover',
   danger: 'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25',
 }

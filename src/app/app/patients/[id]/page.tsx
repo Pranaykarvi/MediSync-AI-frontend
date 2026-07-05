@@ -13,7 +13,7 @@ import { MonoValue } from '@/components/ui/MonoValue'
 import { usePatient } from '@/hooks/usePatients'
 import { useCases } from '@/hooks/useCases'
 import { getCaseById } from '@/lib/mock/cases'
-import { cn, formatDate, formatRelativeTime, formatConfidence } from '@/lib/utils'
+import { formatDate, formatRelativeTime, formatConfidence } from '@/lib/utils'
 
 export default function PatientProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -282,15 +282,15 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
                     <td className="px-4 py-3">
                       <StatusBadge label={c.status} variant="muted" size="sm" />
                     </td>
-                    <td className="px-4 py-3 text-text-muted text-xs">
-                      {formatDate(c.updatedAt)}
+                    <td className="px-4 py-3">
+                      <MonoValue size="xs" className="text-text-muted">
+                        {formatDate(c.updatedAt)}
+                      </MonoValue>
                     </td>
                     <td className="px-4 py-3">
                       <Link
                         href={`/app/cases/${c.id}`}
-                        className={cn(
-                          'text-xs text-primary hover:underline'
-                        )}
+                        className="text-xs text-primary hover:underline"
                       >
                         View
                       </Link>

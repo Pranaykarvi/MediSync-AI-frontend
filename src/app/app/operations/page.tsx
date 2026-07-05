@@ -161,7 +161,7 @@ function BedsTab({
                     key={bed.bedNumber}
                     className={`rounded-xl border p-3.5 transition-all duration-fast ${
                       bed.isOccupied
-                        ? 'border-border-default bg-bg-surface shadow-card hover:shadow-elevated'
+                        ? 'border-border bg-bg-surface shadow-card hover:shadow-elevated'
                         : 'border-border-subtle border-dashed bg-bg-elevated/50 opacity-80'
                     }`}
                   >

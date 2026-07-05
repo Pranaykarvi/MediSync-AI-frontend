@@ -42,19 +42,17 @@ export function PatientHeader({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-start gap-4 rounded-xl border border-[#1E2D45] bg-[#111827] p-4',
+        'flex flex-wrap items-start gap-4 rounded-xl border border-border-subtle bg-bg-surface p-4',
         className
       )}
     >
-      {/* Avatar */}
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1A2235] border border-[#1E2D45]">
-        <User className="h-5 w-5 text-[#475569]" aria-hidden />
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg-elevated border border-border-subtle">
+        <User className="h-5 w-5 text-text-muted" aria-hidden />
       </div>
 
-      {/* Main info */}
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-1">
-          <h2 className="text-lg font-semibold text-[#F1F5F9]">{name}</h2>
+          <h2 className="text-lg font-semibold text-text-primary">{name}</h2>
           {triageLevel && <TriageBadge level={triageLevel} />}
           {pipelineStatus && pipelineStatus !== 'idle' && (
             <StatusBadge
@@ -66,23 +64,23 @@ export function PatientHeader({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="text-sm text-[#94A3B8]">
+          <span className="text-sm text-text-secondary">
             {age}y · {genderLabel[gender]}
           </span>
           {bloodGroup && (
-            <span className="flex items-center gap-1 text-sm text-[#94A3B8]">
+            <span className="flex items-center gap-1 text-sm text-text-secondary">
               <Droplets className="h-3 w-3" aria-hidden />
               {bloodGroup}
             </span>
           )}
           {location && (
-            <span className="flex items-center gap-1 text-sm text-[#94A3B8]">
+            <span className="flex items-center gap-1 text-sm text-text-secondary">
               <MapPin className="h-3 w-3" aria-hidden />
               {location}
             </span>
           )}
           {contact && !compact && (
-            <span className="flex items-center gap-1 text-sm text-[#94A3B8]">
+            <span className="flex items-center gap-1 text-sm text-text-secondary">
               <Phone className="h-3 w-3" aria-hidden />
               {contact}
             </span>
@@ -90,7 +88,7 @@ export function PatientHeader({
         </div>
 
         {!compact && (
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted">
             <span>
               Patient ID: <MonoValue size="xs">{id}</MonoValue>
             </span>

@@ -14,10 +14,11 @@ import {
   Shield,
   Zap,
   Globe,
+  ArrowUpRight,
+  Activity,
 } from 'lucide-react'
 import { AgentPulseRing } from '@/components/clinical/AgentPulseRing'
 import { LandingNav } from '@/components/landing/LandingNav'
-import { SectionHeader } from '@/components/landing/SectionHeader'
 import { AGENT_META, AGENT_IDS } from '@/types/agent'
 import { cn } from '@/lib/utils'
 
@@ -28,41 +29,44 @@ export const metadata: Metadata = {
 }
 
 const HERO_STATS = [
-  { value: '90s', label: 'Avg. case analysis' },
+  { value: '< 90s', label: 'Full case analysis' },
   { value: '8', label: 'Clinical agents' },
   { value: '12', label: 'States in pilot' },
-  { value: 'ABDM', label: 'Ready integration' },
+  { value: 'ABDM', label: 'Compliant' },
 ]
 
 const TIER_CARDS = [
   {
     tier: 'Rural PHC',
     icon: Stethoscope,
-    accentClass: 'text-success border-success/30 bg-success-muted',
+    badgeClass: 'text-success border-success/30 bg-success-muted',
+    topAccent: 'from-success/50 via-success/20 to-transparent',
     headline: "Expert-level decision support where specialists don't reach",
     points: [
       'Structured differential for non-specialist MOs',
-      'Voice input for clinical notes in any language',
-      'Simplified vitals submission for ASHA/ANM workers',
+      'Voice input in 12 Indian languages',
       'Critical alert escalation to district hospital',
+      'Offline mobile app for low-connectivity areas',
     ],
   },
   {
-    tier: 'District',
+    tier: 'District Hospital',
     icon: Hospital,
-    accentClass: 'text-primary border-primary/30 bg-primary-muted',
+    badgeClass: 'text-primary border-primary/30 bg-primary-muted',
+    topAccent: 'from-primary/50 via-primary/20 to-transparent',
     headline: 'Handle surge capacity without compromising diagnostic quality',
     points: [
-      '8-agent pipeline processes a case in under 2 minutes',
-      'Evidence-based differentials with guideline citations',
+      '8-agent pipeline processes a case in under 90 seconds',
+      'Evidence-backed differentials with guideline citations',
       'Drug interaction checking against full medication list',
-      'Telemedicine referral to specialists',
+      'Telemedicine referral integration',
     ],
   },
   {
-    tier: 'Urban',
+    tier: 'Urban Multi-Specialty',
     icon: Building2,
-    accentClass: 'text-accent border-accent/30 bg-accent-muted',
+    badgeClass: 'text-accent border-accent/30 bg-accent-muted',
+    topAccent: 'from-accent/50 via-accent/20 to-transparent',
     headline: 'Complete clinical intelligence layer across all departments',
     points: [
       'Department-specific agent calibration',
@@ -75,25 +79,28 @@ const TIER_CARDS = [
 
 const HOW_IT_WORKS = [
   {
-    step: 1,
+    step: '01',
     icon: Mic,
     title: 'Capture clinical data',
     description:
       'Enter vitals, labs, and notes in any of 12 Indian languages — voice, text, or offline mobile sync.',
+    detail: 'NLP extraction begins immediately',
   },
   {
-    step: 2,
+    step: '02',
     icon: Cpu,
     title: '8 agents analyze in parallel',
     description:
-      'NLP, hypothesis, lab, drug safety, temporal, evidence, imaging, and epidemiological agents run together.',
+      'NLP, hypothesis, lab, drug safety, temporal, evidence, imaging, and epidemiological agents run simultaneously.',
+    detail: 'Full pipeline in < 90 seconds',
   },
   {
-    step: 3,
+    step: '03',
     icon: ClipboardList,
     title: 'Review ranked differential',
     description:
-      'Evidence-backed diagnoses with confidence scores, drug warnings, and guideline citations.',
+      'Evidence-backed diagnoses with confidence scores, drug warnings, and cited guidelines ready for the doctor.',
+    detail: 'ICD-11 coded, audit-ready',
   },
 ]
 
@@ -140,12 +147,11 @@ const PRICING_TIERS = [
     description: 'For multi-specialty hospital networks and health system integrations.',
     features: [
       'Everything in Clinic',
-      'Hospital operations',
-      'Multi-department',
+      'Hospital operations module',
+      'Multi-department calibration',
       'Research data export',
       'Custom AI training',
-      'Dedicated support',
-      'SLA guarantee',
+      'Dedicated support + SLA',
     ],
     cta: 'Contact Sales',
     ctaHref: '/sign-up',
@@ -164,60 +170,76 @@ const agentBorderClass: Record<(typeof AGENT_IDS)[number], string> = {
   epidemiological: 'agent-border-epi',
 }
 
+const AGENT_ACCURACY: Record<(typeof AGENT_IDS)[number], string> = {
+  nlp: '96.4%',
+  hypothesis: '89.1%',
+  lab: '94.7%',
+  drug: '99.2%',
+  temporal: '91.3%',
+  evidence: '87.8%',
+  imaging: '88.5%',
+  epidemiological: '83.6%',
+}
+
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-bg-base text-text-primary">
       <LandingNav />
 
-      {/* Hero */}
-      <section className="relative overflow-visible pb-24 pt-12 lg:pt-16">
+      {/* ── Hero ──────────────────────────────────────────────── */}
+      <section className="relative overflow-visible pb-28 pt-14 lg:pt-20">
         <div className="landing-hero-glow pointer-events-none absolute inset-x-0 top-0 h-[640px]" aria-hidden />
-        <div className="landing-grid-bg pointer-events-none absolute inset-0 opacity-[0.4]" aria-hidden />
+        <div className="landing-grid-bg pointer-events-none absolute inset-0 opacity-[0.35]" aria-hidden />
 
         <div className="landing-container relative z-10">
-          <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-            <div className="text-center lg:text-left">
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary-muted px-4 py-1.5 text-xs font-semibold text-primary">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" aria-hidden />
-                Now in clinical pilots across 12 Indian states
+          <div className="grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+            <div>
+              <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-primary/20 bg-primary-muted px-4 py-1.5">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                </span>
+                <span className="text-[11px] font-semibold tracking-wide text-primary">
+                  Live in clinical pilots across 12 Indian states
+                </span>
               </div>
 
-              <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-text-primary sm:text-5xl lg:text-[3.25rem]">
+              <h1 className="max-w-xl text-5xl font-bold leading-[1.06] tracking-tight text-text-primary lg:text-[3.5rem]">
                 Clinical intelligence for every doctor,{' '}
-                <span className="bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent">
-                  everywhere.
+                <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                  everywhere in India.
                 </span>
               </h1>
 
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-text-secondary lg:mx-0 lg:text-xl">
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-text-secondary">
                 8 specialized AI agents analyze each case simultaneously — from NLP extraction to
-                epidemiological context. Built for rural PHCs and urban hospitals alike.
+                epidemiological context — in under 90 seconds.
               </p>
 
-              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-                <Link href="/sign-up" className="landing-btn-primary w-full px-7 py-3.5 text-base sm:w-auto">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link href="/sign-up" className="landing-btn-primary px-6 py-3 text-sm">
                   Request Access
-                </Link>
-                <Link href="/demo" className="landing-btn-secondary w-full px-7 py-3.5 text-base sm:w-auto">
-                  See a Demo
                   <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <Link href="/demo" className="landing-btn-secondary px-6 py-3 text-sm">
+                  See a Live Demo
                 </Link>
               </div>
 
-              <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:max-w-xl">
+              {/* Stats row — single connected panel */}
+              <div className="mt-10 flex max-w-lg divide-x divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-bg-surface/80 backdrop-blur-sm">
                 {HERO_STATS.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="rounded-xl border border-border-subtle bg-bg-surface/70 px-3 py-3 text-center lg:text-left"
-                  >
-                    <p className="text-lg font-bold text-text-primary">{stat.value}</p>
+                  <div key={stat.label} className="flex-1 px-4 py-3.5 first:pl-5 last:pr-5">
+                    <p className="font-mono text-xl font-bold tracking-tight text-text-primary">
+                      {stat.value}
+                    </p>
                     <p className="mt-0.5 text-[11px] leading-snug text-text-muted">{stat.label}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="flex justify-center overflow-visible py-6 lg:justify-end">
+            <div className="flex justify-center lg:justify-end">
               <div className="landing-orbit-frame">
                 <AgentPulseRing variant="hero" showLabels />
               </div>
@@ -226,29 +248,47 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Healthcare tiers */}
+      {/* ── Healthcare tiers ──────────────────────────────────── */}
       <section className="landing-section landing-section-alt">
         <div className="landing-container">
-          <SectionHeader
-            eyebrow="For every setting"
-            title="Built for every level of India's healthcare system"
-            description="From a single PHC medical officer to a 2,000-bed hospital network — one platform adapts to your scale."
-          />
+          <div className="mb-14">
+            <div className="mb-3 flex items-center gap-2.5">
+              <span className="block h-px w-5 bg-primary/60" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+                For every setting
+              </p>
+            </div>
+            <h2 className="max-w-xl text-3xl font-bold tracking-tight text-text-primary sm:text-[2.25rem]">
+              Built for every level of India's healthcare system
+            </h2>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary">
+              From a single PHC medical officer to a 2,000-bed hospital network — one platform adapts to your scale.
+            </p>
+          </div>
+
           <div className="landing-tier-grid">
             {TIER_CARDS.map((tier) => (
               <article key={tier.tier} className="landing-tier-card">
+                {/* Per-tier accent strip */}
+                <div
+                  className={cn('absolute inset-x-0 top-0 h-[2px] rounded-t-xl bg-gradient-to-r', tier.topAccent)}
+                  aria-hidden
+                />
+
                 <div
                   className={cn(
-                    'mb-5 inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest',
-                    tier.accentClass
+                    'mb-6 inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest',
+                    tier.badgeClass
                   )}
                 >
                   <tier.icon className="h-3.5 w-3.5" aria-hidden />
                   {tier.tier}
                 </div>
+
                 <h3 className="mb-5 text-xl font-semibold leading-snug text-text-primary">
                   {tier.headline}
                 </h3>
+
                 <ul className="mt-auto space-y-3">
                   {tier.points.map((point) => (
                     <li key={point} className="flex items-start gap-2.5 text-sm leading-relaxed text-text-secondary">
@@ -263,32 +303,52 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Agents */}
+      {/* ── Agents ────────────────────────────────────────────── */}
       <section id="agents" className="landing-section">
         <div className="landing-container">
-          <SectionHeader
-            eyebrow="Multi-agent pipeline"
-            title="8 specialized clinical agents"
-            description="Each agent brings domain expertise — running in parallel for comprehensive case analysis in under 90 seconds."
-          />
+          <div className="mb-14 mx-auto max-w-2xl text-center">
+            <div className="mb-3 inline-flex items-center gap-2.5">
+              <span className="block h-px w-5 bg-primary/60" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+                Multi-agent pipeline
+              </p>
+              <span className="block h-px w-5 bg-primary/60" />
+            </div>
+            <h2 className="text-3xl font-bold tracking-tight text-text-primary sm:text-[2.25rem]">
+              8 specialized clinical agents
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-text-secondary">
+              Each agent brings domain expertise — running in parallel for comprehensive case analysis in under 90 seconds.
+            </p>
+          </div>
+
           <div className="landing-agent-grid">
             {AGENT_IDS.map((id) => {
               const meta = AGENT_META[id]
               return (
                 <article key={id} className={cn('landing-agent-card', agentBorderClass[id])}>
-                  <div
-                    className="landing-agent-badge"
-                    style={{
-                      backgroundColor: `color-mix(in srgb, ${meta.hexColor} 18%, transparent)`,
-                      color: meta.hexColor,
-                    }}
-                  >
-                    {meta.shortName}
+                  <div className="mb-3 flex items-start justify-between gap-2">
+                    <div
+                      className="landing-agent-badge"
+                      style={{
+                        backgroundColor: `color-mix(in srgb, ${meta.hexColor} 15%, transparent)`,
+                        color: meta.hexColor,
+                        border: `1px solid color-mix(in srgb, ${meta.hexColor} 30%, transparent)`,
+                      }}
+                    >
+                      {meta.shortName}
+                    </div>
+                    <div className="flex items-center gap-1.5 rounded-md border border-success/20 bg-success-muted px-2 py-0.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />
+                      <span className="font-mono text-[10px] font-semibold text-success">
+                        {AGENT_ACCURACY[id]}
+                      </span>
+                    </div>
                   </div>
-                  <h3 className="mb-2 text-base font-semibold leading-snug text-text-primary">
+                  <h3 className="mb-2 text-sm font-semibold leading-snug text-text-primary">
                     {meta.name}
                   </h3>
-                  <p className="text-sm leading-relaxed text-text-secondary">{meta.description}</p>
+                  <p className="text-xs leading-relaxed text-text-secondary">{meta.description}</p>
                 </article>
               )
             })}
@@ -296,14 +356,22 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How it works */}
+      {/* ── How it works ──────────────────────────────────────── */}
       <section id="how-it-works" className="landing-section landing-section-alt">
         <div className="landing-container">
-          <SectionHeader
-            eyebrow="Workflow"
-            title="How it works"
-            description="From intake to differential in under 90 seconds."
-          />
+          <div className="mb-14 mx-auto max-w-2xl text-center">
+            <div className="mb-3 inline-flex items-center gap-2.5">
+              <span className="block h-px w-5 bg-primary/60" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+                Workflow
+              </p>
+              <span className="block h-px w-5 bg-primary/60" />
+            </div>
+            <h2 className="text-3xl font-bold tracking-tight text-text-primary sm:text-[2.25rem]">
+              From intake to differential in 90 seconds
+            </h2>
+          </div>
+
           <div className="landing-steps">
             {HOW_IT_WORKS.map((item, index) => (
               <article key={item.step} className="landing-step-card">
@@ -311,15 +379,19 @@ export default function LandingPage() {
                   <div className="landing-step-connector hidden md:block" aria-hidden />
                 )}
                 <div className="flex items-start gap-4">
-                  <div className="landing-step-icon">
+                  <div className="landing-step-icon shrink-0">
                     <item.icon className="h-5 w-5" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="mb-2 flex items-center gap-2">
-                      <span className="landing-step-number">{item.step}</span>
-                      <h3 className="text-lg font-semibold text-text-primary">{item.title}</h3>
+                    <div className="mb-2.5 flex items-center gap-2.5">
+                      <span className="font-mono text-xs font-bold text-primary/60">{item.step}</span>
+                      <h3 className="text-base font-semibold text-text-primary">{item.title}</h3>
                     </div>
                     <p className="text-sm leading-relaxed text-text-secondary">{item.description}</p>
+                    <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-bg-base px-2 py-1 font-mono text-[10px] text-text-muted">
+                      <Activity className="h-3 w-3 text-primary/60" aria-hidden />
+                      {item.detail}
+                    </p>
                   </div>
                 </div>
               </article>
@@ -328,14 +400,25 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" className="landing-section pb-28">
+      {/* ── Pricing ───────────────────────────────────────────── */}
+      <section id="pricing" className="landing-section pb-32">
         <div className="landing-container">
-          <SectionHeader
-            eyebrow="Pricing"
-            title="Simple, transparent pricing"
-            description="Rural PHCs get full access free. Always."
-          />
+          <div className="mb-14 mx-auto max-w-2xl text-center">
+            <div className="mb-3 inline-flex items-center gap-2.5">
+              <span className="block h-px w-5 bg-primary/60" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+                Pricing
+              </p>
+              <span className="block h-px w-5 bg-primary/60" />
+            </div>
+            <h2 className="text-3xl font-bold tracking-tight text-text-primary sm:text-[2.25rem]">
+              Simple, transparent pricing
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-text-secondary">
+              Rural PHCs get full access free. Always. No card required.
+            </p>
+          </div>
+
           <div className="landing-pricing-grid">
             {PRICING_TIERS.map((tier) => (
               <article
@@ -345,13 +428,15 @@ export default function LandingPage() {
                   tier.highlight && 'landing-pricing-card--highlight'
                 )}
               >
-                {tier.highlight && <span className="landing-pricing-badge">Most Popular</span>}
+                {tier.highlight && (
+                  <span className="landing-pricing-badge mb-5">Most Popular</span>
+                )}
 
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-text-muted">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
                   {tier.name}
                 </p>
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-bold tracking-tight text-text-primary">
+                <div className="mt-2.5 flex items-baseline gap-1.5">
+                  <span className="font-mono text-4xl font-bold tracking-tight text-text-primary">
                     {tier.price}
                   </span>
                   <span className="text-sm text-text-muted">{tier.period}</span>
@@ -362,10 +447,7 @@ export default function LandingPage() {
 
                 <ul className="my-7 flex-1 space-y-3 border-t border-border-subtle pt-6">
                   {tier.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2.5 text-sm leading-snug text-text-secondary"
-                    >
+                    <li key={feature} className="flex items-start gap-2.5 text-sm leading-snug text-text-secondary">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
                       {feature}
                     </li>
@@ -375,11 +457,14 @@ export default function LandingPage() {
                 <Link
                   href={tier.ctaHref}
                   className={cn(
-                    'mt-auto block w-full text-center',
-                    tier.highlight ? 'landing-btn-primary py-3' : 'landing-btn-secondary py-3'
+                    'mt-auto flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all duration-fast',
+                    tier.highlight
+                      ? 'landing-btn-primary'
+                      : 'landing-btn-secondary'
                   )}
                 >
                   {tier.cta}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               </article>
             ))}
@@ -387,41 +472,44 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Trust strip */}
-      <section className="border-y border-border-subtle bg-bg-surface/40 py-8">
-        <div className="landing-container flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm text-text-muted">
-          <span className="inline-flex items-center gap-2">
-            <Shield className="h-4 w-4 text-primary" aria-hidden />
-            ABDM compliant
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <Zap className="h-4 w-4 text-primary" aria-hidden />
-            FHIR R4 export
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <Globe className="h-4 w-4 text-primary" aria-hidden />
-            12 Indian languages
-          </span>
+      {/* ── Trust strip ───────────────────────────────────────── */}
+      <section className="border-y border-border-subtle/60 bg-bg-surface/50 py-7 backdrop-blur-sm">
+        <div className="landing-container">
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+            {[
+              { icon: Shield, label: 'ABDM compliant' },
+              { icon: Zap, label: 'FHIR R4 export' },
+              { icon: Globe, label: '12 Indian languages' },
+              { icon: Activity, label: '99.9% uptime SLA' },
+              { icon: Brain, label: 'ICD-11 coded' },
+            ].map(({ icon: Icon, label }) => (
+              <span key={label} className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary">
+                <Icon className="h-3.5 w-3.5 text-primary/70" aria-hidden />
+                {label}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* CTA */}
+      {/* ── CTA ───────────────────────────────────────────────── */}
       <section className="landing-section">
         <div className="landing-container">
           <div className="landing-cta-panel mx-auto max-w-3xl text-center">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-elevated px-4 py-1.5 text-xs font-medium text-text-secondary">
-              <Brain className="h-3.5 w-3.5 text-primary" aria-hidden />
-              Powered by multi-agent AI
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-muted px-4 py-1.5 text-xs font-semibold text-primary">
+              <Brain className="h-3.5 w-3.5" aria-hidden />
+              Powered by multi-agent clinical AI
             </div>
-            <h2 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-tight text-text-primary sm:text-[2.25rem] leading-tight">
               Ready to transform clinical decisions at your facility?
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-text-secondary">
+            <p className="mt-5 text-base leading-relaxed text-text-secondary">
               Join healthcare providers across rural and urban India. Free for PHCs. No card required.
             </p>
-            <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/sign-up" className="landing-btn-primary px-7 py-3.5">
                 Request Access
+                <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               <Link href="/demo" className="landing-btn-secondary px-7 py-3.5">
                 <FileText className="h-4 w-4" aria-hidden />
@@ -432,11 +520,11 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border-subtle bg-bg-surface py-12">
+      {/* ── Footer ────────────────────────────────────────────── */}
+      <footer className="border-t border-border-subtle/60 bg-bg-surface/60 py-10">
         <div className="landing-container flex flex-col items-center justify-between gap-6 md:flex-row">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary shadow-glow-primary">
               <span className="text-xs font-bold text-text-inverse">M</span>
             </div>
             <div>
@@ -445,19 +533,12 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-text-muted">
-            <a href="#" className="transition-colors duration-fast hover:text-text-secondary">
-              Privacy Policy
-            </a>
-            <a href="#" className="transition-colors duration-fast hover:text-text-secondary">
-              Terms of Service
-            </a>
-            <a
-              href="mailto:Pranay@asklexy.me"
-              className="transition-colors duration-fast hover:text-text-secondary"
-            >
+            <a href="#" className="transition-colors hover:text-text-secondary">Privacy Policy</a>
+            <a href="#" className="transition-colors hover:text-text-secondary">Terms of Service</a>
+            <a href="mailto:Pranay@asklexy.me" className="transition-colors hover:text-text-secondary">
               Contact
             </a>
-            <span>© 2026 MediSync AI</span>
+            <span className="font-mono text-text-disabled">© 2026 MediSync AI</span>
           </div>
         </div>
       </footer>

@@ -109,7 +109,18 @@ function AlertCard({
         </MonoValue>
       </div>
 
-      <p className="mt-3 text-sm font-semibold text-text-primary">{alert.message}</p>
+      <div className="mt-3 flex items-center gap-2">
+        {alert.severity === 'critical' && (
+          <AlertTriangle className="h-5 w-5 shrink-0 text-danger" aria-hidden />
+        )}
+        {alert.severity === 'warning' && (
+          <AlertTriangle className="h-5 w-5 shrink-0 text-warning" aria-hidden />
+        )}
+        {alert.severity === 'info' && (
+          <Info className="h-5 w-5 shrink-0 text-info" aria-hidden />
+        )}
+        <p className="text-sm font-semibold text-text-primary">{alert.message}</p>
+      </div>
       <p className="mt-1 text-sm leading-relaxed text-text-secondary">{alert.detail}</p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

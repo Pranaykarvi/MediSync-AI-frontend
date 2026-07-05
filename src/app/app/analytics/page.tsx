@@ -172,7 +172,7 @@ export default function AnalyticsPage() {
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-bg-elevated">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all duration-slow"
+                          className="h-full min-w-[4px] rounded-full bg-gradient-to-r from-primary to-success transition-all duration-slow"
                           style={{ width: `${c.percentage}%` }}
                         />
                       </div>

@@ -274,8 +274,8 @@ export default function CasesPage() {
                     <tr
                       key={c.id}
                       className={cn(
-                        'border-b border-border-subtle hover:bg-bg-hover transition-colors duration-fast',
-                        c.status === 'critical' && 'border-l-2 border-l-danger'
+                        'transition-colors duration-fast',
+                        c.status === 'critical' && 'row-critical'
                       )}
                     >
                       <td className="px-4 py-3">

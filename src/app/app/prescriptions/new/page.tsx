@@ -294,7 +294,7 @@ export default function NewPrescriptionPage() {
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
                   <label className="mb-1 block text-xs text-text-muted">Name</label>
                   <p className="text-sm font-medium text-text-primary">{drug.brandName}</p>
@@ -324,6 +324,15 @@ export default function NewPrescriptionPage() {
                   </select>
                 </div>
                 <div>
+                  <label className="mb-1 block text-xs text-text-muted">Duration</label>
+                  <input
+                    value={drug.duration}
+                    onChange={(e) => updateDrug(drug.rowKey, { duration: e.target.value })}
+                    placeholder="e.g. 7 days"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
                   <label className="mb-1 block text-xs text-text-muted">Route</label>
                   <select
                     value={drug.route}
@@ -344,7 +353,7 @@ export default function NewPrescriptionPage() {
           ))}
 
           {drugs.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-border py-8 text-center text-sm text-text-muted">
+            <p className="rounded-lg border border-dashed border-border/60 py-8 text-center text-sm text-text-muted">
               Search and add drugs using the field above.
             </p>
           ) : null}
@@ -358,7 +367,7 @@ export default function NewPrescriptionPage() {
             <AlertTriangle className="h-4 w-4 text-warning" aria-hidden />
             <h3 className="text-sm font-semibold text-warning">Drug Interaction Warning</h3>
           </div>
-          <ul className="space-y-1 text-sm text-warning">
+          <ul className="space-y-1 text-sm text-warning/80">
             {interactions.map((w) => (
               <li key={w}>{w}</li>
             ))}

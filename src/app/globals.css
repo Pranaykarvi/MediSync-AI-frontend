@@ -218,6 +218,16 @@ body {
   font-feature-settings: 'tnum';
 }
 
+/* Full-bleed workspace pages — escape AppShell container padding */
+.app-shell-content:has(.fullbleed-workspace) {
+  padding: 0;
+  max-width: 100%;
+}
+.fullbleed-workspace {
+  height: calc(100vh - var(--topbar-height));
+  overflow: hidden;
+}
+
 .card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -268,7 +278,7 @@ body {
 /* === Workspace UI === */
 .workspace-main {
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--bg-surface) 40%, transparent) 0%, transparent 320px),
+    radial-gradient(ellipse 120% 30% at 50% 0%, color-mix(in srgb, var(--bg-surface) 55%, transparent), transparent 60%),
     var(--bg-base);
 }
 
@@ -277,20 +287,37 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  height: 40px;
+  padding-inline: 1rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 95%, white) 0%, var(--primary) 100%);
-  color: var(--text-inverse);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 100%, white 0%) 0%,
+    var(--primary-hover) 100%
+  );
+  color: #fff;
   font-weight: 600;
   font-size: 0.8125rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--primary) 80%, white 20%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), var(--shadow-glow-primary);
+  white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--primary) 75%, white 25%);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 0 0 0 var(--primary-glow);
   transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
+  background: linear-gradient(180deg, var(--primary-hover) 0%, var(--primary-active) 100%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    var(--shadow-glow-primary);
   transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
 }
 
 .btn-secondary {
@@ -298,20 +325,30 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  height: 40px;
+  padding-inline: 1rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
-  background: var(--bg-elevated);
+  background: linear-gradient(180deg, var(--bg-elevated) 0%, color-mix(in srgb, var(--bg-elevated) 85%, var(--bg-base)) 100%);
   color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.8125rem;
-  padding: 0.5rem 1rem;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
 }
 
 .btn-secondary:hover {
-  border-color: color-mix(in srgb, var(--primary) 40%, var(--border-default));
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border-default));
   color: var(--text-primary);
   background: var(--bg-hover);
+}
+
+/* Small variant — 32px */
+.btn-sm {
+  height: 32px !important;
+  padding-inline: 0.75rem !important;
+  font-size: 0.75rem !important;
 }
 
 .data-table {
@@ -322,22 +359,25 @@ body {
 
 .data-table thead tr {
   border-bottom: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--bg-elevated) 50%, transparent);
+  background: var(--bg-elevated);
 }
 
 .data-table th {
-  padding: 0.75rem 1rem;
+  padding: 0 1rem;
+  height: 40px;
   text-align: left;
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .data-table td {
-  padding: 0.875rem 1rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
+  padding: 0 1rem;
+  height: 56px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 55%, transparent);
   vertical-align: middle;
 }
 
@@ -345,19 +385,37 @@ body {
   transition: background-color var(--transition-fast);
 }
 
+/* Alternating row backgrounds */
+.data-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--bg-elevated) 40%, transparent);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 .data-table tbody tr:hover {
   background: color-mix(in srgb, var(--bg-hover) 80%, transparent);
+}
+
+/* Critical row: inset left shadow */
+.data-table tbody tr.row-critical td:first-child {
+  box-shadow: inset 4px 0 0 var(--danger);
 }
 
 .pipeline-banner {
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.375rem;
   border-radius: var(--radius-lg);
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border-subtle));
-  background: linear-gradient(90deg, var(--primary-muted), color-mix(in srgb, var(--bg-surface) 90%, var(--primary) 10%));
-  box-shadow: var(--shadow-glow-primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border-subtle));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 12%, var(--bg-surface)),
+    color-mix(in srgb, var(--primary) 4%, var(--bg-surface))
+  );
+  box-shadow: var(--shadow-glow-primary), inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .app-tabs {
@@ -388,6 +446,7 @@ body {
 .app-tab-active {
   color: var(--text-primary);
   border-bottom-color: var(--primary);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .app-tab-count {
@@ -421,17 +480,22 @@ body {
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
-  padding: 0.875rem;
-  transition: border-color var(--transition-fast);
+  padding: 0.9rem;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .alert-item:hover {
-  border-color: var(--border-default);
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--bg-hover) 60%, var(--bg-elevated));
 }
 
 .alert-item--critical {
-  border-color: color-mix(in srgb, var(--danger) 35%, var(--border-subtle));
-  background: linear-gradient(135deg, var(--danger-muted), var(--bg-elevated));
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--border-subtle));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--danger-muted) 80%, transparent),
+    var(--bg-elevated)
+  );
 }
 
 .card-elevated {
@@ -440,6 +504,15 @@ body {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-elevated);
 }
+
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.stat-card {}
 
 /* === Landing page === */
 .landing-container {
@@ -460,8 +533,9 @@ body {
 
 .landing-hero-glow {
   background:
-    radial-gradient(ellipse 70% 55% at 70% 15%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 20% 30%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+    radial-gradient(ellipse 85% 65% at 75% 10%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 15% 35%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 55% 55%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 70%);
 }
 
 .landing-grid-bg {
@@ -476,11 +550,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2.5rem;
+  padding: 3rem;
   border-radius: var(--radius-xl);
-  border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
-  background: linear-gradient(165deg, color-mix(in srgb, var(--bg-elevated) 90%, var(--primary) 10%), var(--bg-surface));
-  box-shadow: var(--shadow-elevated), 0 0 80px color-mix(in srgb, var(--primary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border-subtle));
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--primary) 10%, transparent) 0%, transparent 65%),
+    linear-gradient(165deg, color-mix(in srgb, var(--bg-elevated) 92%, var(--primary) 8%), var(--bg-surface));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--primary) 12%, transparent),
+    var(--shadow-elevated),
+    0 0 100px color-mix(in srgb, var(--primary) 20%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .landing-btn-primary {
@@ -520,22 +600,28 @@ body {
 }
 
 .landing-tier-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 100%;
-  padding: 1.75rem;
+  padding: 2rem 1.875rem;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  box-shadow: var(--shadow-card);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  background: linear-gradient(
+    160deg,
+    var(--bg-elevated) 0%,
+    color-mix(in srgb, var(--bg-elevated) 55%, var(--bg-surface)) 100%
+  );
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
 }
 
 .landing-tier-card:hover {
-  border-color: var(--border-default);
-  box-shadow: var(--shadow-elevated);
-  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border-subtle));
+  box-shadow: var(--shadow-elevated), 0 0 48px color-mix(in srgb, var(--primary) 7%, transparent);
+  transform: translateY(-3px);
 }
 
 .landing-agent-grid {
@@ -648,19 +734,22 @@ body {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 176px;
   padding: 1.375rem;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
 }
 
 .landing-agent-card:hover {
-  border-color: var(--border-default);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-elevated);
   transform: translateY(-2px);
+}
+
+.landing-agent-card:hover .landing-agent-live {
+  opacity: 1;
 }
 
 .landing-agent-badge {
@@ -717,11 +806,17 @@ body {
 }
 
 .landing-cta-panel {
-  padding: clamp(2rem, 5vw, 3rem);
+  padding: clamp(2.5rem, 5vw, 4.5rem);
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-subtle);
-  background: linear-gradient(165deg, var(--bg-elevated), var(--bg-surface));
-  box-shadow: var(--shadow-elevated);
+  border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--border-subtle));
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 110%, color-mix(in srgb, var(--primary) 13%, transparent), transparent),
+    radial-gradient(ellipse 50% 40% at 50% -10%, color-mix(in srgb, var(--accent) 7%, transparent), transparent),
+    linear-gradient(165deg, var(--bg-elevated), var(--bg-surface));
+  box-shadow:
+    var(--shadow-elevated),
+    0 0 120px color-mix(in srgb, var(--primary) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .agent-border-nlp        { border-left: 3px solid var(--agent-nlp); }

@@ -91,7 +91,7 @@ export function AgentCard({
               className="font-bold"
               style={{ color: meta.color }}
             >
-              {output.confidence.toFixed(1)}%
+              {output.confidence <= 1 ? Math.round(output.confidence * 100) : Math.round(output.confidence)}%
             </MonoValue>
           )}
 

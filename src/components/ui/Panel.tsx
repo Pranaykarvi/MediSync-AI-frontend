@@ -8,9 +8,10 @@ export function Panel({
   return (
     <div
       className={cn(
-        'panel overflow-hidden rounded-xl border border-border-subtle bg-bg-surface shadow-card',
+        'overflow-hidden rounded-xl border border-border-subtle bg-bg-surface shadow-card',
         className
       )}
+      style={{ boxShadow: 'var(--shadow-card), inset 0 1px 0 rgba(255,255,255,0.025)' }}
       {...props}
     >
       {children}
@@ -33,13 +34,14 @@ export function PanelHeader({
     <div
       className={cn(
         'flex items-center justify-between gap-4 border-b border-border-subtle px-6 py-4',
+        'bg-gradient-to-b from-bg-elevated/60 to-transparent',
         className
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-base font-semibold tracking-tight text-text-primary">{title}</h2>
+        <h2 className="text-sm font-semibold tracking-tight text-text-primary">{title}</h2>
         {description && (
-          <p className="mt-0.5 text-xs text-text-secondary">{description}</p>
+          <p className="mt-0.5 text-xs text-text-muted">{description}</p>
         )}
       </div>
       {actions && <div className="shrink-0">{actions}</div>}

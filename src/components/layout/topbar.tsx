@@ -34,14 +34,15 @@ export interface TopBarProps {
 
 function Breadcrumbs() {
   const pathname = usePathname()
-  const segments = pathname.split('/').filter(Boolean)
+  // Skip 'app' segment — it's always present and adds no info
+  const segments = pathname.split('/').filter((s) => Boolean(s) && s !== 'app')
 
   return (
     <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
       {segments.map((segment, index) => {
         const isLast = index === segments.length - 1
         const label = BREADCRUMB_LABELS[segment] ?? segment
-        const href = '/' + segments.slice(0, index + 1).join('/')
+        const href = '/app/' + segments.slice(0, index + 1).join('/')
 
         return (
           <span key={`${segment}-${index}`} className="flex items-center gap-1.5 min-w-0">
@@ -75,9 +76,14 @@ export function TopBar({
   return (
     <header
       className={cn(
-        'flex h-topbar shrink-0 items-center gap-4 border-b border-border-subtle/80 bg-bg-surface/90 px-4 backdrop-blur-xl',
+        'flex h-topbar shrink-0 items-center gap-4 border-b border-border-subtle/60 px-4',
         className
       )}
+      style={{
+        background: 'rgba(10,15,30,0.85)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+      }}
     >
       <div className="flex-1 min-w-0">
         <Breadcrumbs />
@@ -86,7 +92,7 @@ export function TopBar({
       <div
         className={cn(
           'relative hidden sm:flex items-center transition-all duration-base',
-          searchFocused ? 'w-72' : 'w-48'
+          searchFocused ? 'w-80' : 'w-[200px]'
         )}
       >
         <Search
@@ -98,10 +104,10 @@ export function TopBar({
           placeholder="Search cases, patients…"
           onFocus={() => setSearchFocused(true)}
           onBlur={() => setSearchFocused(false)}
-          className="w-full rounded-md border border-border-subtle bg-bg-elevated pl-8 pr-10 py-1.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-primary-muted transition-all duration-fast"
+          className="h-8 w-full rounded-md border border-border-subtle bg-bg-base/60 pl-8 pr-12 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-primary-muted transition-all duration-fast"
           aria-label="Global search"
         />
-        <kbd className="absolute right-2 hidden text-xs text-text-muted sm:flex items-center pointer-events-none">
+        <kbd className="absolute right-2 hidden text-xs text-text-muted sm:flex items-center pointer-events-none font-mono">
           ⌘K
         </kbd>
       </div>

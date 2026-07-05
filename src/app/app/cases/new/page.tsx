@@ -161,30 +161,44 @@ function StepIndicator({
   completedSteps: Set<number>
 }) {
   return (
-    <nav className="flex items-center justify-between mb-8 overflow-x-auto pb-2" aria-label="Case wizard steps">
+    <nav
+      className="relative mb-8 flex items-start justify-between overflow-x-auto pb-2"
+      aria-label="Case wizard steps"
+    >
       {STEPS.map((step, idx) => {
         const isCompleted = completedSteps.has(step.id)
         const isCurrent = currentStep === step.id
+        const isPast = completedSteps.has(step.id) || step.id < currentStep
         const Icon = step.icon
 
         return (
-          <div key={step.id} className="flex items-center">
+          <div key={step.id} className="flex flex-1 items-center">
             <div className="flex flex-col items-center gap-1.5">
               <div
                 className={cn(
-                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-fast',
-                  isCompleted && 'border-primary bg-primary text-text-inverse',
-                  isCurrent && !isCompleted && 'border-primary bg-primary-muted text-primary',
-                  !isCurrent && !isCompleted && 'border-border-subtle bg-bg-elevated text-text-muted'
+                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-fast',
+                  isCompleted
+                    ? 'border-primary bg-primary text-white shadow-glow-primary'
+                    : isCurrent
+                      ? 'border-primary bg-primary-muted text-primary'
+                      : 'border-border-subtle bg-bg-elevated text-text-disabled'
                 )}
                 aria-current={isCurrent ? 'step' : undefined}
               >
-                {isCompleted ? <Check className="h-4 w-4" aria-hidden /> : <Icon className="h-4 w-4" aria-hidden />}
+                {isCompleted ? (
+                  <Check className="h-3.5 w-3.5" aria-hidden />
+                ) : (
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                )}
               </div>
               <span
                 className={cn(
-                  'text-xs font-medium whitespace-nowrap',
-                  isCurrent ? 'text-primary' : isCompleted ? 'text-text-secondary' : 'text-text-muted'
+                  'text-[11px] font-medium whitespace-nowrap',
+                  isCurrent
+                    ? 'text-primary'
+                    : isCompleted
+                      ? 'text-text-secondary'
+                      : 'text-text-disabled'
                 )}
               >
                 {step.label}
@@ -193,8 +207,8 @@ function StepIndicator({
             {idx < STEPS.length - 1 && (
               <div
                 className={cn(
-                  'h-px w-8 sm:w-14 mx-1 sm:mx-2 mt-[-12px] shrink-0',
-                  isCompleted ? 'bg-primary' : 'bg-border-subtle'
+                  'mx-1 mb-5 h-px flex-1 transition-all duration-fast',
+                  isPast ? 'bg-primary/60' : 'bg-border-subtle'
                 )}
                 aria-hidden
               />
@@ -318,14 +332,26 @@ export default function NewCasePage() {
 
   if (analyzing) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 text-center">
-        <AgentPulseRing variant="dashboard" />
-        <div>
-          <h2 className="text-xl font-semibold text-text-primary mb-1">Triggering Analysis</h2>
-          <p className="text-sm text-text-secondary flex items-center justify-center gap-2">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-8 text-center">
+        <AgentPulseRing variant="workspace" />
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold text-text-primary">
+            Triggering Multi-Agent Analysis
+          </h2>
+          <p className="flex items-center justify-center gap-2 text-sm text-text-secondary">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            All 8 agents are initializing…
+            NLP · Hypothesis · Lab · Drug Safety · Temporal · Evidence · Imaging · Epidemiology
           </p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          {['NLP', 'Hypothesis', 'Lab', 'Drug Safety', 'Temporal', 'Evidence', 'Imaging', 'Epi'].map((agent) => (
+            <span
+              key={agent}
+              className="animate-pulse rounded-full border border-border-subtle bg-bg-elevated px-2.5 py-0.5 font-mono text-[11px] text-text-muted"
+            >
+              {agent}
+            </span>
+          ))}
         </div>
       </div>
     )
@@ -334,7 +360,7 @@ export default function NewCasePage() {
   const bmi = computeBMI(formData.vitals.weight, formData.vitals.height)
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
+    <div className="mx-auto max-w-[720px] space-y-6 animate-fade-in">
       <PageHeader
         title="New Case"
         subtitle="Create a clinical case for multi-agent AI analysis"
