@@ -3,6 +3,7 @@
 import { use, useMemo } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, FileText } from 'lucide-react'
+import { useQueries } from '@tanstack/react-query'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PatientHeader, HealthTimeline } from '@/components/patient'
 import { LabTrendSparkline } from '@/components/charts/lab-trend-sparkline'
@@ -12,8 +13,9 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { usePatient } from '@/hooks/usePatients'
 import { useCases } from '@/hooks/useCases'
-import { getCaseById } from '@/lib/mock/cases'
+import { getCase } from '@/lib/api/cases'
 import { formatDate, formatRelativeTime, formatConfidence } from '@/lib/utils'
+import type { Case } from '@/types/case'
 
 export default function PatientProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -31,15 +33,29 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
     [patientCases]
   )
 
+  // Full case payloads (labs, vitals, differential) for trends + timeline
+  const fullCaseQueries = useQueries({
+    queries: patientCases.map((c) => ({
+      queryKey: ['cases', c.id],
+      queryFn: () => getCase(c.id),
+    })),
+  })
+  const fullCases = useMemo(
+    () => fullCaseQueries.map((q) => q.data).filter((c): c is Case => Boolean(c)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fullCaseQueries.map((q) => q.dataUpdatedAt).join(',')]
+  )
+  const fullCaseById = useMemo(
+    () => new Map(fullCases.map((c) => [c.id, c])),
+    [fullCases]
+  )
+
   const labTrends = useMemo(() => {
-    const fullCases = patientCases
-      .map((c) => getCaseById(c.id))
-      .filter(Boolean)
     const plateletSeries: number[] = []
     const glucoseSeries: number[] = []
 
     fullCases.forEach((c) => {
-      c?.labResults.forEach((lab) => {
+      c.labResults.forEach((lab) => {
         if (lab.name.toLowerCase().includes('platelet')) plateletSeries.push(lab.value)
         if (lab.name.toLowerCase().includes('glucose')) glucoseSeries.push(lab.value)
       })
@@ -49,7 +65,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
       { label: 'Platelet count', unit: '/µL', data: plateletSeries, color: 'var(--agent-lab)' },
       { label: 'Blood glucose', unit: 'mg/dL', data: glucoseSeries, color: 'var(--warning)' },
     ].filter((s) => s.data.length > 0)
-  }, [patientCases])
+  }, [fullCases])
 
   const timelineEvents = useMemo(() => {
     type TimelineEvent = {
@@ -64,7 +80,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
     const events: TimelineEvent[] = []
 
     patientCases.forEach((c) => {
-      const full = getCaseById(c.id)
+      const full = fullCaseById.get(c.id)
       events.push({
         id: `${c.id}-opened`,
         timestamp: formatRelativeTime(c.createdAt),
@@ -98,7 +114,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
     })
 
     return events.slice(0, 12)
-  }, [patientCases])
+  }, [patientCases, fullCaseById])
 
   if (patientLoading || casesLoading) {
     return (

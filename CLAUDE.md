@@ -23,7 +23,11 @@ Dark-only. Deep navy base (#0A0F1E). Clinical blue primary (#3B82F6). JetBrains 
 Clerk. All /app/* routes protected via middleware. Unauthenticated users redirect to /sign-in.
 
 ## API
-Base: NEXT_PUBLIC_API_BASE_URL. All calls via `src/lib/api/client.ts` (Axios instance). When backend is not running, all API modules fall back to mock data from `src/lib/mock/`.
+Base: NEXT_PUBLIC_API_BASE_URL. All calls via `src/lib/api/client.ts` (Axios instance).
+The backend (and its Supabase database) is REQUIRED — there is no mock fallback.
+If the API is unreachable, queries error and pages show their error/empty states
+(plus a "backend not running" toast). The only fixture data left is
+`src/app/(public)/demo/demo-case.ts`, which powers the public /demo walkthrough.
 
 ## Agent IDs
 nlp | hypothesis | lab | drug | temporal | evidence | imaging | epidemiological

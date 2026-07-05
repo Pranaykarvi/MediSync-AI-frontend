@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { getCurrentUser, updateCurrentUser } from '@/lib/api/users'
 import {
   Bell,
   CreditCard,
@@ -53,21 +55,40 @@ function SaveButton({ loading }: { loading?: boolean }) {
 }
 
 function ProfileSection() {
+  const queryClient = useQueryClient()
+  const { data: me } = useQuery({ queryKey: ['users', 'me'], queryFn: getCurrentUser })
+
   const { register, handleSubmit, formState } = useForm({
     defaultValues: {
-      fullName: 'Dr. Vikram Anand',
-      phone: '+91 98765 43210',
-      licenseNumber: 'MH-2018-DR-04521',
-      specialization: 'Internal Medicine',
-      yearsOfExperience: '12',
+      fullName: '',
+      phone: '',
+      licenseNumber: '',
+      specialization: '',
+      yearsOfExperience: '',
     },
+    values: me
+      ? {
+          fullName: me.name,
+          phone: '',
+          licenseNumber: '',
+          specialization: me.specialty ?? '',
+          yearsOfExperience: '',
+        }
+      : undefined,
+  })
+
+  const onSubmit = handleSubmit(async (form) => {
+    try {
+      await updateCurrentUser({ name: form.fullName, specialty: form.specialization })
+      await queryClient.invalidateQueries({ queryKey: ['users'] })
+      toast.success('Profile settings saved')
+    } catch {
+      toast.error('Could not save profile — check your connection')
+    }
   })
 
   return (
-    <form
-      onSubmit={handleSubmit(() => toast.success('Profile settings saved'))}
-      className={cardClass}
-    >
+    <form onSubmit={onSubmit} className={cardClass}>
       <h2 className="mb-5 text-base font-semibold text-text-primary">Profile</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

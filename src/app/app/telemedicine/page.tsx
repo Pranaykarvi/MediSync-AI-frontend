@@ -17,19 +17,9 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useTelemedicineSessions } from '@/hooks/useTelemedicine'
+import { useUsers } from '@/hooks/useUsers'
 import { cn, formatDate, formatRelativeTime } from '@/lib/utils'
 import type { TelemedicineSession } from '@/types/telemedicine'
-
-const SPECIALISTS = [
-  { id: 'SP-01', name: 'Dr. Arjun Sharma', specialty: 'Cardiology', available: true, experience: '14 yrs' },
-  { id: 'SP-02', name: 'Dr. Kavita Nair', specialty: 'Neurology', available: true, experience: '11 yrs' },
-  { id: 'SP-03', name: 'Dr. Rohit Verma', specialty: 'Endocrinology', available: false, experience: '9 yrs' },
-  { id: 'SP-04', name: 'Dr. Sunita Iyer', specialty: 'Pulmonology', available: true, experience: '16 yrs' },
-  { id: 'SP-05', name: 'Dr. Deepa Krishnan', specialty: 'Nephrology', available: false, experience: '8 yrs' },
-  { id: 'SP-06', name: 'Dr. Vikram Patel', specialty: 'Orthopaedics', available: true, experience: '12 yrs' },
-]
-
-const SPECIALTIES = ['All', 'Cardiology', 'Neurology', 'Endocrinology', 'Pulmonology', 'Nephrology', 'Orthopaedics']
 
 function sessionStatusVariant(status: TelemedicineSession['status']) {
   if (status === 'active') return 'success' as const
@@ -45,6 +35,7 @@ function initials(name: string) {
 export default function TelemedicinePage() {
   const [specialtyFilter, setSpecialtyFilter] = useState('All')
   const { data: sessions, isLoading, isError } = useTelemedicineSessions()
+  const { data: users } = useUsers()
 
   const upcoming = useMemo(
     () =>
@@ -54,9 +45,28 @@ export default function TelemedicinePage() {
     [sessions]
   )
 
+  // Specialist directory = org members with a clinical specialty
+  const specialists = useMemo(
+    () =>
+      (users ?? [])
+        .filter((u) => u.specialty || u.role === 'specialist')
+        .map((u) => ({
+          id: u.id,
+          name: u.name,
+          specialty: u.specialty ?? 'General Medicine',
+          available: u.isActive,
+        })),
+    [users]
+  )
+
+  const specialties = useMemo(
+    () => ['All', ...Array.from(new Set(specialists.map((s) => s.specialty))).sort()],
+    [specialists]
+  )
+
   const activeCount = sessions?.filter((s) => s.status === 'active').length ?? 0
-  const availableSpecialists = SPECIALISTS.filter((s) => s.available).length
-  const filteredSpecialists = SPECIALISTS.filter(
+  const availableSpecialists = specialists.filter((s) => s.available).length
+  const filteredSpecialists = specialists.filter(
     (s) => specialtyFilter === 'All' || s.specialty === specialtyFilter
   )
 
@@ -147,39 +157,47 @@ export default function TelemedicinePage() {
                   aria-label="Filter by specialty"
                   className="app-input appearance-none pr-9"
                 >
-                  {SPECIALTIES.map((s) => (
+                  {specialties.map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
               </div>
 
-              <div className="space-y-2">
-                {filteredSpecialists.map((sp) => (
-                  <div
-                    key={sp.id}
-                    className="flex items-center gap-3 rounded-xl border border-border-subtle bg-bg-elevated p-4 transition-colors hover:border-border-strong"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-muted text-sm font-bold text-accent">
-                      {initials(sp.name)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-medium text-text-primary">{sp.name}</p>
-                        <span className={`h-2 w-2 rounded-full ${sp.available ? 'bg-success' : 'bg-text-muted'}`} />
-                      </div>
-                      <p className="text-xs text-text-muted">{sp.specialty} · {sp.experience}</p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={!sp.available}
-                      className="btn-secondary shrink-0 px-3 py-1.5 text-xs disabled:opacity-40"
+              {filteredSpecialists.length === 0 ? (
+                <EmptyState
+                  icon={Stethoscope}
+                  title="No specialists yet"
+                  description="Invite specialists to your organization to enable referrals."
+                />
+              ) : (
+                <div className="space-y-2">
+                  {filteredSpecialists.map((sp) => (
+                    <div
+                      key={sp.id}
+                      className="flex items-center gap-3 rounded-xl border border-border-subtle bg-bg-elevated p-4 transition-colors hover:border-border-strong"
                     >
-                      {sp.available ? 'Request' : 'Away'}
-                    </button>
-                  </div>
-                ))}
-              </div>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-muted text-sm font-bold text-accent">
+                        {initials(sp.name)}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium text-text-primary">{sp.name}</p>
+                          <span className={`h-2 w-2 rounded-full ${sp.available ? 'bg-success' : 'bg-text-muted'}`} />
+                        </div>
+                        <p className="text-xs text-text-muted">{sp.specialty}</p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!sp.available}
+                        className="btn-secondary shrink-0 px-3 py-1.5 text-xs disabled:opacity-40"
+                      >
+                        {sp.available ? 'Request' : 'Away'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </PanelBody>
           </Panel>
         </div>

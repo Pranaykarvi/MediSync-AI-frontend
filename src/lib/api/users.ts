@@ -1,41 +1,30 @@
 import apiClient from './client'
 import type { User } from '@/types/user'
-import { mockUsers } from '@/lib/mock'
 
 export async function getUsers(): Promise<User[]> {
-  try {
-    const { data } = await apiClient.get<User[]>('/users')
-    return data
-  } catch {
-    return mockUsers
-  }
+  const { data } = await apiClient.get<User[]>('/users')
+  return data
+}
+
+export async function getCurrentUser(): Promise<User> {
+  const { data } = await apiClient.get<User>('/users/me')
+  return data
+}
+
+export async function updateCurrentUser(updates: Partial<User>): Promise<User> {
+  const { data } = await apiClient.put<User>('/users/me', updates)
+  return data
 }
 
 export async function inviteUser(email: string, role: string): Promise<void> {
-  try {
-    await apiClient.post('/users/invite', { email, role })
-  } catch {
-    // Mock: silently succeed — the invite is assumed sent
-  }
+  await apiClient.post('/users/invite', { email, role })
 }
 
 export async function updateUserRole(userId: string, role: string): Promise<User> {
-  try {
-    const { data } = await apiClient.patch<User>(`/users/${userId}/role`, { role })
-    return data
-  } catch {
-    const user = mockUsers.find((u) => u.id === userId)
-    if (user) {
-      return { ...user, role: role as User['role'] }
-    }
-    return { ...mockUsers[0], id: userId, role: role as User['role'] }
-  }
+  const { data } = await apiClient.patch<User>(`/users/${userId}/role`, { role })
+  return data
 }
 
 export async function deactivateUser(userId: string): Promise<void> {
-  try {
-    await apiClient.patch(`/users/${userId}/deactivate`)
-  } catch {
-    // Mock: silently succeed
-  }
+  await apiClient.patch(`/users/${userId}/deactivate`)
 }

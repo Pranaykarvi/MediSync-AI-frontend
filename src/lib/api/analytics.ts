@@ -1,12 +1,4 @@
 import apiClient from './client'
-import {
-  mockAccuracyData,
-  mockCalibrationData,
-  mockAgentDisagreementData,
-  mockCaseVolumeData,
-  mockConditionPrevalence,
-  mockAnalyticsSummary,
-} from '@/lib/mock/analytics'
 import type {
   AccuracyDataPoint,
   CalibrationDataPoint,
@@ -17,59 +9,35 @@ import type {
 } from '@/types/analytics'
 
 export async function getDiagnosticAccuracy(): Promise<AccuracyDataPoint[]> {
-  try {
-    const { data } = await apiClient.get<AccuracyDataPoint[]>('/analytics/accuracy')
-    return data
-  } catch {
-    return mockAccuracyData
-  }
+  const { data } = await apiClient.get<AccuracyDataPoint[]>('/analytics/accuracy')
+  return data
 }
 
 export async function getCalibrationData(): Promise<CalibrationDataPoint[]> {
-  try {
-    const { data } = await apiClient.get<CalibrationDataPoint[]>('/analytics/calibration')
-    return data
-  } catch {
-    return mockCalibrationData
-  }
+  const { data } = await apiClient.get<CalibrationDataPoint[]>('/analytics/calibration')
+  return data
 }
 
 export async function getAgentDisagreement(): Promise<AgentDisagreementDataPoint[]> {
-  try {
-    const { data } = await apiClient.get<AgentDisagreementDataPoint[]>(
-      '/analytics/agent-disagreement'
-    )
-    return data
-  } catch {
-    return mockAgentDisagreementData
-  }
+  const { data } = await apiClient.get<AgentDisagreementDataPoint[]>(
+    '/analytics/agent-disagreement'
+  )
+  return data
 }
 
 export async function getCaseVolume(): Promise<CaseVolumeDataPoint[]> {
-  try {
-    const { data } = await apiClient.get<CaseVolumeDataPoint[]>('/analytics/case-volume')
-    return data
-  } catch {
-    return mockCaseVolumeData
-  }
+  const { data } = await apiClient.get<CaseVolumeDataPoint[]>('/analytics/case-volume')
+  return data
 }
 
 export async function getConditionPrevalence(): Promise<ConditionPrevalenceDataPoint[]> {
-  try {
-    const { data } = await apiClient.get<ConditionPrevalenceDataPoint[]>(
-      '/analytics/conditions'
-    )
-    return data
-  } catch {
-    return mockConditionPrevalence
-  }
+  const { data } = await apiClient.get<ConditionPrevalenceDataPoint[]>(
+    '/analytics/conditions'
+  )
+  return data
 }
 
 export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
-  try {
-    const { data } = await apiClient.get<AnalyticsSummary>('/analytics/summary')
-    return data
-  } catch {
-    return mockAnalyticsSummary
-  }
+  const { data } = await apiClient.get<AnalyticsSummary>('/analytics/summary')
+  return data
 }

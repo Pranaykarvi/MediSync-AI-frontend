@@ -16,9 +16,10 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     if (axios.isAxiosError(error)) {
-      const status = error.response?.status
-      if (status && status >= 500) {
-        toast.error('Server error — showing cached data where available')
+      if (!error.response) {
+        toast.error('Cannot reach the MediSync API — is the backend running?')
+      } else if (error.response.status >= 500) {
+        toast.error('Server error — please try again')
       }
     }
     return Promise.reject(error)

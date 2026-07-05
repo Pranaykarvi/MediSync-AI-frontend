@@ -17,7 +17,7 @@ import { ConfidenceGauge } from '@/components/clinical/ConfidenceGauge'
 import { VitalsGrid } from '@/components/clinical/vitals-grid'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { MonoValue } from '@/components/ui/MonoValue'
-import { getCaseById } from '@/lib/mock/cases'
+import { getCaseById } from './demo-case'
 import { cn, formatConfidence, confidenceColorClass } from '@/lib/utils'
 import type { AgentId } from '@/types/agent'
 

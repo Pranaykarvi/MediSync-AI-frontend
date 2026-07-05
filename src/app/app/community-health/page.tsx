@@ -37,13 +37,25 @@ function riskLabel(level: string) {
   return 'Stable'
 }
 
-function FieldMap({ count }: { count: number }) {
-  const zones = [
-    { id: 'A', label: 'Zone A — Pali', patients: Math.ceil(count * 0.35) },
-    { id: 'B', label: 'Zone B — Khed', patients: Math.ceil(count * 0.25) },
-    { id: 'C', label: 'Zone C — Rania', patients: Math.ceil(count * 0.22) },
-    { id: 'D', label: 'Zone D — Barmer', patients: Math.max(1, count - Math.ceil(count * 0.82)) },
-  ]
+function FieldMap({ patients }: { patients: { village: string }[] }) {
+  // Group assigned patients by their actual village
+  const byVillage = new Map<string, number>()
+  patients.forEach((p) => {
+    const village = p.village || 'Unassigned'
+    byVillage.set(village, (byVillage.get(village) ?? 0) + 1)
+  })
+  const zones = Array.from(byVillage.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([village, count]) => ({ id: village, label: village, patients: count }))
+
+  if (zones.length === 0) {
+    return (
+      <p className="rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-text-muted">
+        No assigned patients yet — village coverage will appear here.
+      </p>
+    )
+  }
 
   const maxPatients = Math.max(...zones.map((z) => z.patients), 1)
 
@@ -168,7 +180,7 @@ export default function CommunityHealthPage() {
             description="Patient distribution across assigned zones"
           />
           <PanelBody>
-            <FieldMap count={patients.length || 6} />
+            <FieldMap patients={patients} />
             <div className="mt-4 flex flex-wrap gap-4 border-t border-border-subtle pt-4">
               {[
                 { color: 'bg-danger', label: 'Critical / high risk' },

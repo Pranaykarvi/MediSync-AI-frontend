@@ -1,6 +1,6 @@
 'use client'
 
-import { use, useMemo } from 'react'
+import { use } from 'react'
 import Link from 'next/link'
 import { Activity, ChevronLeft } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -9,23 +9,16 @@ import { VitalsTrendChart } from '@/components/charts/vitals-trend-chart'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { MonoValue } from '@/components/ui/MonoValue'
-import { usePatient } from '@/hooks/usePatients'
-import { getCaseById, mockVitals } from '@/lib/mock/cases'
+import { usePatient, usePatientVitals } from '@/hooks/usePatients'
 import { cn, formatDate } from '@/lib/utils'
 
 export default function PatientVitalsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  const { data: patient, isLoading, isError } = usePatient(id)
+  const { data: patient, isLoading: patientLoading, isError } = usePatient(id)
+  const { data: vitalsData, isLoading: vitalsLoading } = usePatientVitals(id)
 
-  const vitalsHistory = useMemo(() => {
-    const fromCases = mockVitals.filter((v) => v.patientId === id)
-    if (fromCases.length > 0) return fromCases
-
-    const activeCase = getCaseById('CASE-001')
-    if (activeCase?.patientId === id) return activeCase.vitals
-
-    return []
-  }, [id])
+  const isLoading = patientLoading || vitalsLoading
+  const vitalsHistory = vitalsData ?? []
 
   const latest = vitalsHistory[vitalsHistory.length - 1]
 
