@@ -1,9 +1,42 @@
 'use client'
 
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Pencil, X, AlertTriangle } from 'lucide-react'
 import { cn, confidenceColorClass, formatConfidence } from '@/lib/utils'
 import { MonoValue } from '@/components/ui/MonoValue'
-import type { DiagnosisCandidate } from '@/types/case'
+import type { DiagnosisCandidate, EvidenceSourceType } from '@/types/case'
+
+export type OverrideReasonCode =
+  | 'missing_history'
+  | 'lab_disagreement'
+  | 'local_prevalence'
+  | 'imaging_conflict'
+  | 'clinical_mismatch'
+  | 'other'
+
+export interface OverrideReason {
+  code: OverrideReasonCode
+  note?: string
+}
+
+const OVERRIDE_REASONS: { code: OverrideReasonCode; label: string }[] = [
+  { code: 'missing_history', label: 'Missing relevant history' },
+  { code: 'lab_disagreement', label: 'Disagrees with lab correlation' },
+  { code: 'local_prevalence', label: 'Local prevalence / epidemiology' },
+  { code: 'imaging_conflict', label: 'Conflicting imaging findings' },
+  { code: 'clinical_mismatch', label: "Clinical presentation doesn't match" },
+  { code: 'other', label: 'Other' },
+]
+
+const SOURCE_CHIPS: Record<EvidenceSourceType, { label: string; color: string }> = {
+  lab:        { label: 'Lab',        color: 'var(--agent-lab)' },
+  literature: { label: 'Literature', color: 'var(--info)' },
+  guideline:  { label: 'Guideline',  color: 'var(--accent)' },
+  vitals:     { label: 'Vitals',     color: 'var(--agent-temporal)' },
+  history:    { label: 'History',    color: 'var(--text-muted)' },
+  imaging:    { label: 'Imaging',    color: 'var(--agent-imaging)' },
+}
 
 const RANK_CONFIG = {
   1: {
@@ -37,10 +70,12 @@ function getRankConfig(rank: number) {
 export interface DiagnosisCardProps {
   diagnosis: DiagnosisCandidate
   onAccept?: () => void
-  onModify?: () => void
-  onReject?: () => void
+  onModify?: (reason?: OverrideReason) => void
+  onReject?: (reason?: OverrideReason) => void
   className?: string
 }
+
+type OverrideMode = 'none' | 'reject' | 'modify'
 
 export function DiagnosisCard({
   diagnosis,
@@ -49,12 +84,37 @@ export function DiagnosisCard({
   onReject,
   className,
 }: DiagnosisCardProps) {
+  const [overrideMode, setOverrideMode] = useState<OverrideMode>('none')
+  const [selectedReason, setSelectedReason] = useState<OverrideReasonCode | null>(null)
+  const [otherNote, setOtherNote] = useState('')
+
   const confidencePct =
     diagnosis.confidence <= 1
       ? Math.round(diagnosis.confidence * 100)
       : Math.round(diagnosis.confidence)
 
   const rankCfg = getRankConfig(diagnosis.rank)
+
+  const topEvidence = diagnosis.supportingEvidence[0]
+
+  function handleOverrideConfirm() {
+    if (!selectedReason) return
+    const reason: OverrideReason = {
+      code: selectedReason,
+      note: selectedReason === 'other' ? otherNote || undefined : undefined,
+    }
+    if (overrideMode === 'reject') onReject?.(reason)
+    else onModify?.(reason)
+    setOverrideMode('none')
+    setSelectedReason(null)
+    setOtherNote('')
+  }
+
+  function handleOverrideCancel() {
+    setOverrideMode('none')
+    setSelectedReason(null)
+    setOtherNote('')
+  }
 
   return (
     <article
@@ -110,6 +170,25 @@ export function DiagnosisCard({
           </p>
         </div>
       </div>
+
+      {/* Inline top evidence — single strongest source, always visible */}
+      {topEvidence && (
+        <div className="flex items-start gap-2 border-t border-border-subtle bg-bg-surface px-5 py-2.5">
+          <span
+            className="inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold"
+            style={{
+              color: SOURCE_CHIPS[topEvidence.sourceType]?.color ?? 'var(--text-muted)',
+              background: `color-mix(in srgb, ${SOURCE_CHIPS[topEvidence.sourceType]?.color ?? 'var(--text-muted)'} 12%, transparent)`,
+              border: `1px solid color-mix(in srgb, ${SOURCE_CHIPS[topEvidence.sourceType]?.color ?? 'var(--text-muted)'} 25%, transparent)`,
+            }}
+          >
+            {SOURCE_CHIPS[topEvidence.sourceType]?.label ?? topEvidence.sourceType}
+          </span>
+          <p className="flex-1 min-w-0 truncate text-xs text-text-secondary">
+            {topEvidence.excerpt}
+          </p>
+        </div>
+      )}
 
       {/* Evidence grid: 3 columns */}
       <div className="grid grid-cols-3 divide-x divide-border-subtle border-y border-border-subtle">
@@ -204,23 +283,105 @@ export function DiagnosisCard({
         </button>
         <button
           type="button"
-          onClick={onModify}
+          onClick={() => setOverrideMode((m) => m === 'modify' ? 'none' : 'modify')}
           aria-label={`Modify diagnosis: ${diagnosis.diagnosisName}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/20 bg-primary-muted px-3 text-xs font-semibold text-primary transition-colors duration-fast hover:bg-primary/20"
+          aria-expanded={overrideMode === 'modify'}
+          className={cn(
+            'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-fast',
+            overrideMode === 'modify'
+              ? 'border-primary/40 bg-primary/20 text-primary'
+              : 'border-primary/20 bg-primary-muted text-primary hover:bg-primary/20'
+          )}
         >
           <Pencil className="h-3.5 w-3.5" aria-hidden />
           Modify
         </button>
         <button
           type="button"
-          onClick={onReject}
+          onClick={() => setOverrideMode((m) => m === 'reject' ? 'none' : 'reject')}
           aria-label={`Reject diagnosis: ${diagnosis.diagnosisName}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-danger/20 bg-danger/10 px-3 text-xs font-semibold text-danger transition-colors duration-fast hover:bg-danger/20"
+          aria-expanded={overrideMode === 'reject'}
+          className={cn(
+            'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-fast',
+            overrideMode === 'reject'
+              ? 'border-danger/40 bg-danger/20 text-danger'
+              : 'border-danger/20 bg-danger/10 text-danger hover:bg-danger/20'
+          )}
         >
           <X className="h-3.5 w-3.5" aria-hidden />
           Reject
         </button>
       </div>
+
+      {/* Structured override reason picker */}
+      <AnimatePresence initial={false}>
+        {overrideMode !== 'none' && (
+          <motion.div
+            key="override-panel"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeInOut' }}
+            className="overflow-hidden"
+          >
+            <div className="border-t border-border-subtle bg-bg-base px-5 py-4 space-y-3">
+              <p className="text-xs font-semibold text-text-secondary">
+                Why are you {overrideMode === 'reject' ? 'rejecting' : 'modifying'} this diagnosis?
+              </p>
+              <fieldset className="space-y-2">
+                <legend className="sr-only">Override reason</legend>
+                {OVERRIDE_REASONS.map((r) => (
+                  <label
+                    key={r.code}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-bg-elevated"
+                  >
+                    <input
+                      type="radio"
+                      name={`override-reason-${diagnosis.id}`}
+                      value={r.code}
+                      checked={selectedReason === r.code}
+                      onChange={() => setSelectedReason(r.code)}
+                      className="accent-primary"
+                    />
+                    <span className="text-xs text-text-secondary">{r.label}</span>
+                  </label>
+                ))}
+              </fieldset>
+              {selectedReason === 'other' && (
+                <textarea
+                  rows={2}
+                  placeholder="Describe your reason…"
+                  value={otherNote}
+                  onChange={(e) => setOtherNote(e.target.value)}
+                  className="w-full resize-none rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
+                />
+              )}
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={!selectedReason}
+                  onClick={handleOverrideConfirm}
+                  className={cn(
+                    'inline-flex h-8 items-center rounded-md px-3 text-xs font-semibold transition-colors',
+                    overrideMode === 'reject'
+                      ? 'border border-danger/30 bg-danger/10 text-danger hover:bg-danger/20 disabled:opacity-40'
+                      : 'border border-primary/30 bg-primary-muted text-primary hover:bg-primary/20 disabled:opacity-40'
+                  )}
+                >
+                  Confirm {overrideMode === 'reject' ? 'Rejection' : 'Modification'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOverrideCancel}
+                  className="inline-flex h-8 items-center rounded-md border border-border-subtle bg-transparent px-3 text-xs font-semibold text-text-muted hover:text-text-primary transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </article>
   )
 }

@@ -18,11 +18,13 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { ForcedAckModal } from '@/components/ui/forced-ack-modal'
 import { VitalsGrid } from '@/components/clinical/vitals-grid'
-import { AgentPulseRing } from '@/components/clinical/AgentPulseRing'
+import { AgentStatusDots } from '@/components/clinical/agent-status-dots'
 import { AgentCard } from '@/components/clinical/AgentCard'
 import { DiagnosisCard } from '@/components/clinical/DiagnosisCard'
 import { InterAgentConsensus } from '@/components/clinical/inter-agent-consensus'
+import { DiagnosticUncertaintyIndex } from '@/components/clinical/diagnostic-uncertainty-index'
 import { RiskScorePanel } from '@/components/clinical/risk-score-panel'
 import { EvidenceTrail } from '@/components/clinical/evidence-trail'
 import { ConflictHighlight } from '@/components/clinical/conflict-highlight'
@@ -127,6 +129,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
   const { id } = use(params)
   const { data: caseData, isLoading, isError } = useCase(id)
   const [activeTab, setActiveTab] = useState<Tab>('Overview')
+  const [criticalAcknowledged, setCriticalAcknowledged] = useState(false)
 
   const agentStatuses = useMemo(() => {
     if (!caseData) return undefined
@@ -156,6 +159,19 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
       )
     : 0
 
+  const allDrugWarnings = useMemo(
+    () => caseData?.differential.flatMap((d) => d.drugWarnings) ?? [],
+    [caseData]
+  )
+  const criticalWarnings = useMemo(
+    () => allDrugWarnings.filter((w) => w.severity === 'critical'),
+    [allDrugWarnings]
+  )
+  const showCriticalModal =
+    !criticalAcknowledged &&
+    criticalWarnings.length > 0 &&
+    caseData?.pipelineStatus === 'complete'
+
   if (isLoading) {
     return <LoadingSkeleton variant="page" />
   }
@@ -178,374 +194,381 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
   const nlpSummary =
     caseData.agentOutputs.find((o) => o.agentId === 'nlp')?.summary ?? caseData.clinicalNotes
 
-  const allDrugWarnings = caseData.differential.flatMap((d) => d.drugWarnings)
-
   return (
-    <div className="fullbleed-workspace flex flex-col bg-bg-base animate-fade-in">
-      {/* Patient context bar — full width, 64px, sticky */}
-      <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-subtle bg-bg-surface px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <TriageBadge level={caseData.triageLevel} />
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold leading-tight text-text-primary">
-              {caseData.patientName ?? 'Unknown Patient'}
-            </h1>
-            <div className="mt-0.5 flex items-center gap-2.5">
-              <MonoValue size="xs" color="muted">{caseData.id}</MonoValue>
-              <span className="text-text-disabled">·</span>
-              <span className="text-xs text-text-muted">{caseData.department}</span>
-              <span className="text-text-disabled">·</span>
-              <span className="inline-flex items-center gap-1 text-xs text-text-muted">
-                <User className="h-3 w-3" aria-hidden />
-                {caseData.assignedDoctorName}
-              </span>
-            </div>
-          </div>
-          <StatusBadge
-            label={pipelineLabel(caseData.pipelineStatus)}
-            variant={pipelineVariant(caseData.pipelineStatus)}
-            size="sm"
-            dot
-          />
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden text-xs text-text-muted sm:block">
-            <Clock className="mr-1 inline h-3 w-3" aria-hidden />
-            Opened {formatDate(caseData.createdAt)}
-          </span>
-          <Link
-            href={`/app/cases/${caseData.id}/print`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-bg-elevated px-3 text-xs font-medium text-text-secondary transition-colors duration-fast hover:border-border-strong hover:text-text-primary"
-            aria-label="Print case"
-          >
-            <Printer className="h-3.5 w-3.5" aria-hidden />
-            Print
-          </Link>
-          <button
-            type="button"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-bg-elevated px-3 text-xs font-medium text-text-secondary transition-colors duration-fast hover:border-border-strong hover:text-text-primary"
-            aria-label="Share case"
-          >
-            <Share2 className="h-3.5 w-3.5" aria-hidden />
-            Share
-          </button>
-          <button
-            type="button"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/30 bg-primary-muted px-3 text-xs font-medium text-primary transition-colors duration-fast hover:bg-primary/20"
-            aria-label="Refer case"
-          >
-            <UserPlus className="h-3.5 w-3.5" aria-hidden />
-            Refer
-          </button>
-        </div>
-      </header>
+    <>
+      <ForcedAckModal
+        open={showCriticalModal}
+        warnings={criticalWarnings}
+        onAcknowledge={() => setCriticalAcknowledged(true)}
+      />
 
-      {/* Split workspace */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left panel — clinical content */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden border-r border-border-subtle">
-          <nav
-            className="app-tabs shrink-0 overflow-x-auto bg-bg-surface px-6"
-            aria-label="Case workspace tabs"
-          >
-            {TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={cn('app-tab whitespace-nowrap', activeTab === tab && 'app-tab-active')}
-                aria-selected={activeTab === tab}
-                role="tab"
-              >
-                {tab}
-              </button>
-            ))}
-          </nav>
-
-        <div className="flex-1 overflow-y-auto p-6" role="tabpanel">
-          {activeTab === 'Overview' && (
-            <div className="space-y-6">
-              <div className="panel rounded-xl border border-warning/30 bg-gradient-to-br from-warning-muted/40 to-bg-surface p-5 shadow-card">
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
-                  Chief Complaint
-                </p>
-                <p className="text-sm font-medium leading-relaxed text-text-primary">{caseData.chiefComplaint}</p>
+      <div className="fullbleed-workspace flex flex-col bg-bg-base animate-fade-in">
+        {/* Patient context bar */}
+        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-subtle bg-bg-surface px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <TriageBadge level={caseData.triageLevel} />
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold leading-tight text-text-primary">
+                {caseData.patientName ?? 'Unknown Patient'}
+              </h1>
+              <div className="mt-0.5 flex items-center gap-2.5">
+                <MonoValue size="xs" color="muted">{caseData.id}</MonoValue>
+                <span className="text-text-disabled">·</span>
+                <span className="text-xs text-text-muted">{caseData.department}</span>
+                <span className="text-text-disabled">·</span>
+                <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                  <User className="h-3 w-3" aria-hidden />
+                  {caseData.assignedDoctorName}
+                </span>
               </div>
+            </div>
+            <StatusBadge
+              label={pipelineLabel(caseData.pipelineStatus)}
+              variant={pipelineVariant(caseData.pipelineStatus)}
+              size="sm"
+              dot
+            />
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden text-xs text-text-muted sm:block">
+              <Clock className="mr-1 inline h-3 w-3" aria-hidden />
+              Opened {formatDate(caseData.createdAt)}
+            </span>
+            <Link
+              href={`/app/cases/${caseData.id}/print`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-bg-elevated px-3 text-xs font-medium text-text-secondary transition-colors duration-fast hover:border-border-strong hover:text-text-primary"
+              aria-label="Print case"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden />
+              Print
+            </Link>
+            <button
+              type="button"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-bg-elevated px-3 text-xs font-medium text-text-secondary transition-colors duration-fast hover:border-border-strong hover:text-text-primary"
+              aria-label="Share case"
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden />
+              Share
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/30 bg-primary-muted px-3 text-xs font-medium text-primary transition-colors duration-fast hover:bg-primary/20"
+              aria-label="Refer case"
+            >
+              <UserPlus className="h-3.5 w-3.5" aria-hidden />
+              Refer
+            </button>
+          </div>
+        </header>
 
-              {latest && (
-                <div className="card p-4">
-                  <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
-                    Latest Vitals
-                  </p>
-                  <VitalsGrid vitals={vitalsToGrid(latest)} compact />
+        {/* Split workspace */}
+        <div className="flex flex-1 overflow-hidden">
+          {/* Left panel — clinical content */}
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden border-r border-border-subtle">
+            <nav
+              className="app-tabs shrink-0 overflow-x-auto bg-bg-surface px-6"
+              aria-label="Case workspace tabs"
+            >
+              {TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={cn('app-tab whitespace-nowrap', activeTab === tab && 'app-tab-active')}
+                  aria-selected={activeTab === tab}
+                  role="tab"
+                >
+                  {tab}
+                </button>
+              ))}
+            </nav>
+
+            <div className="flex-1 overflow-y-auto p-6" role="tabpanel">
+              {activeTab === 'Overview' && (
+                <div className="space-y-6">
+                  <div className="panel rounded-xl border border-warning/30 bg-gradient-to-br from-warning-muted/40 to-bg-surface p-5 shadow-card">
+                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                      Chief Complaint
+                    </p>
+                    <p className="text-sm font-medium leading-relaxed text-text-primary">{caseData.chiefComplaint}</p>
+                  </div>
+
+                  {/* Diagnostic Uncertainty Index — paper's core contribution, always first after complaint */}
+                  <DiagnosticUncertaintyIndex
+                    agreementScore={agreementPct}
+                    conflicts={caseData.conflicts}
+                    pipelineComplete={caseData.pipelineStatus === 'complete'}
+                  />
+
+                  {latest && (
+                    <div className="card p-4">
+                      <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+                        Latest Vitals
+                      </p>
+                      <VitalsGrid vitals={vitalsToGrid(latest)} compact />
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+                      Risk Scores
+                    </p>
+                    <RiskScorePanel scores={caseData.riskScores} />
+                  </div>
+
+                  <div className="card p-4">
+                    <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-2">
+                      Clinical Summary (NLP)
+                    </p>
+                    <p className="text-sm text-text-secondary leading-relaxed">{nlpSummary}</p>
+                  </div>
                 </div>
               )}
 
-              <div>
-                <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
-                  Risk Scores
-                </p>
-                <RiskScorePanel scores={caseData.riskScores} />
-              </div>
-
-              <div className="card p-4">
-                <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-2">
-                  Clinical Summary (NLP)
-                </p>
-                <p className="text-sm text-text-secondary leading-relaxed">{nlpSummary}</p>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'Differential' && (
-            <div className="space-y-4">
-              {caseData.differential.map((dx) => (
-                <DiagnosisCard key={dx.id} diagnosis={dx} />
-              ))}
-            </div>
-          )}
-
-          {activeTab === 'Evidence' && <EvidenceTrail items={evidenceItems} />}
-
-          {activeTab === 'Timeline' && (
-            <div className="relative space-y-6 pl-6">
-              <div className="absolute left-2 top-0 bottom-0 w-px bg-border-subtle" aria-hidden />
-              {timeline.map((event, i) => (
-                <div key={i} className="relative">
-                  <span
-                    className="absolute -left-4 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-bg-base bg-primary"
-                    aria-hidden
-                  />
-                  <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                    <MonoValue size="xs" color="muted">
-                      {event.time}
-                    </MonoValue>
-                    <span className="text-xs font-medium text-text-secondary">{event.actor}</span>
-                  </div>
-                  <p className="text-sm text-text-primary">{event.description}</p>
+              {activeTab === 'Differential' && (
+                <div className="space-y-4">
+                  {caseData.differential.map((dx) => (
+                    <DiagnosisCard key={dx.id} diagnosis={dx} />
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              )}
 
-          {activeTab === 'Medications' && (
-            <div className="space-y-6">
-              {allDrugWarnings.length > 0 ? (
-                <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-widest text-text-muted">
-                    Drug Warnings
-                  </p>
-                  {allDrugWarnings.map((w) => (
-                    <div
-                      key={w.id}
-                      className="rounded-lg border border-danger/30 bg-danger-muted p-3 text-sm text-danger"
-                    >
-                      <span className="font-medium">
-                        {w.drug1} + {w.drug2}
-                      </span>
-                      : {w.description}
+              {activeTab === 'Evidence' && <EvidenceTrail items={evidenceItems} />}
+
+              {activeTab === 'Timeline' && (
+                <div className="relative space-y-6 pl-6">
+                  <div className="absolute left-2 top-0 bottom-0 w-px bg-border-subtle" aria-hidden />
+                  {timeline.map((event, i) => (
+                    <div key={i} className="relative">
+                      <span
+                        className="absolute -left-4 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-bg-base bg-primary"
+                        aria-hidden
+                      />
+                      <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                        <MonoValue size="xs" color="muted">
+                          {event.time}
+                        </MonoValue>
+                        <span className="text-xs font-medium text-text-secondary">{event.actor}</span>
+                      </div>
+                      <p className="text-sm text-text-primary">{event.description}</p>
                     </div>
                   ))}
                 </div>
-              ) : (
-                <p className="text-sm text-text-muted">No medication warnings flagged by agents.</p>
               )}
-            </div>
-          )}
 
-          {activeTab === 'Documents' && (
-            <div className="space-y-3">
-              {caseData.uploadedDocuments.length === 0 ? (
-                <p className="text-sm text-text-muted py-4 text-center">No documents uploaded.</p>
-              ) : (
-                caseData.uploadedDocuments.map((doc) => (
-                  <div
-                    key={doc.id}
-                    className="card flex items-start gap-4 p-4"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-bg-elevated">
-                      {doc.fileType === 'pdf' ? (
-                        <FileText className="h-5 w-5 text-info" aria-hidden />
-                      ) : (
-                        <ImageIcon className="h-5 w-5 text-warning" aria-hidden />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <MonoValue size="xs" className="block truncate font-medium text-text-primary">
-                        {doc.fileName}
-                      </MonoValue>
-                      <p className="text-xs text-text-muted mt-1">
-                        {doc.uploadedBy} · {formatRelativeTime(doc.uploadedAt)}
+              {activeTab === 'Medications' && (
+                <div className="space-y-6">
+                  {allDrugWarnings.length > 0 ? (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium uppercase tracking-widest text-text-muted">
+                        Drug Warnings
                       </p>
-                      {doc.ocrText && (
-                        <p className="text-xs text-text-secondary mt-2 line-clamp-2">{doc.ocrText}</p>
-                      )}
+                      {allDrugWarnings.map((w) => (
+                        <div
+                          key={w.id}
+                          className={cn(
+                            'rounded-lg border p-3 text-sm',
+                            w.severity === 'critical'
+                              ? 'border-danger/30 bg-danger-muted text-danger'
+                              : w.severity === 'moderate'
+                                ? 'border-warning/30 bg-warning-muted text-warning'
+                                : 'border-border-subtle bg-bg-elevated text-text-secondary'
+                          )}
+                        >
+                          <span className="font-medium">
+                            {w.drug1} + {w.drug2}
+                          </span>
+                          : {w.description}
+                        </div>
+                      ))}
                     </div>
-                  </div>
-                ))
+                  ) : (
+                    <p className="text-sm text-text-muted">No medication warnings flagged by agents.</p>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'Documents' && (
+                <div className="space-y-3">
+                  {caseData.uploadedDocuments.length === 0 ? (
+                    <p className="text-sm text-text-muted py-4 text-center">No documents uploaded.</p>
+                  ) : (
+                    caseData.uploadedDocuments.map((doc) => (
+                      <div key={doc.id} className="card flex items-start gap-4 p-4">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-bg-elevated">
+                          {doc.fileType === 'pdf' ? (
+                            <FileText className="h-5 w-5 text-info" aria-hidden />
+                          ) : (
+                            <ImageIcon className="h-5 w-5 text-warning" aria-hidden />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <MonoValue size="xs" className="block truncate font-medium text-text-primary">
+                            {doc.fileName}
+                          </MonoValue>
+                          <p className="text-xs text-text-muted mt-1">
+                            {doc.uploadedBy} · {formatRelativeTime(doc.uploadedAt)}
+                          </p>
+                          {doc.ocrText && (
+                            <p className="text-xs text-text-secondary mt-2 line-clamp-2">{doc.ocrText}</p>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'Notes' && (
+                <div className="space-y-4">
+                  {caseData.notes.length === 0 ? (
+                    <p className="text-sm text-text-muted py-4 text-center">No clinical notes yet.</p>
+                  ) : (
+                    caseData.notes.map((note) => (
+                      <article key={note.id} className="card p-4">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-bg-elevated text-xs font-bold text-text-primary">
+                            {note.authorName
+                              .split(' ')
+                              .map((n) => n[0])
+                              .join('')
+                              .slice(0, 2)}
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-text-primary">{note.authorName}</p>
+                            <p className="text-xs text-text-muted">{formatDate(note.createdAt, 'dd MMM yyyy, HH:mm')}</p>
+                          </div>
+                        </div>
+                        <p className="text-sm text-text-secondary leading-relaxed">{note.content}</p>
+                      </article>
+                    ))
+                  )}
+                </div>
               )}
             </div>
-          )}
+          </div>
 
-          {activeTab === 'Notes' && (
-            <div className="space-y-4">
-              {caseData.notes.length === 0 ? (
-                <p className="text-sm text-text-muted py-4 text-center">No clinical notes yet.</p>
-              ) : (
-                caseData.notes.map((note) => (
-                  <article key={note.id} className="card p-4">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-bg-elevated text-xs font-bold text-text-primary">
-                        {note.authorName
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')
-                          .slice(0, 2)}
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-text-primary">{note.authorName}</p>
-                        <p className="text-xs text-text-muted">{formatDate(note.createdAt, 'dd MMM yyyy, HH:mm')}</p>
-                      </div>
-                    </div>
-                    <p className="text-sm text-text-secondary leading-relaxed">{note.content}</p>
-                  </article>
-                ))
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+          {/* Right panel — agent pipeline */}
+          <aside
+            className="w-[400px] shrink-0 overflow-y-auto border-l border-border-subtle bg-bg-surface"
+            aria-label="Agent pipeline panel"
+          >
+            <div className="p-4 space-y-4">
+              {/* Agent status — static dots, no idle looping animation */}
+              <div className="flex flex-col items-center py-4 gap-3">
+                <AgentStatusDots agentStatuses={agentStatuses} />
+                <div className="text-center">
+                  <p className="text-xs font-medium text-text-secondary">
+                    {caseData.pipelineStatus === 'running'
+                      ? 'Analysis in progress'
+                      : caseData.pipelineStatus === 'complete'
+                        ? 'Analysis complete'
+                        : 'Pipeline idle'}
+                  </p>
+                  {(() => {
+                    const totalDuration = caseData.agentOutputs.reduce(
+                      (sum, o) => sum + (o.durationMs ?? 0),
+                      0
+                    )
+                    return totalDuration > 0 ? (
+                      <p className="mt-0.5 text-[11px] text-text-muted">
+                        Total duration:{' '}
+                        <MonoValue size="xs" color="muted">
+                          {totalDuration >= 1000
+                            ? `${(totalDuration / 1000).toFixed(2)}s`
+                            : `${totalDuration}ms`}
+                        </MonoValue>
+                      </p>
+                    ) : null
+                  })()}
+                </div>
+              </div>
 
-        {/* Right panel — agent workspace */}
-        <aside
-          className="w-[400px] shrink-0 overflow-y-auto border-l border-border-subtle bg-bg-surface"
-          aria-label="Agent pipeline panel"
-        >
-        <div className="p-4 space-y-4">
-          <div className="flex flex-col items-center py-4">
-            <AgentPulseRing variant="workspace" agentStatuses={agentStatuses} />
-            <p className="mt-2 text-xs font-medium text-text-secondary">
-              {caseData.pipelineStatus === 'running'
-                ? 'Analysis in progress'
-                : caseData.pipelineStatus === 'complete'
-                  ? 'Analysis complete'
-                  : 'Pipeline idle'}
-            </p>
-            {(() => {
-              const totalDuration = caseData.agentOutputs.reduce(
-                (sum, o) => sum + (o.durationMs ?? 0),
-                0
-              )
-              return totalDuration > 0 ? (
-                <p className="mt-1 text-[11px] text-text-muted">
-                  Total duration:{' '}
-                  <MonoValue size="xs" color="muted">
-                    {totalDuration >= 1000
-                      ? `${(totalDuration / 1000).toFixed(2)}s`
-                      : `${totalDuration}ms`}
-                  </MonoValue>
+              <div className="space-y-2">
+                <p className="text-sm font-semibold uppercase tracking-widest text-text-primary px-1">
+                  Agent Outputs
                 </p>
-              ) : null
-            })()}
-          </div>
+                {caseData.agentOutputs.map((output) => (
+                  <AgentCard key={output.agentId} output={output} />
+                ))}
+              </div>
 
-          <div className="space-y-2">
-            <p className="text-sm font-semibold uppercase tracking-widest text-text-primary px-1">
-              Agent Outputs
-            </p>
-            {caseData.agentOutputs.map((output) => (
-              <AgentCard key={output.agentId} output={output} />
-            ))}
-          </div>
+              {/* Consensus — horizontal bar, no circular gauge */}
+              <div className="card p-4">
+                <InterAgentConsensus
+                  agreement={agreementPct}
+                  agentCount={caseData.agentOutputs.length || 8}
+                />
+              </div>
 
-          <div className="card p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-widest text-text-muted">
-                Consensus
-              </p>
-              <div className="flex items-baseline gap-1">
-                <MonoValue
-                  size="lg"
-                  color="primary"
-                  className="text-2xl font-bold leading-none"
-                >
-                  {agreementPct}
-                </MonoValue>
-                <span className="text-xs font-semibold text-text-muted">%</span>
+              {caseData.conflicts.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-medium uppercase tracking-widest text-text-muted px-1">
+                    Conflict Highlights
+                  </p>
+                  {caseData.conflicts.map((conflict) => {
+                    const agentA = conflict.agent1Id as AgentId
+                    const agentB = conflict.agent2Id as AgentId
+                    return (
+                      <ConflictHighlight
+                        key={conflict.id}
+                        conflict={{
+                          id: conflict.id,
+                          agentA,
+                          agentALabel: AGENT_META[agentA]?.name ?? conflict.agent1Id,
+                          agentAPosition: conflict.agent1Claim,
+                          agentB,
+                          agentBLabel: AGENT_META[agentB]?.name ?? conflict.agent2Id,
+                          agentBPosition: conflict.agent2Claim,
+                          topic: conflict.conflictType.replace(/_/g, ' '),
+                          resolution: conflict.resolution,
+                        }}
+                      />
+                    )
+                  })}
+                </div>
+              )}
+
+              <div className="border-t border-border-subtle pt-4">
+                <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+                  Quick Actions
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { label: 'Share Case', icon: Share2, href: undefined },
+                    { label: 'Request Specialist', icon: UserPlus, href: undefined },
+                    { label: 'Print Summary', icon: Printer, href: `/app/cases/${id}/print` },
+                    { label: 'Export FHIR', icon: Download, href: undefined },
+                    { label: 'Re-analyze', icon: RefreshCw, href: undefined },
+                  ].map(({ label, icon: Icon, href }) =>
+                    href ? (
+                      <Link
+                        key={label}
+                        href={href}
+                        className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
+                        aria-label={label}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{label}</span>
+                      </Link>
+                    ) : (
+                      <button
+                        key={label}
+                        type="button"
+                        className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
+                        aria-label={label}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{label}</span>
+                      </button>
+                    )
+                  )}
+                </div>
               </div>
             </div>
-            <div className="flex justify-center">
-              <InterAgentConsensus agreement={agreementPct} size="md" />
-            </div>
-          </div>
-
-          {caseData.conflicts.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-widest text-text-muted px-1">
-                Conflict Highlights
-              </p>
-              {caseData.conflicts.map((conflict) => {
-                const agentA = conflict.agent1Id as AgentId
-                const agentB = conflict.agent2Id as AgentId
-                return (
-                  <ConflictHighlight
-                    key={conflict.id}
-                    conflict={{
-                      id: conflict.id,
-                      agentA,
-                      agentALabel: AGENT_META[agentA]?.name ?? conflict.agent1Id,
-                      agentAPosition: conflict.agent1Claim,
-                      agentB,
-                      agentBLabel: AGENT_META[agentB]?.name ?? conflict.agent2Id,
-                      agentBPosition: conflict.agent2Claim,
-                      topic: conflict.conflictType.replace(/_/g, ' '),
-                      resolution: conflict.resolution,
-                    }}
-                  />
-                )
-              })}
-            </div>
-          )}
-
-          <div className="border-t border-border-subtle pt-4">
-            <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
-              Quick Actions
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { label: 'Share Case', icon: Share2, href: undefined },
-                { label: 'Request Specialist', icon: UserPlus, href: undefined },
-                { label: 'Print Summary', icon: Printer, href: `/app/cases/${id}/print` },
-                { label: 'Export FHIR', icon: Download, href: undefined },
-                { label: 'Re-analyze', icon: RefreshCw, href: undefined },
-              ].map(({ label, icon: Icon, href }) =>
-                href ? (
-                  <Link
-                    key={label}
-                    href={href}
-                    className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
-                    aria-label={label}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                    <span className="truncate">{label}</span>
-                  </Link>
-                ) : (
-                  <button
-                    key={label}
-                    type="button"
-                    className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
-                    aria-label={label}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                    <span className="truncate">{label}</span>
-                  </button>
-                )
-              )}
-            </div>
-          </div>
+          </aside>
         </div>
-        </aside>
-      </div>{/* end split workspace */}
-    </div>
+      </div>
+    </>
   )
 }

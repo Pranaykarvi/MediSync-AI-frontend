@@ -41,6 +41,17 @@ export function AppShell({
           notificationCount={notificationCount}
         />
 
+        {/* Non-dismissible AI disclaimer — always visible, never interactive */}
+        <div
+          className="flex h-7 shrink-0 items-center justify-center border-b border-border-subtle bg-bg-elevated px-4"
+          role="status"
+          aria-label="AI disclaimer"
+        >
+          <span className="text-[11px] text-text-muted">
+            AI-assisted clinical decision support — always verify findings with independent clinical judgment
+          </span>
+        </div>
+
         <main
           className="workspace-main flex-1 overflow-y-auto pb-16 md:pb-0"
           id="main-content"

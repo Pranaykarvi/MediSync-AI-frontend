@@ -4,11 +4,10 @@ import { cn } from '@/lib/utils/cn'
 import { MonoValue } from '@/components/ui/mono-value'
 
 interface InterAgentConsensusProps {
-  /** Agreement level 0–100 */
   agreement: number
-  size?: 'sm' | 'md' | 'lg'
   label?: string
   className?: string
+  agentCount?: number
 }
 
 function agreementColor(value: number): string {
@@ -18,62 +17,55 @@ function agreementColor(value: number): string {
   return 'var(--color-danger)'
 }
 
+function agreementLabel(value: number): string {
+  if (value >= 80) return 'Strong consensus'
+  if (value >= 60) return 'Moderate consensus'
+  if (value >= 40) return 'Weak consensus'
+  return 'Low consensus'
+}
+
 export function InterAgentConsensus({
   agreement,
-  size = 'md',
   label = 'Inter-agent agreement',
   className,
+  agentCount = 8,
 }: InterAgentConsensusProps) {
-  const configs = {
-    sm: { svgSize: 72, r: 28, strokeWidth: 5, fontSize: 'sm' as const },
-    md: { svgSize: 100, r: 40, strokeWidth: 6, fontSize: 'lg' as const },
-    lg: { svgSize: 140, r: 56, strokeWidth: 8, fontSize: '2xl' as const },
-  }
-  const { svgSize, r, strokeWidth, fontSize } = configs[size]
-  const circumference = 2 * Math.PI * r
-  const progress = (agreement / 100) * circumference
-  const center = svgSize / 2
-  const color = agreementColor(agreement)
+  const pct = Math.round(Math.min(100, Math.max(0, agreement)))
+  const color = agreementColor(pct)
+  const agreedCount = Math.round((pct / 100) * agentCount)
 
   return (
     <div
-      className={cn('flex flex-col items-center gap-2', className)}
+      className={cn('space-y-2', className)}
       role="meter"
-      aria-valuenow={agreement}
+      aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
     >
-      <div className="relative" style={{ width: svgSize, height: svgSize }}>
-        <svg width={svgSize} height={svgSize} className="-rotate-90" aria-hidden>
-          <circle
-            cx={center}
-            cy={center}
-            r={r}
-            fill="none"
-            stroke="var(--color-border)"
-            strokeWidth={strokeWidth}
-          />
-          <circle
-            cx={center}
-            cy={center}
-            r={r}
-            fill="none"
-            stroke={color}
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference - progress}
-            style={{ transition: 'stroke-dashoffset 0.6s ease' }}
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <MonoValue size={fontSize} className="font-semibold" style={{ color }}>
-            {Math.round(agreement)}%
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[10px] uppercase tracking-widest text-text-muted">{label}</span>
+        <div className="flex items-baseline gap-1">
+          <MonoValue size="sm" className="text-lg font-bold tabular-nums leading-none" style={{ color }}>
+            {pct}%
           </MonoValue>
         </div>
       </div>
-      <span className="text-xs text-text-muted text-center max-w-[10rem]">{label}</span>
+
+      <div className="h-1.5 w-full rounded-full bg-bg-base overflow-hidden">
+        <div
+          className="h-full rounded-full transition-all duration-500"
+          style={{ width: `${pct}%`, backgroundColor: color }}
+          aria-hidden
+        />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] text-text-muted">{agreementLabel(pct)}</span>
+        <span className="text-[10px] text-text-disabled">
+          {agreedCount}/{agentCount} agents
+        </span>
+      </div>
     </div>
   )
 }

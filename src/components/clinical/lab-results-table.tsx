@@ -67,10 +67,10 @@ export function LabResultsTable({ panels, className }: LabResultsTableProps) {
                         row.status === 'low' && 'bg-warning/[0.03]',
                       )}
                     >
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-1.5">
                         <span className="text-sm text-text-primary">{row.testName}</span>
                       </td>
-                      <td className="px-4 py-2.5 text-right">
+                      <td className="px-4 py-1.5 text-right">
                         <MonoValue
                           size="sm"
                           className={cn('font-bold', colors.text)}
@@ -78,13 +78,13 @@ export function LabResultsTable({ panels, className }: LabResultsTableProps) {
                           {row.value}
                         </MonoValue>
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-1.5">
                         <span className="text-xs text-text-muted">{row.unit}</span>
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-1.5">
                         <MonoValue size="xs" className="text-text-muted">{row.referenceRange}</MonoValue>
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-1.5">
                         <span
                           className={cn(
                             'inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium',
