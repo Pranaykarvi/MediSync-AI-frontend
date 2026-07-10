@@ -18,7 +18,6 @@ import {
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { createCase, triggerPipeline } from '@/lib/api/cases'
-import { AgentPulseRing } from '@/components/clinical/AgentPulseRing'
 import { MonoValue } from '@/components/ui/MonoValue'
 import {
   LanguageSelector,
@@ -142,9 +141,9 @@ const INDIAN_STATES = [
 ]
 
 const INPUT_CLASS =
-  'w-full h-10 rounded-md border border-border-subtle bg-bg-elevated px-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors duration-fast'
+  'w-full h-10 rounded-md border border-border-secondary bg-surface-secondary px-3 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-foreground transition-colors duration-fast'
 
-const LABEL_CLASS = 'block text-xs font-medium text-text-secondary mb-1'
+const LABEL_CLASS = 'block text-xs font-medium text-secondary mb-1'
 
 function computeBMI(weight: string, height: string): string {
   const w = parseFloat(weight)
@@ -178,10 +177,10 @@ function StepIndicator({
                 className={cn(
                   'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-fast',
                   isCompleted
-                    ? 'border-primary bg-primary text-white shadow-glow-primary'
+                    ? 'border-primary bg-foreground text-white '
                     : isCurrent
-                      ? 'border-primary bg-primary-muted text-primary'
-                      : 'border-border-subtle bg-bg-elevated text-text-disabled'
+                      ? 'border-primary bg-surface-secondary text-primary'
+                      : 'border-border-secondary bg-surface-secondary text-tertiary'
                 )}
                 aria-current={isCurrent ? 'step' : undefined}
               >
@@ -197,8 +196,8 @@ function StepIndicator({
                   isCurrent
                     ? 'text-primary'
                     : isCompleted
-                      ? 'text-text-secondary'
-                      : 'text-text-muted'
+                      ? 'text-secondary'
+                      : 'text-tertiary'
                 )}
               >
                 {step.label}
@@ -208,7 +207,7 @@ function StepIndicator({
               <div
                 className={cn(
                   'mx-1.5 mb-5 h-0.5 flex-1 rounded-full transition-all duration-fast',
-                  isPast ? 'bg-primary/70' : 'bg-border-strong/60'
+                  isPast ? 'bg-foreground/70' : 'bg-border-strong/60'
                 )}
                 aria-hidden
               />
@@ -301,12 +300,12 @@ export default function NewCasePage() {
   if (submitted) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success-muted border border-success/30">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-background border border-success/30">
           <Check className="h-8 w-8 text-success" aria-hidden />
         </div>
         <div>
-          <h2 className="text-xl font-semibold text-text-primary mb-1">Analysis Triggered</h2>
-          <p className="text-sm text-text-secondary">
+          <h2 className="font-display text-xl font-semibold text-foreground mb-1">Analysis Triggered</h2>
+          <p className="text-sm text-secondary">
             The multi-agent clinical intelligence pipeline is processing this case.
           </p>
         </div>
@@ -314,14 +313,14 @@ export default function NewCasePage() {
           {createdCaseId && (
             <Link
               href={`/app/cases/${createdCaseId}`}
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-text-inverse hover:bg-primary-hover transition-colors duration-fast"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90 transition-colors duration-fast"
             >
               Open Case Workspace
             </Link>
           )}
           <Link
             href="/app/cases"
-            className="inline-flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-4 py-2 text-sm font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
+            className="inline-flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-4 py-2 text-sm font-medium text-secondary hover:bg-surface-secondary hover:text-foreground transition-colors duration-fast"
           >
             View All Cases
           </Link>
@@ -333,12 +332,11 @@ export default function NewCasePage() {
   if (analyzing) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-8 text-center">
-        <AgentPulseRing variant="workspace" />
         <div className="space-y-2">
-          <h2 className="text-xl font-semibold text-text-primary">
+          <h2 className="font-display text-xl font-semibold text-foreground">
             Triggering Multi-Agent Analysis
           </h2>
-          <p className="flex items-center justify-center gap-2 text-sm text-text-secondary">
+          <p className="flex items-center justify-center gap-2 text-sm text-secondary">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             NLP · Hypothesis · Lab · Drug Safety · Temporal · Evidence · Imaging · Epidemiology
           </p>
@@ -347,7 +345,7 @@ export default function NewCasePage() {
           {['NLP', 'Hypothesis', 'Lab', 'Drug Safety', 'Temporal', 'Evidence', 'Imaging', 'Epi'].map((agent) => (
             <span
               key={agent}
-              className="animate-pulse rounded-full border border-border-subtle bg-bg-elevated px-2.5 py-0.5 font-mono text-[11px] text-text-muted"
+              className="animate-pulse rounded-full border border-border-secondary bg-surface-secondary px-2.5 py-0.5 text-[11px] text-tertiary"
             >
               {agent}
             </span>
@@ -367,7 +365,7 @@ export default function NewCasePage() {
         actions={
           <Link
             href="/app/cases"
-            className="inline-flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors duration-fast"
+            className="inline-flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-sm font-medium text-secondary hover:text-foreground transition-colors duration-fast"
             aria-label="Cancel and return to cases"
           >
             Cancel
@@ -378,19 +376,19 @@ export default function NewCasePage() {
       <StepIndicator currentStep={currentStep} completedSteps={completedSteps} />
 
       <div className="card p-6">
-        <div className="mb-5 border-b border-border-subtle pb-4">
-          <p className="text-[11px] font-semibold text-primary uppercase tracking-[0.16em]">
+        <div className="mb-5 border-b border-border-secondary pb-4">
+          <p className="text-[11px] font-semibold text-foreground uppercase tracking-[0.16em]">
             Step {currentStep} of {STEPS.length}
           </p>
-          <h2 className="text-lg font-semibold text-text-primary mt-1">
+          <h2 className="text-lg font-semibold text-foreground mt-1">
             {currentStep === 6 ? 'Review & Submit' : STEPS[currentStep - 1].label}
           </h2>
         </div>
 
         {currentStep === 1 && (
           <div className="space-y-6">
-            <div className="rounded-lg border border-border-subtle bg-bg-elevated p-4">
-              <p className="text-sm font-medium text-text-primary mb-3">ABHA Lookup</p>
+            <div className="rounded-lg border border-border-secondary bg-surface-secondary p-4">
+              <p className="text-sm font-medium text-foreground mb-3">ABHA Lookup</p>
               <div className="flex gap-2">
                 <input
                   className={INPUT_CLASS}
@@ -413,7 +411,7 @@ export default function NewCasePage() {
                   Lookup
                 </button>
               </div>
-              <p className="mt-2 text-xs text-text-muted">
+              <p className="mt-2 text-xs text-tertiary">
                 Mock lookup populates Rajesh Kumar from ABDM registry.
               </p>
             </div>
@@ -571,7 +569,7 @@ export default function NewCasePage() {
               />
             </div>
             <div>
-              <p className="text-sm font-medium text-text-secondary mb-3">Associated Symptoms</p>
+              <p className="text-sm font-medium text-secondary mb-3">Associated Symptoms</p>
               <div className="flex flex-wrap gap-2">
                 {SYMPTOM_OPTIONS.map((symptom) => {
                   const selected = formData.symptoms.includes(symptom)
@@ -583,8 +581,8 @@ export default function NewCasePage() {
                       className={cn(
                         'rounded-md border px-3 py-1.5 text-sm transition-colors duration-fast',
                         selected
-                          ? 'border-primary bg-primary-muted text-primary'
-                          : 'border-border-subtle bg-bg-elevated text-text-secondary hover:border-primary/40'
+                          ? 'border-primary bg-surface-secondary text-primary'
+                          : 'border-border-secondary bg-surface-secondary text-secondary hover:border-foreground/40'
                       )}
                       aria-pressed={selected}
                     >
@@ -631,12 +629,12 @@ export default function NewCasePage() {
                 </div>
               ))}
             </div>
-            <div className="rounded-lg border border-border-subtle bg-bg-elevated p-4 flex items-center justify-between">
+            <div className="rounded-lg border border-border-secondary bg-surface-secondary p-4 flex items-center justify-between">
               <div>
-                <p className="text-xs text-text-muted uppercase tracking-widest">Calculated BMI</p>
-                <MonoValue size="xl" className="font-semibold text-text-primary mt-1">
+                <p className="text-xs text-tertiary uppercase tracking-widest">Calculated BMI</p>
+                <MonoValue size="xl" className="font-semibold text-foreground mt-1">
                   {bmi}
-                  {bmi !== '—' && <span className="text-sm text-text-muted ml-1">kg/m²</span>}
+                  {bmi !== '—' && <span className="text-sm text-tertiary ml-1">kg/m²</span>}
                 </MonoValue>
               </div>
             </div>
@@ -653,23 +651,23 @@ export default function NewCasePage() {
         {currentStep === 5 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-text-secondary">Current Medications</p>
+              <p className="text-sm font-medium text-secondary">Current Medications</p>
               <button
                 type="button"
                 onClick={addMedication}
-                className="rounded-md border border-border-subtle bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-primary hover:border-primary/40 transition-colors duration-fast"
+                className="rounded-md border border-border-secondary bg-surface-secondary px-3 py-1.5 text-xs font-medium text-secondary hover:text-foreground hover:border-foreground/40 transition-colors duration-fast"
               >
                 Add Medication
               </button>
             </div>
             {formData.medications.length === 0 ? (
-              <p className="text-sm text-text-muted py-8 text-center">No medications added yet.</p>
+              <p className="text-sm text-tertiary py-8 text-center">No medications added yet.</p>
             ) : (
               <div className="space-y-3">
                 {formData.medications.map((med) => (
                   <div
                     key={med.id}
-                    className="grid grid-cols-1 sm:grid-cols-5 gap-2 rounded-lg border border-border-subtle bg-bg-elevated p-3"
+                    className="grid grid-cols-1 sm:grid-cols-5 gap-2 rounded-lg border border-border-secondary bg-surface-secondary p-3"
                   >
                     <input
                       className={INPUT_CLASS}
@@ -755,19 +753,19 @@ export default function NewCasePage() {
               onChange={(files) => setFormData((d) => ({ ...d, files }))}
             />
 
-            <div className="rounded-lg border border-border-subtle bg-bg-elevated p-4 space-y-3">
-              <p className="text-sm font-semibold text-text-primary">Review Summary</p>
+            <div className="rounded-lg border border-border-secondary bg-surface-secondary p-4 space-y-3">
+              <p className="text-sm font-semibold text-foreground">Review Summary</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
                 <div>
-                  <p className="text-xs text-text-muted">Patient</p>
-                  <p className="text-text-primary font-medium">{formData.patient.name || '—'}</p>
+                  <p className="text-xs text-tertiary">Patient</p>
+                  <p className="text-foreground font-medium">{formData.patient.name || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-text-muted">Complaint</p>
-                  <p className="text-text-primary truncate">{formData.chiefComplaint || '—'}</p>
+                  <p className="text-xs text-tertiary">Complaint</p>
+                  <p className="text-foreground truncate">{formData.chiefComplaint || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-text-muted">Labs / Meds / Docs</p>
+                  <p className="text-xs text-tertiary">Labs / Meds / Docs</p>
                   <MonoValue size="sm">
                     {formData.labResults.length} / {formData.medications.length} / {formData.files.length}
                   </MonoValue>
@@ -788,12 +786,12 @@ export default function NewCasePage() {
         )}
 
         {currentStep < 6 && (
-          <div className="flex items-center justify-between mt-6 pt-5 border-t border-border-subtle">
+          <div className="flex items-center justify-between mt-6 pt-5 border-t border-border-secondary">
             <button
               type="button"
               onClick={goPrev}
               disabled={currentStep === 1}
-              className="inline-flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors duration-fast disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-4 py-2 text-sm font-medium text-secondary hover:text-foreground transition-colors duration-fast disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label="Previous step"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />

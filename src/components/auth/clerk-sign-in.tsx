@@ -7,27 +7,26 @@ export function ClerkSignIn() {
     <SignIn
       forceRedirectUrl="/app/dashboard"
       fallbackRedirectUrl="/app/dashboard"
-      signUpForceRedirectUrl="/app/dashboard"
-      signUpFallbackRedirectUrl="/app/dashboard"
       appearance={{
         elements: {
           rootBox: 'w-full',
-          card: 'bg-[var(--color-bg-surface)] border border-[var(--color-border)] shadow-[var(--shadow-elevated)] rounded-2xl',
-          headerTitle: 'text-[var(--color-text-primary)] font-semibold',
-          headerSubtitle: 'text-[var(--color-text-secondary)]',
-          formFieldLabel: 'text-[var(--color-text-secondary)] text-sm',
+          card: 'bg-background border border-border-primary shadow-sm rounded-2xl',
+          headerTitle: 'text-foreground font-semibold',
+          headerSubtitle: 'text-secondary',
+          formFieldLabel: 'text-secondary text-sm',
           formFieldInput:
-            'bg-[var(--color-bg-elevated)] border-[var(--color-border)] text-[var(--color-text-primary)] focus:border-[var(--color-primary)] rounded-md',
+            'bg-background border-border-primary text-foreground focus:border-foreground rounded-md',
           formButtonPrimary:
-            'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-text-inverse)] font-medium rounded-md',
-          footerActionLink: 'text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]',
-          identityPreviewText: 'text-[var(--color-text-primary)]',
-          identityPreviewEditButton: 'text-[var(--color-primary)]',
-          dividerLine: 'bg-[var(--color-border)]',
-          dividerText: 'text-[var(--color-text-muted)]',
+            'bg-foreground hover:opacity-90 text-background font-medium rounded-md',
+          // Invite-only: hide Clerk's "Don't have an account? Sign up" footer
+          footerAction: 'hidden',
+          identityPreviewText: 'text-foreground',
+          identityPreviewEditButton: 'text-foreground',
+          dividerLine: 'bg-border-secondary',
+          dividerText: 'text-tertiary',
           socialButtonsBlockButton:
-            'bg-[var(--color-bg-elevated)] border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-[var(--color-border-muted)]',
-          socialButtonsBlockButtonText: 'text-[var(--color-text-primary)]',
+            'bg-background border-border-primary text-foreground hover:bg-surface-secondary',
+          socialButtonsBlockButtonText: 'text-foreground',
         },
       }}
     />

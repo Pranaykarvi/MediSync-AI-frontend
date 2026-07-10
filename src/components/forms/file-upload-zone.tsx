@@ -103,15 +103,15 @@ export function FileUploadZone({
         className={cn(
           'flex flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-6 py-10 cursor-pointer transition-colors',
           dragOver
-            ? 'border-primary bg-primary-glow'
-            : 'border-border bg-bg-elevated hover:border-primary/40'
+            ? 'border-primary bg-surface-secondary'
+            : 'border-border-primary bg-surface-secondary hover:border-foreground/40'
         )}
       >
-        <Upload className="h-8 w-8 text-text-muted" aria-hidden />
-        <p className="text-sm text-text-primary">
+        <Upload className="h-8 w-8 text-tertiary" aria-hidden />
+        <p className="text-sm text-foreground">
           Drop lab reports, prescriptions, or imaging here
         </p>
-        <p className="text-xs text-text-muted">PDF, JPG, PNG — max {maxFiles} files</p>
+        <p className="text-xs text-tertiary">PDF, JPG, PNG — max {maxFiles} files</p>
         <input
           id="file-upload-input"
           type="file"
@@ -134,7 +134,7 @@ export function FileUploadZone({
           {files.map((file) => (
             <li
               key={file.id}
-              className="flex items-center gap-3 rounded-compact border border-border bg-bg-elevated p-2.5"
+              className="flex items-center gap-3 rounded-compact border border-border-primary bg-surface-secondary p-2.5"
             >
               {file.previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -149,14 +149,14 @@ export function FileUploadZone({
                 <FileText className="h-5 w-5 text-primary shrink-0" aria-hidden />
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-text-primary truncate">{file.name}</p>
-                <p className="text-xs text-text-muted">{formatSize(file.size)}</p>
+                <p className="text-sm text-foreground truncate">{file.name}</p>
+                <p className="text-xs text-tertiary">{formatSize(file.size)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => removeFile(file.id)}
                 aria-label={`Remove ${file.name}`}
-                className="text-text-muted hover:text-danger transition-colors"
+                className="text-tertiary hover:text-danger transition-colors"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>

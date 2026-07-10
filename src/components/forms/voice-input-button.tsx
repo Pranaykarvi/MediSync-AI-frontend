@@ -45,8 +45,8 @@ export function VoiceInputButton({
       className={cn(
         'relative inline-flex items-center justify-center gap-2 rounded-compact border px-3 py-2 text-sm transition-colors',
         isRecording
-          ? 'border-danger/40 bg-danger-muted text-danger'
-          : 'border-border bg-bg-elevated text-text-secondary hover:text-text-primary hover:border-primary/40',
+          ? 'border-danger/40 bg-background text-danger'
+          : 'border-border-primary bg-surface-secondary text-secondary hover:text-foreground hover:border-foreground/40',
         className
       )}
     >

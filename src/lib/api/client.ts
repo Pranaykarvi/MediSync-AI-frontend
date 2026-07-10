@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { toast } from 'sonner'
+import { getApiAuthHeaders } from './auth'
 
 const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1',
@@ -8,7 +9,8 @@ const apiClient = axios.create({
 })
 
 apiClient.interceptors.request.use(async (config) => {
-  // Clerk token attachment can be added when auth is configured
+  const authHeaders = await getApiAuthHeaders()
+  Object.assign(config.headers, authHeaders)
   return config
 })
 

@@ -23,7 +23,7 @@ export default function PatientsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-lg">
           <Search
-            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary"
             aria-hidden
           />
           <input
@@ -36,9 +36,9 @@ export default function PatientsPage() {
           />
         </div>
         {!isLoading && !isError && patients && patients.length > 0 && (
-          <p className="shrink-0 text-sm text-text-muted">
+          <p className="shrink-0 text-sm text-tertiary">
             Showing{' '}
-            <span className="font-medium text-text-secondary">{patients.length}</span> patient
+            <span className="font-medium text-secondary">{patients.length}</span> patient
             {patients.length !== 1 ? 's' : ''}
             {search ? ` matching "${search}"` : ''}
           </p>

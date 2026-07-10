@@ -12,7 +12,7 @@ interface CaseVolumeHeatmapProps {
 function intensityColor(count: number, max: number): string {
   if (max === 0) return 'var(--color-bg-surface)'
   const ratio = count / max
-  if (ratio >= 0.8) return 'var(--color-primary)'
+  if (ratio >= 0.8) return 'var(--foreground)'
   if (ratio >= 0.6) return 'rgba(59, 130, 246, 0.7)'
   if (ratio >= 0.4) return 'rgba(59, 130, 246, 0.45)'
   if (ratio >= 0.2) return 'rgba(59, 130, 246, 0.25)'
@@ -40,13 +40,13 @@ export function CaseVolumeHeatmap({ data, className }: CaseVolumeHeatmapProps) {
         <div className="grid gap-0.5" style={{ gridTemplateColumns: `64px repeat(24, minmax(0, 1fr))` }}>
           <div />
           {hours.map((h) => (
-            <div key={h} className="text-center text-[10px] text-text-muted py-1">
+            <div key={h} className="text-center text-[10px] text-tertiary py-1">
               {h}
             </div>
           ))}
           {dates.map((date) => (
             <div key={date} className="contents">
-              <div className="text-xs text-text-muted flex items-center pr-2">
+              <div className="text-xs text-tertiary flex items-center pr-2">
                 {date.slice(5)}
               </div>
               {hours.map((hour) => {
@@ -64,7 +64,7 @@ export function CaseVolumeHeatmap({ data, className }: CaseVolumeHeatmapProps) {
             </div>
           ))}
         </div>
-        <div className="mt-3 flex items-center gap-2 text-xs text-text-muted">
+        <div className="mt-3 flex items-center gap-2 text-xs text-tertiary">
           <span>Low</span>
           <div className="flex gap-0.5">
             {[0.1, 0.3, 0.5, 0.7, 0.9].map((r) => (

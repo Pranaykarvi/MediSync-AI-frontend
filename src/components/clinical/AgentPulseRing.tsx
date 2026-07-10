@@ -101,14 +101,6 @@ function AnimatedOrbitDot({
           cy={-radius}
           r={dotSize / 2}
           fill={color}
-          style={{ filter: `drop-shadow(0 0 ${dotSize}px ${color}80)` }}
-        />
-        <circle
-          cx={0}
-          cy={-radius}
-          r={dotSize}
-          fill={color}
-          opacity={0.2}
         />
       </motion.g>
     </g>
@@ -143,35 +135,22 @@ export function AgentPulseRing({
         className="overflow-visible"
       >
         {/* Center core */}
-        <circle cx="0" cy="0" r="20" fill="var(--bg-overlay)" />
+        <circle cx="0" cy="0" r="20" fill="var(--background)" />
         <circle
           cx="0"
           cy="0"
           r="20"
-          stroke="var(--primary)"
+          stroke="var(--foreground)"
           strokeWidth="1.5"
           fill="none"
           strokeOpacity={0.5}
         />
 
-        {!reducedMotion && (
-          <motion.circle
-            cx="0"
-            cy="0"
-            r="20"
-            fill="none"
-            stroke="var(--primary)"
-            strokeWidth="2"
-            animate={{ r: [20, 28, 20], opacity: [0.5, 0, 0.5] }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        )}
-
         <text
           x="0"
           y="5"
           textAnchor="middle"
-          fill="var(--primary)"
+          fill="var(--foreground)"
           fontSize="10"
           fontWeight="600"
           style={{ fontFamily: 'var(--font-sans)' }}

@@ -47,14 +47,14 @@ function Breadcrumbs() {
         return (
           <span key={`${segment}-${index}`} className="flex items-center gap-1.5 min-w-0">
             {index > 0 && (
-              <ChevronRight className="h-3.5 w-3.5 text-text-muted shrink-0" aria-hidden />
+              <ChevronRight className="h-3.5 w-3.5 text-tertiary shrink-0" aria-hidden />
             )}
             {isLast ? (
-              <span className="font-medium text-text-secondary truncate">{label}</span>
+              <span className="font-medium text-secondary truncate">{label}</span>
             ) : (
               <Link
                 href={href}
-                className="text-text-muted hover:text-text-secondary transition-colors duration-fast truncate"
+                className="text-tertiary hover:text-secondary transition-colors duration-fast truncate"
               >
                 {label}
               </Link>
@@ -76,26 +76,24 @@ export function TopBar({
   return (
     <header
       className={cn(
-        'flex h-topbar shrink-0 items-center gap-3 border-b border-border-subtle/60 px-4',
+        'flex h-topbar shrink-0 items-center gap-3 border-b border-border-secondary/60 px-4',
         className
       )}
       style={{
-        background: 'rgba(10,15,30,0.85)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
+        background: 'var(--background)',
       }}
     >
       <button
         type="button"
         onClick={toggleSidebar}
-        className="hidden md:flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors duration-fast"
+        className="hidden md:flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-tertiary hover:text-foreground hover:bg-surface-secondary transition-colors duration-fast"
         aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-expanded={!sidebarCollapsed}
       >
         <PanelLeft className="h-4 w-4" aria-hidden />
       </button>
 
-      <div className="h-4 w-px shrink-0 bg-border-subtle hidden md:block" aria-hidden />
+      <div className="h-4 w-px shrink-0 bg-border-secondary hidden md:block" aria-hidden />
 
       <div className="flex-1 min-w-0">
         <Breadcrumbs />
@@ -107,7 +105,7 @@ export function TopBar({
 
       <Link
         href="/app/alerts"
-        className="relative flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors duration-fast shrink-0"
+        className="relative flex h-8 w-8 items-center justify-center rounded-md text-tertiary hover:text-foreground hover:bg-surface-secondary transition-colors duration-fast shrink-0"
         aria-label={
           notificationCount > 0
             ? `Notifications, ${notificationCount} unread`
@@ -116,7 +114,7 @@ export function TopBar({
       >
         <Bell className="h-4 w-4" aria-hidden />
         {notificationCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-0.5 text-2xs font-bold text-text-primary">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-0.5 text-2xs font-bold text-foreground">
             {notificationCount > 9 ? '9+' : notificationCount}
           </span>
         )}

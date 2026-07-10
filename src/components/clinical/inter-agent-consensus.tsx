@@ -10,13 +10,6 @@ interface InterAgentConsensusProps {
   agentCount?: number
 }
 
-function agreementColor(value: number): string {
-  if (value >= 80) return 'var(--color-success)'
-  if (value >= 60) return 'var(--color-accent)'
-  if (value >= 40) return 'var(--color-warning)'
-  return 'var(--color-danger)'
-}
-
 function agreementLabel(value: number): string {
   if (value >= 80) return 'Strong consensus'
   if (value >= 60) return 'Moderate consensus'
@@ -31,7 +24,6 @@ export function InterAgentConsensus({
   agentCount = 8,
 }: InterAgentConsensusProps) {
   const pct = Math.round(Math.min(100, Math.max(0, agreement)))
-  const color = agreementColor(pct)
   const agreedCount = Math.round((pct / 100) * agentCount)
 
   return (
@@ -44,25 +36,23 @@ export function InterAgentConsensus({
       aria-label={label}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[10px] uppercase tracking-widest text-text-muted">{label}</span>
-        <div className="flex items-baseline gap-1">
-          <MonoValue size="sm" className="text-lg font-bold tabular-nums leading-none" style={{ color }}>
-            {pct}%
-          </MonoValue>
-        </div>
+        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-tertiary">{label}</span>
+        <MonoValue size="sm" className="text-lg font-semibold tabular-nums leading-none text-foreground">
+          {pct}%
+        </MonoValue>
       </div>
 
-      <div className="h-1.5 w-full rounded-full bg-bg-base overflow-hidden">
+      <div className="h-1.5 w-full rounded-full bg-surface-secondary overflow-hidden">
         <div
-          className="h-full rounded-full transition-all duration-500"
-          style={{ width: `${pct}%`, backgroundColor: color }}
+          className="h-full rounded-full bg-foreground transition-all duration-500"
+          style={{ width: `${pct}%` }}
           aria-hidden
         />
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-text-muted">{agreementLabel(pct)}</span>
-        <span className="text-[10px] text-text-disabled">
+        <span className="text-xs text-tertiary">{agreementLabel(pct)}</span>
+        <span className="text-xs text-tertiary">
           {agreedCount}/{agentCount} agents
         </span>
       </div>

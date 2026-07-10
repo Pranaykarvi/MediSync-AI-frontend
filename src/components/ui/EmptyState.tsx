@@ -29,19 +29,19 @@ export function EmptyState({
       )}
     >
       {Icon && (
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-bg-elevated border border-border-subtle">
-          <Icon className="h-6 w-6 text-text-muted" aria-hidden />
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-surface-secondary border border-border-secondary">
+          <Icon className="h-6 w-6 text-tertiary" aria-hidden />
         </div>
       )}
-      <h3 className="text-base font-semibold text-text-primary mb-1">{title}</h3>
+      <h3 className="text-base font-semibold text-foreground mb-1">{title}</h3>
       {description && (
-        <p className="text-sm text-text-muted max-w-sm">{description}</p>
+        <p className="text-sm text-tertiary max-w-sm">{description}</p>
       )}
       {action && (
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-4 px-4 py-2 rounded-md bg-primary text-text-inverse text-sm font-medium hover:bg-primary-hover transition-colors duration-fast"
+          className="mt-4 px-4 py-2 rounded-md bg-foreground text-background text-sm font-medium hover:opacity-90 transition-colors duration-fast"
         >
           {action.label}
         </button>

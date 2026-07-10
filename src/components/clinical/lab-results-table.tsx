@@ -21,11 +21,11 @@ interface LabResultsTableProps {
   className?: string
 }
 
-const statusColors: Record<LabResultItem['status'], { text: string; bg: string }> = {
-  normal:   { text: 'text-success', bg: 'bg-success/10' },
-  low:      { text: 'text-warning', bg: 'bg-warning/10' },
-  high:     { text: 'text-danger',  bg: 'bg-danger/10' },
-  critical: { text: 'text-danger',  bg: 'bg-danger/15' },
+const statusColors: Record<LabResultItem['status'], { text: string; pill: string }> = {
+  normal:   { text: 'text-foreground', pill: 'bg-background text-secondary border-border-secondary' },
+  low:      { text: 'text-warning font-semibold', pill: 'bg-background text-warning border-warning/40' },
+  high:     { text: 'text-danger font-semibold', pill: 'bg-background text-danger border-danger/40' },
+  critical: { text: 'text-danger font-semibold', pill: 'bg-background text-danger border-danger/40' },
 }
 
 const statusLabels: Record<LabResultItem['status'], string> = {
@@ -39,36 +39,31 @@ export function LabResultsTable({ panels, className }: LabResultsTableProps) {
   return (
     <div className={cn('space-y-4', className)}>
       {panels.map((panel) => (
-        <div key={panel.panelName} className="rounded-xl border border-border overflow-hidden">
-          <div className="bg-bg-elevated px-4 py-2.5 border-b border-border-subtle">
-            <h4 className="text-sm font-semibold text-text-primary">{panel.panelName}</h4>
+        <div key={panel.panelName} className="rounded-xl border border-border-primary overflow-hidden">
+          <div className="bg-surface-secondary px-4 py-2.5 border-b border-border-secondary">
+            <h4 className="text-sm font-semibold text-foreground">{panel.panelName}</h4>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full" aria-label={`${panel.panelName} results`}>
               <thead>
-                <tr className="border-b border-border-subtle bg-bg-base">
-                  <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">Test</th>
-                  <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-text-muted">Value</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">Unit</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">Reference</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">Status</th>
+                <tr className="border-b border-border-secondary bg-background">
+                  <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-tertiary">Test</th>
+                  <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-tertiary">Value</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-tertiary">Unit</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-tertiary">Reference</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-tertiary">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle">
+              <tbody className="divide-y divide-border-secondary">
                 {panel.results.map((row) => {
                   const colors = statusColors[row.status]
                   return (
                     <tr
                       key={row.testName}
-                      className={cn(
-                        'transition-colors',
-                        row.status === 'critical' && 'bg-danger/5',
-                        row.status === 'high' && 'bg-danger/[0.03]',
-                        row.status === 'low' && 'bg-warning/[0.03]',
-                      )}
+                      className="transition-colors"
                     >
                       <td className="px-4 py-1.5">
-                        <span className="text-sm text-text-primary">{row.testName}</span>
+                        <span className="text-sm text-foreground">{row.testName}</span>
                       </td>
                       <td className="px-4 py-1.5 text-right">
                         <MonoValue
@@ -79,17 +74,16 @@ export function LabResultsTable({ panels, className }: LabResultsTableProps) {
                         </MonoValue>
                       </td>
                       <td className="px-4 py-1.5">
-                        <span className="text-xs text-text-muted">{row.unit}</span>
+                        <span className="text-xs text-tertiary">{row.unit}</span>
                       </td>
                       <td className="px-4 py-1.5">
-                        <MonoValue size="xs" className="text-text-muted">{row.referenceRange}</MonoValue>
+                        <MonoValue size="xs" className="text-tertiary">{row.referenceRange}</MonoValue>
                       </td>
                       <td className="px-4 py-1.5">
                         <span
                           className={cn(
-                            'inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium',
-                            colors.bg,
-                            colors.text
+                            'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium',
+                            colors.pill
                           )}
                         >
                           {statusLabels[row.status]}

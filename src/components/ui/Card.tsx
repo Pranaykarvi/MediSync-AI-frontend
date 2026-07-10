@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-card border border-border-subtle bg-bg-surface shadow-card',
+        'rounded-xl border border-border-primary bg-background',
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ export function CardHeader({
   children: React.ReactNode
 }) {
   return (
-    <div className={cn('border-b border-border-subtle px-6 py-4', className)}>
+    <div className={cn('border-b border-border-secondary px-6 py-4', className)}>
       {children}
     </div>
   )

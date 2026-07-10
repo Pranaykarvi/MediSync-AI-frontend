@@ -51,7 +51,7 @@ function FieldMap({ patients }: { patients: { village: string }[] }) {
 
   if (zones.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-text-muted">
+      <p className="rounded-xl border border-dashed border-border-secondary p-6 text-center text-sm text-tertiary">
         No assigned patients yet — village coverage will appear here.
       </p>
     )
@@ -64,18 +64,14 @@ function FieldMap({ patients }: { patients: { village: string }[] }) {
       {zones.map((z) => (
         <div
           key={z.id}
-          className="relative overflow-hidden rounded-xl border border-border-subtle bg-gradient-to-br from-bg-elevated to-bg-surface p-4 transition-all hover:border-primary/30 hover:shadow-elevated"
+          className="relative overflow-hidden rounded-xl border border-border-secondary bg-background p-4 transition-all hover:border-foreground/30 hover:shadow-sm"
         >
-          <div
-            className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full bg-primary/10 blur-2xl"
-            aria-hidden
-          />
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{z.label}</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-text-primary">{z.patients}</p>
-          <p className="mt-1 text-xs text-text-secondary">assigned patients</p>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-bg-base">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-tertiary">{z.label}</p>
+          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{z.patients}</p>
+          <p className="mt-1 text-xs text-secondary">assigned patients</p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-background">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
+              className="h-full rounded-full bg-foreground"
               style={{ width: `${Math.round((z.patients / maxPatients) * 100)}%` }}
             />
           </div>
@@ -181,7 +177,7 @@ export default function CommunityHealthPage() {
           />
           <PanelBody>
             <FieldMap patients={patients} />
-            <div className="mt-4 flex flex-wrap gap-4 border-t border-border-subtle pt-4">
+            <div className="mt-4 flex flex-wrap gap-4 border-t border-border-secondary pt-4">
               {[
                 { color: 'bg-danger', label: 'Critical / high risk' },
                 { color: 'bg-warning', label: 'Needs follow-up' },
@@ -189,7 +185,7 @@ export default function CommunityHealthPage() {
               ].map((item) => (
                 <div key={item.label} className="flex items-center gap-2">
                   <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
-                  <span className="text-xs text-text-secondary">{item.label}</span>
+                  <span className="text-xs text-secondary">{item.label}</span>
                 </div>
               ))}
             </div>
@@ -201,26 +197,26 @@ export default function CommunityHealthPage() {
             <PanelHeader title="Assigned Patients" />
             <PanelBody className="max-h-72 space-y-2 overflow-y-auto">
               {patients.length === 0 ? (
-                <p className="text-sm text-text-muted">No patients assigned.</p>
+                <p className="text-sm text-tertiary">No patients assigned.</p>
               ) : (
                 patients.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center gap-3 rounded-lg border border-border-subtle bg-bg-elevated px-3 py-2.5 transition-colors hover:border-border-strong"
+                    className="flex items-center gap-3 rounded-lg border border-border-secondary bg-surface-secondary px-3 py-2.5 transition-colors hover:border-border-primary"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-muted text-xs font-bold text-primary">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-secondary text-xs font-bold text-primary">
                       {p.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-text-primary">{p.name}</p>
+                      <p className="truncate text-sm font-medium text-foreground">{p.name}</p>
                       <div className="mt-0.5 flex items-center gap-1">
-                        <MapPin className="h-3 w-3 text-text-muted" />
-                        <span className="truncate text-xs text-text-muted">{p.village}</span>
+                        <MapPin className="h-3 w-3 text-tertiary" />
+                        <span className="truncate text-xs text-tertiary">{p.village}</span>
                       </div>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <StatusBadge label={riskLabel(p.riskLevel)} variant={riskVariant(p.riskLevel)} dot />
-                      <span className="text-xs text-text-muted">{formatRelativeTime(p.lastVisit)}</span>
+                      <span className="text-xs text-tertiary">{formatRelativeTime(p.lastVisit)}</span>
                     </div>
                   </div>
                 ))
@@ -232,17 +228,17 @@ export default function CommunityHealthPage() {
             <PanelHeader title="Pending Home Visits" />
             <PanelBody className="space-y-2">
               {homeVisits.length === 0 ? (
-                <p className="text-sm text-text-muted">No visits scheduled.</p>
+                <p className="text-sm text-tertiary">No visits scheduled.</p>
               ) : (
                 homeVisits.map((v) => (
                   <div
                     key={v.id}
-                    className="space-y-2 rounded-lg border border-border-subtle bg-bg-elevated p-3"
+                    className="space-y-2 rounded-lg border border-border-secondary bg-surface-secondary p-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-medium text-text-primary">{v.patientName}</p>
-                        <p className="mt-0.5 text-xs text-text-secondary">{v.purpose}</p>
+                        <p className="text-sm font-medium text-foreground">{v.patientName}</p>
+                        <p className="mt-0.5 text-xs text-secondary">{v.purpose}</p>
                       </div>
                       <StatusBadge
                         label={v.status}
@@ -251,7 +247,7 @@ export default function CommunityHealthPage() {
                       />
                     </div>
                     <div className="flex items-center justify-between">
-                      <MonoValue size="xs" className="text-text-muted">
+                      <MonoValue size="xs" className="text-tertiary">
                         {formatDate(v.scheduledAt)}
                       </MonoValue>
                       <button
@@ -332,18 +328,18 @@ export default function CommunityHealthPage() {
               <tbody>
                 {referrals.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-sm text-text-muted">
+                    <td colSpan={5} className="py-8 text-center text-sm text-tertiary">
                       No referrals yet.
                     </td>
                   </tr>
                 ) : (
                   referrals.map((r) => (
                     <tr key={r.id}>
-                      <td className="font-medium text-text-primary">{r.patientName}</td>
-                      <td className="text-text-secondary">{r.facility}</td>
-                      <td className="text-text-secondary">{r.reason}</td>
+                      <td className="font-medium text-foreground">{r.patientName}</td>
+                      <td className="text-secondary">{r.facility}</td>
+                      <td className="text-secondary">{r.reason}</td>
                       <td>
-                        <MonoValue size="xs" className="text-text-muted">
+                        <MonoValue size="xs" className="text-tertiary">
                           {formatDate(r.createdAt)}
                         </MonoValue>
                       </td>

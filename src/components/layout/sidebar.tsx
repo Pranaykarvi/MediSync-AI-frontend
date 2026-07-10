@@ -18,16 +18,19 @@ import {
   ChevronUp,
   Plus,
   Search,
+  type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useUIStore } from '@/store/useUIStore'
 import { useAlertStore } from '@/store/useAlertStore'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { canAccessNavItem } from '@/lib/permissions'
 import { UserMenu } from '@/components/layout/user-menu'
 
 interface NavItem {
   href: string
   label: string
-  icon: React.ElementType
+  icon: LucideIcon
   badge?: number
   group: 'main' | 'clinical' | 'admin'
 }
@@ -74,28 +77,21 @@ function NavLink({
     <Link
       href={item.href}
       className={cn(
-        'group relative flex items-center rounded-[7px] transition-colors duration-fast',
+        'group relative flex items-center rounded-lg transition-colors duration-200',
         collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-[34px] px-3 gap-2.5',
         isActive
-          ? 'bg-primary-muted text-primary'
-          : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
+          ? 'bg-foreground text-background font-semibold'
+          : 'text-secondary hover:bg-surface-secondary hover:text-foreground'
       )}
       aria-current={isActive ? 'page' : undefined}
       aria-label={collapsed ? item.label : undefined}
       title={collapsed ? item.label : undefined}
     >
-      {isActive && (
-        <span
-          className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r bg-primary"
-          aria-hidden
-        />
-      )}
-
       <Icon
         className={cn(
           'shrink-0',
           collapsed ? 'h-[18px] w-[18px]' : 'h-4 w-4',
-          isActive ? 'text-primary' : 'text-text-muted group-hover:text-text-secondary'
+          isActive ? 'text-background' : 'text-tertiary group-hover:text-secondary'
         )}
         aria-hidden
       />
@@ -107,7 +103,7 @@ function NavLink({
       {item.badge !== undefined && item.badge > 0 && (
         <span
           className={cn(
-            'flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-danger px-1 text-2xs font-semibold text-text-primary',
+            'flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-danger px-1 text-2xs font-semibold text-white',
             collapsed ? 'absolute -top-0.5 -right-0.5' : 'ml-auto'
           )}
           aria-label={`${item.badge} unread`}
@@ -117,7 +113,7 @@ function NavLink({
       )}
 
       {collapsed && (
-        <div className="pointer-events-none absolute left-full ml-3 hidden rounded-md border border-border-subtle bg-bg-overlay px-2.5 py-1.5 text-xs font-medium text-text-primary whitespace-nowrap shadow-elevated group-hover:block z-50">
+        <div className="pointer-events-none absolute left-full ml-3 hidden rounded-md border border-border-primary bg-background px-2.5 py-1.5 text-xs font-medium text-foreground whitespace-nowrap shadow-sm group-hover:block z-50">
           {item.label}
         </div>
       )}
@@ -128,46 +124,45 @@ function NavLink({
 export function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname()
   const { sidebarCollapsed } = useUIStore()
+  const { data: currentUser } = useCurrentUser()
   const activeAlertCount = useAlertStore(
     (s) => s.alerts.filter((a) => a.status === 'active').length
   )
 
-  const navItems = NAV_ITEMS.map((item) =>
+  const navItems = NAV_ITEMS.filter((item) =>
+    canAccessNavItem(currentUser?.role, item.href)
+  ).map((item) =>
     item.href === '/app/alerts' ? { ...item, badge: activeAlertCount } : item
   )
 
   return (
     <aside
       className={cn(
-        'relative flex flex-col overflow-hidden border-r border-border-subtle/50 transition-[width] duration-slow ease-smooth',
-        sidebarCollapsed ? 'w-sidebar-collapsed' : 'w-sidebar',
+        'relative flex flex-col overflow-hidden border-r border-border-secondary bg-background transition-all duration-200',
+        sidebarCollapsed ? 'w-16' : 'w-56',
         className
       )}
-      style={{
-        background: 'linear-gradient(180deg, var(--bg-surface) 0%, color-mix(in srgb, var(--bg-surface) 92%, var(--bg-base)) 100%)',
-      }}
       aria-label="Main navigation"
     >
       <div
         className={cn(
-          'flex h-topbar items-center border-b border-border-subtle shrink-0',
+          'flex h-topbar items-center border-b border-border-secondary shrink-0',
           sidebarCollapsed ? 'justify-center px-2' : 'px-4 gap-2.5'
         )}
       >
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow-primary">
-          <span className="text-xs font-bold text-text-inverse">M</span>
-        </div>
-        {!sidebarCollapsed && (
+        {!sidebarCollapsed ? (
           <div className="min-w-0 overflow-hidden">
-            <p className="truncate text-sm font-semibold text-text-primary">MediSync AI</p>
-            <p className="truncate text-xs text-text-muted">Clinical Intelligence</p>
+            <p className="truncate font-display text-sm font-semibold text-foreground">MediSync AI</p>
+            <p className="truncate text-xs text-tertiary">Clinical Intelligence</p>
           </div>
+        ) : (
+          <span className="font-display text-sm font-bold text-foreground" aria-hidden>M</span>
         )}
       </div>
 
       <div
         className={cn(
-          'border-b border-border-subtle p-3',
+          'border-b border-border-secondary p-3',
           sidebarCollapsed && 'flex justify-center'
         )}
       >
@@ -185,18 +180,17 @@ export function Sidebar({ className }: SidebarProps) {
         </Link>
       </div>
 
-      {/* Search — click-target for Cmd+K */}
       {!sidebarCollapsed && (
-        <div className="border-b border-border-subtle px-3 py-2.5">
+        <div className="border-b border-border-secondary px-3 py-2.5">
           <div
-            className="flex h-8 cursor-default items-center gap-2 rounded-md border border-border-subtle bg-bg-base px-2.5 transition-colors duration-fast hover:border-border-strong"
+            className="flex h-8 cursor-default items-center gap-2 rounded-md border border-border-primary bg-background px-2.5 transition-colors duration-fast hover:border-foreground"
             role="button"
             tabIndex={0}
             aria-label="Search or jump to… (Cmd+K)"
           >
-            <Search className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden />
-            <span className="flex-1 truncate text-xs text-text-muted">Search or jump to…</span>
-            <kbd className="inline-flex shrink-0 items-center gap-px rounded border border-border-subtle px-1 py-0.5 font-mono text-[10px] leading-none text-text-muted">
+            <Search className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
+            <span className="flex-1 truncate text-xs text-tertiary">Search or jump to…</span>
+            <kbd className="inline-flex shrink-0 items-center gap-px rounded border border-border-secondary px-1 py-0.5 font-mono text-[10px] leading-none text-tertiary">
               ⌘K
             </kbd>
           </div>
@@ -209,11 +203,10 @@ export function Sidebar({ className }: SidebarProps) {
           return (
             <div key={group}>
               {!sidebarCollapsed && (
-                <div className="mb-1.5 flex items-center gap-2 px-2">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                <div className="mb-1.5 px-2">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-tertiary">
                     {GROUP_LABELS[group]}
                   </p>
-                  <span className="h-px flex-1 bg-border-subtle/60" />
                 </div>
               )}
               <ul className="space-y-0.5" role="list">
@@ -238,7 +231,7 @@ export function Sidebar({ className }: SidebarProps) {
 
       <div
         className={cn(
-          'shrink-0 border-t border-border-subtle p-3',
+          'shrink-0 border-t border-border-secondary p-3',
           sidebarCollapsed ? 'flex justify-center' : ''
         )}
       >
@@ -248,12 +241,10 @@ export function Sidebar({ className }: SidebarProps) {
           <div className="flex items-center gap-2.5">
             <UserMenu />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-text-primary">
-                Dr. Account
-              </p>
-              <p className="truncate text-[11px] text-text-muted">Physician</p>
+              <p className="truncate text-xs font-semibold text-foreground">Dr. Account</p>
+              <p className="truncate text-[11px] text-tertiary">Physician</p>
             </div>
-            <ChevronUp className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden />
+            <ChevronUp className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
           </div>
         )}
       </div>

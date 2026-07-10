@@ -57,7 +57,7 @@ export function ConfidenceGauge({
             cy={center}
             r={r}
             fill="none"
-            stroke="var(--border-subtle)"
+            stroke="var(--border-secondary)"
             strokeWidth={strokeWidth}
           />
           <motion.circle
@@ -85,7 +85,7 @@ export function ConfidenceGauge({
         </div>
       </div>
       {label && (
-        <span className="text-xs text-text-muted text-center">{label}</span>
+        <span className="text-xs text-tertiary text-center">{label}</span>
       )}
     </div>
   )

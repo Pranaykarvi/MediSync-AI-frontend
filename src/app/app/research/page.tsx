@@ -141,9 +141,9 @@ export default function ResearchPage() {
         />
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-muted px-4 py-3">
+      <div className="flex items-start gap-3 rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background px-4 py-3">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-        <p className="text-sm leading-relaxed text-text-secondary">
+        <p className="text-sm leading-relaxed text-secondary">
           All exports are de-identified per DPDP Act 2023. Personal identifiers are removed or
           pseudonymized before data leaves the system.
         </p>
@@ -162,7 +162,7 @@ export default function ResearchPage() {
             ).map((opt) => (
               <label
                 key={opt.key}
-                className="flex cursor-pointer items-start gap-2 rounded-lg border border-border-subtle bg-bg-elevated p-4 transition-colors hover:border-primary/30"
+                className="flex cursor-pointer items-start gap-2 rounded-lg border border-border-secondary bg-surface-secondary p-4 transition-colors hover:border-foreground/30"
               >
                 <input
                   type="checkbox"
@@ -170,7 +170,7 @@ export default function ResearchPage() {
                   onChange={(e) => opt.onChange(e.target.checked)}
                   className="mt-0.5 accent-primary"
                 />
-                <span className="text-sm text-text-secondary">{opt.label}</span>
+                <span className="text-sm text-secondary">{opt.label}</span>
               </label>
             ))}
           </div>
@@ -193,9 +193,9 @@ export default function ResearchPage() {
 
           <div>
             <label className="app-label">Condition filter (ICD-11)</label>
-            <div className="max-h-44 overflow-y-auto rounded-lg border border-border-subtle bg-bg-elevated p-2">
+            <div className="max-h-44 overflow-y-auto rounded-lg border border-border-secondary bg-surface-secondary p-2">
               {ICD_CONDITIONS.map((c) => (
-                <label key={c.code} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover">
+                <label key={c.code} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-secondary">
                   <input
                     type="checkbox"
                     checked={selectedConditions.has(c.code)}
@@ -203,7 +203,7 @@ export default function ResearchPage() {
                     className="accent-primary"
                   />
                   <MonoValue className="text-primary">{c.code}</MonoValue>
-                  <span className="text-sm text-text-secondary">{c.label}</span>
+                  <span className="text-sm text-secondary">{c.label}</span>
                 </label>
               ))}
             </div>
@@ -213,18 +213,18 @@ export default function ResearchPage() {
             <label className="app-label">Fields to include</label>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 md:grid-cols-3">
               {EXPORT_FIELDS.map((field) => (
-                <label key={field.key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover">
+                <label key={field.key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-secondary">
                   <input
                     type="checkbox"
                     checked={selectedFields.has(field.key)}
                     onChange={() => toggleField(field.key)}
                     className="accent-primary"
                   />
-                  <span className="text-sm text-text-secondary">{field.label}</span>
+                  <span className="text-sm text-secondary">{field.label}</span>
                 </label>
               ))}
             </div>
-            <p className="mt-2 text-xs text-text-muted">Name, ABHA ID, phone, and address are always excluded.</p>
+            <p className="mt-2 text-xs text-tertiary">Name, ABHA ID, phone, and address are always excluded.</p>
           </div>
 
           <div>
@@ -236,7 +236,7 @@ export default function ResearchPage() {
                   { value: 'csv' as const, label: 'CSV', Icon: FileText },
                 ] as const
               ).map(({ value, label, Icon }) => (
-                <label key={value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border-subtle bg-bg-elevated px-4 py-2.5 hover:border-primary/30">
+                <label key={value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border-secondary bg-surface-secondary px-4 py-2.5 hover:border-foreground/30">
                   <input
                     type="radio"
                     name="export-format"
@@ -244,23 +244,23 @@ export default function ResearchPage() {
                     onChange={() => setExportFormat(value)}
                     className="accent-primary"
                   />
-                  <Icon className="h-4 w-4 text-text-muted" />
-                  <span className="text-sm text-text-secondary">{label}</span>
+                  <Icon className="h-4 w-4 text-tertiary" />
+                  <span className="text-sm text-secondary">{label}</span>
                 </label>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-lg border border-border-subtle bg-bg-elevated px-4 py-3">
+          <div className="flex items-center gap-3 rounded-lg border border-border-secondary bg-surface-secondary px-4 py-3">
             <ShieldCheck className="h-4 w-4 text-success" />
             {isCalculating ? (
-              <span className="flex items-center gap-2 text-sm text-text-muted">
+              <span className="flex items-center gap-2 text-sm text-tertiary">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Calculating…
               </span>
             ) : (
-              <p className="text-sm text-text-secondary">
-                <MonoValue className="mr-1 text-text-primary">~{estimatedCount.toLocaleString()}</MonoValue>
+              <p className="text-sm text-secondary">
+                <MonoValue className="mr-1 text-foreground">~{estimatedCount.toLocaleString()}</MonoValue>
                 records match your filters
               </p>
             )}
@@ -298,7 +298,7 @@ export default function ResearchPage() {
             <tbody>
               {(exports ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-sm text-text-muted">
+                  <td colSpan={6} className="py-10 text-center text-sm text-tertiary">
                     No exports yet. Configure a dataset above to get started.
                   </td>
                 </tr>
@@ -306,17 +306,17 @@ export default function ResearchPage() {
                 (exports ?? []).map((exp) => (
                   <tr key={exp.id}>
                     <td>
-                      <MonoValue className="text-text-muted">{exp.createdAt.slice(0, 10)}</MonoValue>
+                      <MonoValue className="text-tertiary">{exp.createdAt.slice(0, 10)}</MonoValue>
                     </td>
-                    <td className="max-w-xs text-text-secondary">{exp.parameters ?? 'Custom export'}</td>
+                    <td className="max-w-xs text-secondary">{exp.parameters ?? 'Custom export'}</td>
                     <td>
                       {exp.records != null ? (
                         <MonoValue>{String(exp.records)}</MonoValue>
                       ) : (
-                        <span className="text-text-muted">—</span>
+                        <span className="text-tertiary">—</span>
                       )}
                     </td>
-                    <td className="text-text-secondary">{exp.format ?? 'CSV'}</td>
+                    <td className="text-secondary">{exp.format ?? 'CSV'}</td>
                     <td>
                       <StatusBadge
                         label={exp.status === 'ready' ? 'Ready' : exp.status === 'processing' ? 'Processing' : 'Expired'}
@@ -326,7 +326,7 @@ export default function ResearchPage() {
                     </td>
                     <td>
                       {exp.status === 'ready' ? (
-                        <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary-hover">
+                        <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground hover:text-foreground-hover">
                           <Download className="h-3.5 w-3.5" />
                           Download
                         </button>
@@ -336,7 +336,7 @@ export default function ResearchPage() {
                           Processing
                         </span>
                       ) : (
-                        <span className="text-xs text-text-muted">Expired</span>
+                        <span className="text-xs text-tertiary">Expired</span>
                       )}
                     </td>
                   </tr>

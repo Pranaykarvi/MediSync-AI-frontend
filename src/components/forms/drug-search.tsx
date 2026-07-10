@@ -69,12 +69,12 @@ export function DrugSearch({
 
   return (
     <div className={cn('relative', className)}>
-      <label htmlFor="drug-search" className="text-xs text-text-muted mb-1.5 block">
+      <label htmlFor="drug-search" className="text-xs text-tertiary mb-1.5 block">
         Drug search
       </label>
       <div className="relative">
         <Search
-          className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
+          className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-tertiary"
           aria-hidden
         />
         <input
@@ -86,7 +86,7 @@ export function DrugSearch({
           aria-label="Search drugs"
           aria-autocomplete="list"
           aria-controls="drug-search-results"
-          className="h-10 w-full rounded-compact border border-border bg-bg-elevated pl-9 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary"
+          className="h-10 w-full rounded-compact border border-border-primary bg-surface-secondary pl-9 pr-3 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-foreground"
         />
       </div>
 
@@ -95,18 +95,18 @@ export function DrugSearch({
           id="drug-search-results"
           role="listbox"
           aria-label="Drug search results"
-          className="absolute z-20 mt-1 w-full rounded-card border border-border bg-bg-elevated shadow-elevated overflow-hidden"
+          className="absolute z-20 mt-1 w-full rounded-card border border-border-primary bg-surface-secondary shadow-sm overflow-hidden"
         >
           {results.map((drug) => (
             <li key={drug.name} role="option" aria-selected={false}>
               <button
                 type="button"
                 onClick={() => handleSelect(drug)}
-                className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-bg-surface transition-colors"
+                className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-background transition-colors"
               >
                 <span>
-                  <span className="text-text-primary">{drug.name}</span>
-                  <span className="block text-xs text-text-muted">{drug.genericName}</span>
+                  <span className="text-foreground">{drug.name}</span>
+                  <span className="block text-xs text-tertiary">{drug.genericName}</span>
                 </span>
                 {drug.isNlem && (
                   <span className="text-xs text-accent shrink-0">NLEM</span>
@@ -120,7 +120,7 @@ export function DrugSearch({
       {warning && (
         <div
           role="alert"
-          className="mt-2 flex items-start gap-2 rounded-compact border border-warning/30 bg-warning/10 p-2.5 text-sm text-warning"
+          className="mt-2 flex items-start gap-2 rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background p-3 text-sm text-warning"
         >
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden />
           <span>{warning}</span>

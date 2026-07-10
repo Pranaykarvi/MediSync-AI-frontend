@@ -66,8 +66,8 @@ function detectInteractions(drugs: DrugRow[]): string[] {
 }
 
 const inputClass =
-  'w-full rounded-md border border-border bg-bg-elevated px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-border-focus'
-const cardClass = 'rounded-xl border border-border bg-bg-surface p-5'
+  'w-full rounded-md border border-border-primary bg-surface-secondary px-3 py-2 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-foreground'
+const cardClass = 'rounded-xl border border-border-primary bg-background p-5'
 
 export default function NewPrescriptionPage() {
   const [patientQuery, setPatientQuery] = useState('')
@@ -136,12 +136,12 @@ export default function NewPrescriptionPage() {
   if (issuedRx) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-success/20 bg-success/10">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-success/30 bg-background">
           <CheckCircle className="h-8 w-8 text-success" aria-hidden />
         </div>
-        <h2 className="mb-2 text-xl font-semibold text-text-primary">Prescription Issued</h2>
-        <p className="mb-2 text-text-secondary">For {issuedRx.patientName}</p>
-        <MonoValue size="xs" className="mb-6 text-text-muted">
+        <h2 className="mb-2 font-display text-xl font-semibold text-foreground">Prescription Issued</h2>
+        <p className="mb-2 text-secondary">For {issuedRx.patientName}</p>
+        <MonoValue size="xs" className="mb-6 text-tertiary">
           Rx ID: {issuedRx.id}
         </MonoValue>
         <button
@@ -154,7 +154,7 @@ export default function NewPrescriptionPage() {
             setDrugs([])
             setShowPreview(false)
           }}
-          className="rounded-md border border-border px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors"
+          className="rounded-md border border-border-primary px-4 py-2 text-sm font-medium text-secondary hover:text-foreground transition-colors"
         >
           New Prescription
         </button>
@@ -168,14 +168,14 @@ export default function NewPrescriptionPage() {
 
       {/* Patient search */}
       <section className={cardClass}>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
           Patient
         </h2>
         {selectedPatient ? (
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="font-medium text-text-primary">{selectedPatient.name}</p>
-              <p className="text-xs text-text-muted">
+              <p className="font-medium text-foreground">{selectedPatient.name}</p>
+              <p className="text-xs text-tertiary">
                 {selectedPatient.id}
                 {selectedPatient.abhaId ? (
                   <>
@@ -188,7 +188,7 @@ export default function NewPrescriptionPage() {
             <button
               type="button"
               onClick={() => setSelectedPatient(null)}
-              className="text-xs text-text-muted hover:text-text-secondary"
+              className="text-xs text-tertiary hover:text-secondary"
             >
               Change
             </button>
@@ -197,7 +197,7 @@ export default function NewPrescriptionPage() {
           <div className="space-y-2">
             <div className="relative">
               <Search
-                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
+                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary"
                 aria-hidden
               />
               <input
@@ -213,7 +213,7 @@ export default function NewPrescriptionPage() {
               <LoadingSkeleton variant="table" rows={2} cols={1} />
             ) : null}
             {patientQuery.length >= 2 && patients && patients.length > 0 ? (
-              <ul className="max-h-48 overflow-y-auto rounded-md border border-border bg-bg-elevated">
+              <ul className="max-h-48 overflow-y-auto rounded-md border border-border-primary bg-surface-secondary">
                 {patients.map((p) => (
                   <li key={p.id}>
                     <button
@@ -222,10 +222,10 @@ export default function NewPrescriptionPage() {
                         setSelectedPatient(p)
                         setPatientQuery('')
                       }}
-                      className="flex w-full flex-col px-3 py-2.5 text-left hover:bg-bg-hover transition-colors"
+                      className="flex w-full flex-col px-3 py-2.5 text-left hover:bg-surface-secondary transition-colors"
                     >
-                      <span className="text-sm font-medium text-text-primary">{p.name}</span>
-                      <span className="text-xs text-text-muted">
+                      <span className="text-sm font-medium text-foreground">{p.name}</span>
+                      <span className="text-xs text-tertiary">
                         {p.age}y · {p.location.district}
                         {p.abhaId ? ` · ABHA ${p.abhaId}` : ''}
                       </span>
@@ -235,7 +235,7 @@ export default function NewPrescriptionPage() {
               </ul>
             ) : null}
             {patientQuery.length >= 2 && !patientsLoading && patients?.length === 0 ? (
-              <p className="text-xs text-text-muted">No patients match your search.</p>
+              <p className="text-xs text-tertiary">No patients match your search.</p>
             ) : null}
           </div>
         )}
@@ -243,7 +243,7 @@ export default function NewPrescriptionPage() {
 
       {/* Diagnosis */}
       <section className={cardClass}>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
           Diagnosis
         </h2>
         <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
@@ -268,7 +268,7 @@ export default function NewPrescriptionPage() {
 
       {/* Drugs */}
       <section className={cardClass}>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
           Drugs
         </h2>
         <DrugSearchInput
@@ -281,14 +281,14 @@ export default function NewPrescriptionPage() {
           {drugs.map((drug, idx) => (
             <div
               key={drug.rowKey}
-              className="rounded-lg border border-border bg-bg-elevated p-4"
+              className="rounded-lg border border-border-primary bg-surface-secondary p-4"
             >
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-xs font-semibold text-text-muted">Drug {idx + 1}</span>
+                <span className="text-xs font-semibold text-tertiary">Drug {idx + 1}</span>
                 <button
                   type="button"
                   onClick={() => removeDrug(drug.rowKey)}
-                  className="text-text-muted hover:text-danger transition-colors"
+                  className="text-tertiary hover:text-danger transition-colors"
                   aria-label={`Remove drug ${idx + 1}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -296,12 +296,12 @@ export default function NewPrescriptionPage() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
-                  <label className="mb-1 block text-xs text-text-muted">Name</label>
-                  <p className="text-sm font-medium text-text-primary">{drug.brandName}</p>
-                  <p className="text-xs text-text-muted">{drug.genericName}</p>
+                  <label className="mb-1 block text-xs text-tertiary">Name</label>
+                  <p className="text-sm font-medium text-foreground">{drug.brandName}</p>
+                  <p className="text-xs text-tertiary">{drug.genericName}</p>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-text-muted">Dosage</label>
+                  <label className="mb-1 block text-xs text-tertiary">Dosage</label>
                   <input
                     value={drug.dosage}
                     onChange={(e) => updateDrug(drug.rowKey, { dosage: e.target.value })}
@@ -310,7 +310,7 @@ export default function NewPrescriptionPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-text-muted">Frequency</label>
+                  <label className="mb-1 block text-xs text-tertiary">Frequency</label>
                   <select
                     value={drug.frequency}
                     onChange={(e) => updateDrug(drug.rowKey, { frequency: e.target.value })}
@@ -324,7 +324,7 @@ export default function NewPrescriptionPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-text-muted">Duration</label>
+                  <label className="mb-1 block text-xs text-tertiary">Duration</label>
                   <input
                     value={drug.duration}
                     onChange={(e) => updateDrug(drug.rowKey, { duration: e.target.value })}
@@ -333,7 +333,7 @@ export default function NewPrescriptionPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-text-muted">Route</label>
+                  <label className="mb-1 block text-xs text-tertiary">Route</label>
                   <select
                     value={drug.route}
                     onChange={(e) =>
@@ -353,7 +353,7 @@ export default function NewPrescriptionPage() {
           ))}
 
           {drugs.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-border/60 py-8 text-center text-sm text-text-muted">
+            <p className="rounded-lg border border-dashed border-border-primary/60 py-8 text-center text-sm text-tertiary">
               Search and add drugs using the field above.
             </p>
           ) : null}
@@ -362,7 +362,7 @@ export default function NewPrescriptionPage() {
 
       {/* Interaction warnings */}
       {interactions.length > 0 ? (
-        <div className="rounded-xl border border-warning/30 bg-warning/10 p-4">
+        <div className="rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background p-4">
           <div className="mb-2 flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-warning" aria-hidden />
             <h3 className="text-sm font-semibold text-warning">Drug Interaction Warning</h3>
@@ -378,38 +378,38 @@ export default function NewPrescriptionPage() {
       {/* Preview */}
       {showPreview && canIssue ? (
         <section className={cardClass}>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
             Preview
           </h2>
           <div className="space-y-2 text-sm">
             <p>
-              <span className="text-text-muted">Patient: </span>
-              <span className="text-text-primary">{selectedPatient?.name}</span>
+              <span className="text-tertiary">Patient: </span>
+              <span className="text-foreground">{selectedPatient?.name}</span>
             </p>
             <p>
-              <span className="text-text-muted">Diagnosis: </span>
-              <span className="text-text-primary">{diagnosis}</span>
+              <span className="text-tertiary">Diagnosis: </span>
+              <span className="text-foreground">{diagnosis}</span>
               {icdCode ? (
-                <MonoValue size="xs" className="ml-2 text-text-muted">
+                <MonoValue size="xs" className="ml-2 text-tertiary">
                   {icdCode}
                 </MonoValue>
               ) : null}
             </p>
             <p>
-              <span className="text-text-muted">Issued: </span>
-              <MonoValue className="text-text-secondary">{formatDate(new Date().toISOString())}</MonoValue>
+              <span className="text-tertiary">Issued: </span>
+              <MonoValue className="text-secondary">{formatDate(new Date().toISOString())}</MonoValue>
             </p>
-            <ul className="mt-3 space-y-1 border-t border-border pt-3">
+            <ul className="mt-3 space-y-1 border-t border-border-primary pt-3">
               {drugs.map((d) => (
-                <li key={d.rowKey} className="text-text-secondary">
+                <li key={d.rowKey} className="text-secondary">
                   {d.brandName} — {d.dosage || '—'} {d.frequency} ({d.route})
                 </li>
               ))}
             </ul>
             {totalCost > 0 ? (
               <p className="pt-2">
-                <span className="text-text-muted">Est. cost: </span>
-                <MonoValue className="font-semibold text-text-primary">₹{totalCost}</MonoValue>
+                <span className="text-tertiary">Est. cost: </span>
+                <MonoValue className="font-semibold text-foreground">₹{totalCost}</MonoValue>
               </p>
             ) : null}
           </div>
@@ -422,7 +422,7 @@ export default function NewPrescriptionPage() {
           type="button"
           onClick={() => setShowPreview((v) => !v)}
           disabled={!canIssue}
-          className="rounded-md border border-border px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary disabled:opacity-40 transition-colors"
+          className="rounded-md border border-border-primary px-4 py-2 text-sm font-medium text-secondary hover:text-foreground disabled:opacity-40 transition-colors"
         >
           {showPreview ? 'Hide Preview' : 'Preview'}
         </button>

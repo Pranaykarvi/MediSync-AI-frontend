@@ -25,20 +25,20 @@ export function CriticalAlert({
       role="alert"
       aria-live="assertive"
       className={cn(
-        'flex items-start gap-3 rounded-card border border-danger/40 bg-danger-muted p-4',
+        'flex items-start gap-3 rounded-xl border border-danger/40 border-l-[3px] border-l-danger bg-background p-4',
         className
       )}
     >
-      <AlertTriangle className="h-5 w-5 text-danger shrink-0 mt-0.5" aria-hidden />
+      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-danger">{title}</p>
-        <p className="text-sm text-text-secondary mt-0.5">{message}</p>
+        <p className="mt-0.5 text-sm text-secondary">{message}</p>
         {actionLabel && onAction && (
           <button
             type="button"
             onClick={onAction}
             aria-label={actionLabel}
-            className="mt-2 rounded-compact bg-danger px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-danger/90 transition-colors"
+            className="mt-2 rounded-lg border border-danger/40 bg-background px-3 py-1.5 text-xs font-medium text-danger transition-colors hover:border-danger"
           >
             {actionLabel}
           </button>
@@ -49,7 +49,7 @@ export function CriticalAlert({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss alert"
-          className="text-text-muted hover:text-text-primary transition-colors"
+          className="text-tertiary transition-colors hover:text-foreground"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>

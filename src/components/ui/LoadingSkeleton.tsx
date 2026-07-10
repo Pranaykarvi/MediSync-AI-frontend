@@ -15,7 +15,7 @@ export interface LoadingSkeletonProps {
 function Skeleton({ className }: { className?: string }) {
   return (
     <div
-      className={cn('animate-pulse rounded-md bg-bg-elevated', className)}
+      className={cn('animate-pulse rounded-md bg-surface-secondary', className)}
       aria-hidden
     />
   )
@@ -23,7 +23,7 @@ function Skeleton({ className }: { className?: string }) {
 
 function CardSkeleton() {
   return (
-    <div className="rounded-lg border border-border-subtle bg-bg-surface p-5 space-y-3 shadow-card">
+    <div className="rounded-xl border border-border-secondary bg-background p-6 space-y-3">
       <Skeleton className="h-4 w-1/3" />
       <Skeleton className="h-8 w-1/2" />
       <Skeleton className="h-3 w-2/3" />
@@ -58,7 +58,7 @@ function TableSkeleton({ rows, cols }: { rows: number; cols: number }) {
 function ChartSkeleton({ height }: { height: number }) {
   return (
     <div
-      className="rounded-lg border border-border-subtle bg-bg-surface animate-pulse shadow-card"
+      className="rounded-xl border border-border-secondary bg-background animate-pulse"
       style={{ height }}
       aria-hidden
     />
@@ -80,7 +80,7 @@ function PageSkeleton() {
           <CardSkeleton key={i} />
         ))}
       </div>
-      <div className="rounded-lg border border-border-subtle bg-bg-surface p-5 shadow-card">
+      <div className="rounded-xl border border-border-secondary bg-background p-6">
         <Skeleton className="h-4 w-48 mb-4" />
         <TableSkeleton rows={8} cols={6} />
       </div>

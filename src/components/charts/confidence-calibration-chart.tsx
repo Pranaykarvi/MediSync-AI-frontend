@@ -65,7 +65,7 @@ export function ConfidenceCalibrationChart({
           />
           <Tooltip
             contentStyle={{
-              background: 'var(--color-bg-elevated)',
+              background: 'var(--background)',
               border: '1px solid var(--color-border)',
               borderRadius: 8,
               fontSize: 12,

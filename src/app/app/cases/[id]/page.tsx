@@ -27,7 +27,8 @@ import { InterAgentConsensus } from '@/components/clinical/inter-agent-consensus
 import { DiagnosticUncertaintyIndex } from '@/components/clinical/diagnostic-uncertainty-index'
 import { RiskScorePanel } from '@/components/clinical/risk-score-panel'
 import { EvidenceTrail } from '@/components/clinical/evidence-trail'
-import { ConflictHighlight } from '@/components/clinical/conflict-highlight'
+import { AgentDebatePanel } from '@/components/clinical/agent-debate-panel'
+import { DoctorDictationControl } from '@/components/voice/doctor-dictation-control'
 import { useCase } from '@/hooks/useCases'
 import { vitalsToGrid, latestVitals } from '@/lib/clinical-utils'
 import { cn, formatRelativeTime, formatDate } from '@/lib/utils'
@@ -127,7 +128,7 @@ function collectEvidence(
 
 export default function CaseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  const { data: caseData, isLoading, isError } = useCase(id)
+  const { data: caseData, isLoading, isError, refetch } = useCase(id)
   const [activeTab, setActiveTab] = useState<Tab>('Overview')
   const [criticalAcknowledged, setCriticalAcknowledged] = useState(false)
 
@@ -202,21 +203,21 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
         onAcknowledge={() => setCriticalAcknowledged(true)}
       />
 
-      <div className="fullbleed-workspace flex flex-col bg-bg-base animate-fade-in">
+      <div className="fullbleed-workspace flex flex-col bg-background animate-fade-in">
         {/* Patient context bar */}
-        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-subtle bg-bg-surface px-6">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-secondary bg-background px-6">
           <div className="flex min-w-0 items-center gap-3">
             <TriageBadge level={caseData.triageLevel} />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold leading-tight text-text-primary">
+              <h1 className="truncate font-display text-base font-semibold leading-tight text-foreground">
                 {caseData.patientName ?? 'Unknown Patient'}
               </h1>
               <div className="mt-0.5 flex items-center gap-2.5">
                 <MonoValue size="xs" color="muted">{caseData.id}</MonoValue>
-                <span className="text-text-disabled">·</span>
-                <span className="text-xs text-text-muted">{caseData.department}</span>
-                <span className="text-text-disabled">·</span>
-                <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                <span className="text-tertiary">·</span>
+                <span className="text-xs text-tertiary">{caseData.department}</span>
+                <span className="text-tertiary">·</span>
+                <span className="inline-flex items-center gap-1 text-xs text-tertiary">
                   <User className="h-3 w-3" aria-hidden />
                   {caseData.assignedDoctorName}
                 </span>
@@ -230,13 +231,13 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             />
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden text-xs text-text-muted sm:block">
+            <span className="hidden text-xs text-tertiary sm:block">
               <Clock className="mr-1 inline h-3 w-3" aria-hidden />
               Opened {formatDate(caseData.createdAt)}
             </span>
             <Link
               href={`/app/cases/${caseData.id}/print`}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-bg-elevated px-3 text-xs font-medium text-text-secondary transition-colors duration-fast hover:border-border-strong hover:text-text-primary"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-secondary bg-surface-secondary px-3 text-xs font-medium text-secondary transition-colors duration-fast hover:border-border-primary hover:text-foreground"
               aria-label="Print case"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden />
@@ -244,7 +245,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             </Link>
             <button
               type="button"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-bg-elevated px-3 text-xs font-medium text-text-secondary transition-colors duration-fast hover:border-border-strong hover:text-text-primary"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-secondary bg-surface-secondary px-3 text-xs font-medium text-secondary transition-colors duration-fast hover:border-border-primary hover:text-foreground"
               aria-label="Share case"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden />
@@ -252,7 +253,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             </button>
             <button
               type="button"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/30 bg-primary-muted px-3 text-xs font-medium text-primary transition-colors duration-fast hover:bg-primary/20"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-primary bg-background px-3 text-xs font-medium text-secondary transition-colors duration-fast hover:bg-surface-secondary"
               aria-label="Refer case"
             >
               <UserPlus className="h-3.5 w-3.5" aria-hidden />
@@ -264,9 +265,9 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
         {/* Split workspace */}
         <div className="flex flex-1 overflow-hidden">
           {/* Left panel — clinical content */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden border-r border-border-subtle">
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden border-r border-border-secondary">
             <nav
-              className="app-tabs shrink-0 overflow-x-auto bg-bg-surface px-6"
+              className="app-tabs mx-6 mt-4 shrink-0 overflow-x-auto"
               aria-label="Case workspace tabs"
             >
               {TABS.map((tab) => (
@@ -286,11 +287,11 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             <div className="flex-1 overflow-y-auto p-6" role="tabpanel">
               {activeTab === 'Overview' && (
                 <div className="space-y-6">
-                  <div className="panel rounded-xl border border-warning/30 bg-gradient-to-br from-warning-muted/40 to-bg-surface p-5 shadow-card">
-                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                  <div className="panel rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background p-6">
+                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-tertiary">
                       Chief Complaint
                     </p>
-                    <p className="text-sm font-medium leading-relaxed text-text-primary">{caseData.chiefComplaint}</p>
+                    <p className="text-sm font-medium leading-relaxed text-foreground">{caseData.chiefComplaint}</p>
                   </div>
 
                   {/* Diagnostic Uncertainty Index — paper's core contribution, always first after complaint */}
@@ -301,8 +302,8 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                   />
 
                   {latest && (
-                    <div className="card p-4">
-                      <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+                    <div className="card p-6">
+                      <p className="text-xs font-medium uppercase tracking-widest text-tertiary mb-3">
                         Latest Vitals
                       </p>
                       <VitalsGrid vitals={vitalsToGrid(latest)} compact />
@@ -310,23 +311,33 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                   )}
 
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+                    <p className="text-xs font-medium uppercase tracking-widest text-tertiary mb-3">
                       Risk Scores
                     </p>
                     <RiskScorePanel scores={caseData.riskScores} />
                   </div>
 
-                  <div className="card p-4">
-                    <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-2">
+                  <div className="card p-6">
+                    <p className="text-xs font-medium uppercase tracking-widest text-tertiary mb-2">
                       Clinical Summary (NLP)
                     </p>
-                    <p className="text-sm text-text-secondary leading-relaxed">{nlpSummary}</p>
+                    <p className="text-sm text-secondary leading-relaxed">{nlpSummary}</p>
                   </div>
                 </div>
               )}
 
               {activeTab === 'Differential' && (
                 <div className="space-y-4">
+                  {caseData.conflicts.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium uppercase tracking-widest text-tertiary px-1">
+                        Agent Debates
+                      </p>
+                      {caseData.conflicts.map((conflict) => (
+                        <AgentDebatePanel key={conflict.id} conflict={conflict} />
+                      ))}
+                    </div>
+                  )}
                   {caseData.differential.map((dx) => (
                     <DiagnosisCard key={dx.id} diagnosis={dx} />
                   ))}
@@ -337,20 +348,20 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
 
               {activeTab === 'Timeline' && (
                 <div className="relative space-y-6 pl-6">
-                  <div className="absolute left-2 top-0 bottom-0 w-px bg-border-subtle" aria-hidden />
+                  <div className="absolute left-2 top-0 bottom-0 w-px bg-border-secondary" aria-hidden />
                   {timeline.map((event, i) => (
                     <div key={i} className="relative">
                       <span
-                        className="absolute -left-4 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-bg-base bg-primary"
+                        className="absolute -left-4 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-foreground"
                         aria-hidden
                       />
                       <div className="flex flex-wrap items-center gap-2 mb-0.5">
                         <MonoValue size="xs" color="muted">
                           {event.time}
                         </MonoValue>
-                        <span className="text-xs font-medium text-text-secondary">{event.actor}</span>
+                        <span className="text-xs font-medium text-secondary">{event.actor}</span>
                       </div>
-                      <p className="text-sm text-text-primary">{event.description}</p>
+                      <p className="text-sm text-foreground">{event.description}</p>
                     </div>
                   ))}
                 </div>
@@ -360,7 +371,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                 <div className="space-y-6">
                   {allDrugWarnings.length > 0 ? (
                     <div className="space-y-2">
-                      <p className="text-xs font-medium uppercase tracking-widest text-text-muted">
+                      <p className="text-xs font-medium uppercase tracking-widest text-tertiary">
                         Drug Warnings
                       </p>
                       {allDrugWarnings.map((w) => (
@@ -369,10 +380,10 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                           className={cn(
                             'rounded-lg border p-3 text-sm',
                             w.severity === 'critical'
-                              ? 'border-danger/30 bg-danger-muted text-danger'
+                              ? 'border-danger/40 border-l-[3px] border-l-danger bg-background text-danger'
                               : w.severity === 'moderate'
-                                ? 'border-warning/30 bg-warning-muted text-warning'
-                                : 'border-border-subtle bg-bg-elevated text-text-secondary'
+                                ? 'border-warning/40 border-l-[3px] border-l-warning bg-background text-warning'
+                                : 'border-border-secondary bg-background text-secondary'
                           )}
                         >
                           <span className="font-medium">
@@ -383,7 +394,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-text-muted">No medication warnings flagged by agents.</p>
+                    <p className="text-sm text-tertiary">No medication warnings flagged by agents.</p>
                   )}
                 </div>
               )}
@@ -391,11 +402,11 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               {activeTab === 'Documents' && (
                 <div className="space-y-3">
                   {caseData.uploadedDocuments.length === 0 ? (
-                    <p className="text-sm text-text-muted py-4 text-center">No documents uploaded.</p>
+                    <p className="text-sm text-tertiary py-4 text-center">No documents uploaded.</p>
                   ) : (
                     caseData.uploadedDocuments.map((doc) => (
-                      <div key={doc.id} className="card flex items-start gap-4 p-4">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-bg-elevated">
+                      <div key={doc.id} className="card flex items-start gap-4 p-6">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-secondary bg-surface-secondary">
                           {doc.fileType === 'pdf' ? (
                             <FileText className="h-5 w-5 text-info" aria-hidden />
                           ) : (
@@ -403,14 +414,14 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <MonoValue size="xs" className="block truncate font-medium text-text-primary">
+                          <p className="truncate text-sm font-medium text-foreground">
                             {doc.fileName}
-                          </MonoValue>
-                          <p className="text-xs text-text-muted mt-1">
+                          </p>
+                          <p className="text-xs text-tertiary mt-1">
                             {doc.uploadedBy} · {formatRelativeTime(doc.uploadedAt)}
                           </p>
                           {doc.ocrText && (
-                            <p className="text-xs text-text-secondary mt-2 line-clamp-2">{doc.ocrText}</p>
+                            <p className="text-xs text-secondary mt-2 line-clamp-2">{doc.ocrText}</p>
                           )}
                         </div>
                       </div>
@@ -422,12 +433,12 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               {activeTab === 'Notes' && (
                 <div className="space-y-4">
                   {caseData.notes.length === 0 ? (
-                    <p className="text-sm text-text-muted py-4 text-center">No clinical notes yet.</p>
+                    <p className="text-sm text-tertiary py-4 text-center">No clinical notes yet.</p>
                   ) : (
                     caseData.notes.map((note) => (
-                      <article key={note.id} className="card p-4">
+                      <article key={note.id} className="card p-6">
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-bg-elevated text-xs font-bold text-text-primary">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border-secondary bg-surface-secondary text-xs font-bold text-foreground">
                             {note.authorName
                               .split(' ')
                               .map((n) => n[0])
@@ -435,11 +446,11 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                               .slice(0, 2)}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-text-primary">{note.authorName}</p>
-                            <p className="text-xs text-text-muted">{formatDate(note.createdAt, 'dd MMM yyyy, HH:mm')}</p>
+                            <p className="text-sm font-semibold text-foreground">{note.authorName}</p>
+                            <p className="text-xs text-tertiary">{formatDate(note.createdAt, 'dd MMM yyyy, HH:mm')}</p>
                           </div>
                         </div>
-                        <p className="text-sm text-text-secondary leading-relaxed">{note.content}</p>
+                        <p className="text-sm text-secondary leading-relaxed">{note.content}</p>
                       </article>
                     ))
                   )}
@@ -450,7 +461,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
 
           {/* Right panel — agent pipeline */}
           <aside
-            className="w-[400px] shrink-0 overflow-y-auto border-l border-border-subtle bg-bg-surface"
+            className="w-[400px] shrink-0 overflow-y-auto border-l border-border-secondary bg-background"
             aria-label="Agent pipeline panel"
           >
             <div className="p-4 space-y-4">
@@ -458,7 +469,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               <div className="flex flex-col items-center py-4 gap-3">
                 <AgentStatusDots agentStatuses={agentStatuses} />
                 <div className="text-center">
-                  <p className="text-xs font-medium text-text-secondary">
+                  <p className="text-xs font-medium text-secondary">
                     {caseData.pipelineStatus === 'running'
                       ? 'Analysis in progress'
                       : caseData.pipelineStatus === 'complete'
@@ -471,7 +482,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                       0
                     )
                     return totalDuration > 0 ? (
-                      <p className="mt-0.5 text-[11px] text-text-muted">
+                      <p className="mt-0.5 text-[11px] text-tertiary">
                         Total duration:{' '}
                         <MonoValue size="xs" color="muted">
                           {totalDuration >= 1000
@@ -485,7 +496,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-semibold uppercase tracking-widest text-text-primary px-1">
+                <p className="text-sm font-semibold uppercase tracking-widest text-foreground px-1">
                   Agent Outputs
                 </p>
                 {caseData.agentOutputs.map((output) => (
@@ -494,7 +505,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               </div>
 
               {/* Consensus — horizontal bar, no circular gauge */}
-              <div className="card p-4">
+              <div className="card p-6">
                 <InterAgentConsensus
                   agreement={agreementPct}
                   agentCount={caseData.agentOutputs.length || 8}
@@ -503,34 +514,17 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
 
               {caseData.conflicts.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-widest text-text-muted px-1">
-                    Conflict Highlights
+                  <p className="text-xs font-medium uppercase tracking-widest text-tertiary px-1">
+                    Agent Debates
                   </p>
-                  {caseData.conflicts.map((conflict) => {
-                    const agentA = conflict.agent1Id as AgentId
-                    const agentB = conflict.agent2Id as AgentId
-                    return (
-                      <ConflictHighlight
-                        key={conflict.id}
-                        conflict={{
-                          id: conflict.id,
-                          agentA,
-                          agentALabel: AGENT_META[agentA]?.name ?? conflict.agent1Id,
-                          agentAPosition: conflict.agent1Claim,
-                          agentB,
-                          agentBLabel: AGENT_META[agentB]?.name ?? conflict.agent2Id,
-                          agentBPosition: conflict.agent2Claim,
-                          topic: conflict.conflictType.replace(/_/g, ' '),
-                          resolution: conflict.resolution,
-                        }}
-                      />
-                    )
-                  })}
+                  {caseData.conflicts.map((conflict) => (
+                    <AgentDebatePanel key={conflict.id} conflict={conflict} />
+                  ))}
                 </div>
               )}
 
-              <div className="border-t border-border-subtle pt-4">
-                <p className="text-xs font-medium uppercase tracking-widest text-text-muted mb-3">
+              <div className="border-t border-border-secondary pt-4">
+                <p className="text-xs font-medium uppercase tracking-widest text-tertiary mb-3">
                   Quick Actions
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -545,7 +539,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                       <Link
                         key={label}
                         href={href}
-                        className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
+                        className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-secondary hover:text-foreground transition-colors duration-fast"
                         aria-label={label}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -555,7 +549,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                       <button
                         key={label}
                         type="button"
-                        className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors duration-fast"
+                        className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-secondary hover:text-foreground transition-colors duration-fast"
                         aria-label={label}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -569,6 +563,12 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
           </aside>
         </div>
       </div>
+
+      <DoctorDictationControl
+        caseId={id}
+        authorName={caseData.assignedDoctorName}
+        onNoteConfirmed={() => void refetch()}
+      />
     </>
   )
 }

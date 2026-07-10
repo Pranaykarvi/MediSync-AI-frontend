@@ -6,6 +6,7 @@ import { AlertTriangle, FileText } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PatientHeader, HealthTimeline } from '@/components/patient'
+import { PatientVaultPanel } from '@/components/patient/patient-vault-panel'
 import { LabTrendSparkline } from '@/components/charts/lab-trend-sparkline'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -118,7 +119,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
 
   if (patientLoading || casesLoading) {
     return (
-      <div className="p-6">
+      <div>
         <LoadingSkeleton variant="page" />
       </div>
     )
@@ -126,7 +127,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
 
   if (isError || !patient) {
     return (
-      <div className="p-6">
+      <div>
         <EmptyState
           icon={FileText}
           title="Patient not found"
@@ -145,14 +146,14 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
   const location = `${patient.location.district}, ${patient.location.state} · ${patient.location.tier}`
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title={patient.name}
         subtitle="Longitudinal clinical record"
         actions={
           <Link
             href={`/app/patients/${id}/vitals`}
-            className="rounded-md border border-border-subtle bg-bg-elevated px-4 py-2 text-sm text-text-secondary hover:text-text-primary hover:border-primary/40 transition-colors duration-fast"
+            className="btn-secondary"
           >
             View vitals history
           </Link>
@@ -171,11 +172,10 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
         caseId={activeCases[0]?.id}
         department={activeCases[0]?.department}
         pipelineStatus={activeCases[0]?.pipelineStatus}
-        className="border-border-subtle bg-bg-surface"
       />
 
       {patient.allergies.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-danger/30 bg-danger-muted px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-danger/40 bg-background px-4 py-3">
           <AlertTriangle className="h-4 w-4 text-danger shrink-0" aria-hidden />
           <span className="text-sm text-danger">
             <span className="font-semibold">Allergies:</span> {patient.allergies.join(', ')}
@@ -184,7 +184,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
       )}
 
       <section>
-        <h2 className="text-base font-semibold text-text-primary mb-4">Active Cases</h2>
+        <h2 className="font-display text-base font-semibold text-foreground mb-4">Active Cases</h2>
         {activeCases.length === 0 ? (
           <EmptyState
             title="No active cases"
@@ -196,17 +196,17 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
               <Link
                 key={c.id}
                 href={`/app/cases/${c.id}`}
-                className="card block p-4 hover:border-primary/30 transition-colors duration-fast"
+                className="card block p-4 hover:border-foreground/30 transition-colors duration-fast"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <MonoValue size="xs" className="text-text-muted">
+                    <MonoValue size="xs" className="text-tertiary">
                       {c.id}
                     </MonoValue>
-                    <p className="text-sm font-medium text-text-primary mt-0.5">
+                    <p className="text-sm font-medium text-foreground mt-0.5">
                       {c.chiefComplaint}
                     </p>
-                    <p className="text-xs text-text-muted mt-1">
+                    <p className="text-xs text-tertiary mt-1">
                       {c.department} · {c.assignedDoctorName}
                     </p>
                   </div>
@@ -218,7 +218,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
                       size="sm"
                     />
                     {c.topDiagnosis && (
-                      <MonoValue size="xs" className="text-text-secondary">
+                      <MonoValue size="xs" className="text-secondary">
                         {c.topDiagnosis} · {formatConfidence(c.topDiagnosisConfidence ?? 0)}
                       </MonoValue>
                     )}
@@ -232,16 +232,16 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
 
       {labTrends.length > 0 && (
         <section>
-          <h2 className="text-base font-semibold text-text-primary mb-4">Lab Trends</h2>
+          <h2 className="font-display text-base font-semibold text-foreground mb-4">Lab Trends</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             {labTrends.map((series) => (
               <div key={series.label} className="card p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-text-primary">{series.label}</p>
-                    <MonoValue size="lg" className="font-semibold text-text-primary mt-1">
+                    <p className="text-sm font-medium text-foreground">{series.label}</p>
+                    <MonoValue size="lg" className="font-semibold text-foreground mt-1">
                       {series.data[series.data.length - 1]?.toLocaleString('en-IN')}
-                      <span className="text-xs text-text-muted ml-1">{series.unit}</span>
+                      <span className="text-xs text-tertiary ml-1">{series.unit}</span>
                     </MonoValue>
                   </div>
                   <LabTrendSparkline
@@ -257,56 +257,63 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
       )}
 
       <section>
-        <h2 className="text-base font-semibold text-text-primary mb-4">Health Timeline</h2>
+        <h2 className="font-display text-base font-semibold text-foreground mb-4">Vault</h2>
+        <div className="card p-6">
+          <PatientVaultPanel patientId={id} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-display text-base font-semibold text-foreground mb-4">Health Timeline</h2>
         {timelineEvents.length === 0 ? (
-          <p className="text-sm text-text-muted">No clinical events recorded yet.</p>
+          <p className="text-sm text-tertiary">No clinical events recorded yet.</p>
         ) : (
-          <div className="card p-5">
+          <div className="card p-6">
             <HealthTimeline events={timelineEvents} />
           </div>
         )}
       </section>
 
       <section>
-        <h2 className="text-base font-semibold text-text-primary mb-4">Case History</h2>
+        <h2 className="font-display text-base font-semibold text-foreground mb-4">Case History</h2>
         {patientCases.length === 0 ? (
-          <p className="text-sm text-text-muted">No cases on record.</p>
+          <p className="text-sm text-tertiary">No cases on record.</p>
         ) : (
           <div className="card overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border-subtle bg-bg-elevated">
+                <tr className="border-b border-border-secondary bg-surface-secondary">
                   {['Case ID', 'Complaint', 'Status', 'Updated', ''].map((h) => (
                     <th
                       key={h}
-                      className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted"
+                      className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-tertiary"
                     >
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle">
+              <tbody className="divide-y divide-border-secondary">
                 {patientCases.map((c) => (
-                  <tr key={c.id} className="hover:bg-bg-elevated/50 transition-colors duration-fast">
+                  <tr key={c.id} className="hover:bg-surface-secondary/50 transition-colors duration-fast">
                     <td className="px-4 py-3">
-                      <MonoValue size="xs" className="text-text-muted">
+                      <MonoValue size="xs" className="text-tertiary">
                         {c.id}
                       </MonoValue>
                     </td>
-                    <td className="px-4 py-3 text-text-primary">{c.chiefComplaint}</td>
+                    <td className="px-4 py-3 text-foreground">{c.chiefComplaint}</td>
                     <td className="px-4 py-3">
                       <StatusBadge label={c.status} variant="muted" size="sm" />
                     </td>
                     <td className="px-4 py-3">
-                      <MonoValue size="xs" className="text-text-muted">
+                      <MonoValue size="xs" className="text-tertiary">
                         {formatDate(c.updatedAt)}
                       </MonoValue>
                     </td>
                     <td className="px-4 py-3">
                       <Link
                         href={`/app/cases/${c.id}`}
-                        className="text-xs text-primary hover:underline"
+                        className="text-xs text-foreground hover:underline"
                       >
                         View
                       </Link>

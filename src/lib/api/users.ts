@@ -16,6 +16,11 @@ export async function updateCurrentUser(updates: Partial<User>): Promise<User> {
   return data
 }
 
+export async function completePasswordReset(): Promise<User> {
+  const { data } = await apiClient.post<User>('/users/me/complete-password-reset')
+  return data
+}
+
 export async function inviteUser(email: string, role: string): Promise<void> {
   await apiClient.post('/users/invite', { email, role })
 }

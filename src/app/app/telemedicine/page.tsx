@@ -106,25 +106,25 @@ export default function TelemedicinePage() {
                 upcoming.map((session) => (
                   <article
                     key={session.id}
-                    className="flex items-center gap-3.5 rounded-xl border border-border-subtle bg-bg-elevated p-4 transition-all hover:border-primary/25 hover:shadow-card"
+                    className="flex items-center gap-3.5 rounded-xl border border-border-secondary bg-surface-secondary p-4 transition-all hover:border-foreground/25"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-muted text-sm font-bold text-primary">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-secondary text-sm font-bold text-primary">
                       {initials(session.patientName)}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="truncate font-medium text-text-primary">{session.patientName}</p>
+                        <p className="truncate font-medium text-foreground">{session.patientName}</p>
                         <StatusBadge label={session.status} variant={sessionStatusVariant(session.status)} size="sm" dot />
                       </div>
-                      <div className="mt-1 flex items-center gap-1.5 text-xs text-text-secondary">
-                        <Clock className="h-3 w-3 shrink-0 text-text-muted" />
+                      <div className="mt-1 flex items-center gap-1.5 text-xs text-secondary">
+                        <Clock className="h-3 w-3 shrink-0 text-tertiary" />
                         <MonoValue size="xs">{formatDate(session.scheduledAt, 'MMM d · HH:mm')}</MonoValue>
-                        <span className="truncate text-text-muted">
+                        <span className="truncate text-tertiary">
                           ({formatRelativeTime(session.scheduledAt)})
                         </span>
                       </div>
                       {session.specialistName ? (
-                        <p className="mt-1 truncate text-xs text-text-muted">
+                        <p className="mt-1 truncate text-xs text-tertiary">
                           Specialist: {session.specialistName}
                         </p>
                       ) : null}
@@ -134,8 +134,8 @@ export default function TelemedicinePage() {
                       className={cn(
                         'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors duration-fast',
                         session.status === 'active'
-                          ? 'bg-primary text-text-inverse hover:bg-primary-hover'
-                          : 'border border-primary/30 text-primary hover:bg-primary-muted'
+                          ? 'bg-foreground text-background hover:opacity-90'
+                          : 'border border-primary/30 text-primary hover:bg-surface-secondary'
                       )}
                     >
                       <Video className="h-3.5 w-3.5" aria-hidden />
@@ -161,7 +161,7 @@ export default function TelemedicinePage() {
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" />
               </div>
 
               {filteredSpecialists.length === 0 ? (
@@ -175,17 +175,17 @@ export default function TelemedicinePage() {
                   {filteredSpecialists.map((sp) => (
                     <div
                       key={sp.id}
-                      className="flex items-center gap-3 rounded-xl border border-border-subtle bg-bg-elevated p-4 transition-colors hover:border-border-strong"
+                      className="flex items-center gap-3 rounded-xl border border-border-secondary bg-surface-secondary p-4 transition-colors hover:border-border-primary"
                     >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-muted text-sm font-bold text-accent">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-secondary text-sm font-bold text-foreground">
                         {initials(sp.name)}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <p className="text-sm font-medium text-text-primary">{sp.name}</p>
+                          <p className="text-sm font-medium text-foreground">{sp.name}</p>
                           <span className={`h-2 w-2 rounded-full ${sp.available ? 'bg-success' : 'bg-text-muted'}`} />
                         </div>
-                        <p className="text-xs text-text-muted">{sp.specialty}</p>
+                        <p className="text-xs text-tertiary">{sp.specialty}</p>
                       </div>
                       <button
                         type="button"

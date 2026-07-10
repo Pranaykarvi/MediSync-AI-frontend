@@ -87,7 +87,7 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
             type="button"
             onClick={() => addPanel(panel)}
             aria-label={`Add ${panel} panel`}
-            className="inline-flex items-center gap-1.5 rounded-compact border border-border bg-bg-elevated px-3 py-1.5 text-sm text-text-secondary hover:text-text-primary hover:border-primary/40 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-compact border border-border-primary bg-surface-secondary px-3 py-1.5 text-sm text-secondary hover:text-foreground hover:border-foreground/40 transition-colors"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden />
             {panel}
@@ -96,14 +96,14 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-text-muted py-6 text-center border border-dashed border-border rounded-card">
+        <p className="text-sm text-tertiary py-6 text-center border border-dashed border-border-primary rounded-card">
           Add a lab panel to enter results
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-card border border-border">
+        <div className="overflow-x-auto rounded-card border border-border-primary">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-bg-surface text-left text-xs text-text-muted">
+              <tr className="border-b border-border-primary bg-background text-left text-xs text-tertiary">
                 <th className="px-3 py-2 font-medium">Test</th>
                 <th className="px-3 py-2 font-medium">Value</th>
                 <th className="px-3 py-2 font-medium">Unit</th>
@@ -116,7 +116,7 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
                 const status = statusFor(row)
                 return (
                   <tr key={row.id} className="border-b border-border-muted">
-                    <td className="px-3 py-2 text-text-primary">{row.testName}</td>
+                    <td className="px-3 py-2 text-foreground">{row.testName}</td>
                     <td className="px-3 py-2">
                       <input
                         type="text"
@@ -124,17 +124,17 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
                         onChange={(e) => updateValue(row.id, e.target.value)}
                         aria-label={`${row.testName} value`}
                         className={cn(
-                          'h-8 w-24 rounded-compact border bg-bg-elevated px-2 font-mono text-sm focus:outline-none focus:border-primary',
+                          'h-8 w-24 rounded-compact border bg-surface-secondary px-2 font-mono text-sm focus:outline-none focus:border-foreground',
                           status === 'critical' && 'border-danger text-danger',
                           status === 'abnormal' && 'border-warning text-warning',
-                          status === 'normal' && 'border-border text-text-primary',
-                          status === 'unknown' && 'border-border text-text-primary'
+                          status === 'normal' && 'border-border-primary text-foreground',
+                          status === 'unknown' && 'border-border-primary text-foreground'
                         )}
                       />
                     </td>
-                    <td className="px-3 py-2 text-text-muted">{row.unit}</td>
+                    <td className="px-3 py-2 text-tertiary">{row.unit}</td>
                     <td className="px-3 py-2">
-                      <MonoValue size="xs" className="text-text-muted">
+                      <MonoValue size="xs" className="text-tertiary">
                         {row.refLow === 0 && row.refHigh === 0
                           ? '—'
                           : `${row.refLow}–${row.refHigh}`}
@@ -145,7 +145,7 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
                         type="button"
                         onClick={() => removeRow(row.id)}
                         aria-label={`Remove ${row.testName}`}
-                        className="text-text-muted hover:text-danger transition-colors"
+                        className="text-tertiary hover:text-danger transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden />
                       </button>

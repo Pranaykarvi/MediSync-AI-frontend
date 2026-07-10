@@ -12,7 +12,7 @@ interface PrintLayoutProps {
  */
 export function PrintLayout({ children, title, className }: PrintLayoutProps) {
   return (
-    <div className={cn('print-layout min-h-screen bg-bg-base text-text-primary', className)}>
+    <div className={cn('print-layout min-h-screen bg-background text-foreground', className)}>
       <style>{`
         @media print {
           body {
@@ -44,8 +44,8 @@ export function PrintLayout({ children, title, className }: PrintLayoutProps) {
         }
       `}</style>
       {title && (
-        <header className="mb-6 border-b border-border pb-4">
-          <p className="text-xs text-text-muted uppercase tracking-wider">MediSync AI</p>
+        <header className="mb-6 border-b border-border-primary pb-4">
+          <p className="text-xs text-tertiary uppercase tracking-wider">MediSync AI</p>
           <h1 className="text-2xl font-semibold mt-1">{title}</h1>
         </header>
       )}

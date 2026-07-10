@@ -130,10 +130,10 @@ export default function AuditLogPage() {
         }
       />
 
-      <div className="panel rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-card">
+      <div className="panel rounded-xl border border-border-secondary bg-background p-5">
         <div className="mb-4 flex items-center gap-2">
-          <Filter className="h-4 w-4 text-text-muted" />
-          <span className="text-sm font-semibold text-text-primary">Filters</span>
+          <Filter className="h-4 w-4 text-tertiary" />
+          <span className="text-sm font-semibold text-foreground">Filters</span>
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[180px] flex-1">
@@ -163,7 +163,7 @@ export default function AuditLogPage() {
                     </option>
                   ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" />
             </div>
           </div>
           <div>
@@ -172,7 +172,7 @@ export default function AuditLogPage() {
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="app-input [color-scheme:dark]"
+              className="app-input"
             />
           </div>
           <div>
@@ -181,7 +181,7 @@ export default function AuditLogPage() {
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="app-input [color-scheme:dark]"
+              className="app-input"
             />
           </div>
           <button
@@ -206,11 +206,11 @@ export default function AuditLogPage() {
           description="Check your connection and try again."
         />
       ) : (
-        <div className="panel overflow-hidden rounded-xl border border-border-subtle bg-bg-surface shadow-card">
-          <div className="flex items-center gap-2 border-b border-border-subtle px-5 py-3.5">
+        <div className="panel overflow-hidden rounded-xl border border-border-secondary bg-background">
+          <div className="flex items-center gap-2 border-b border-border-secondary px-5 py-3.5">
             <Shield className="h-4 w-4 text-primary" />
-            <span className="text-sm text-text-secondary">
-              Showing <span className="font-semibold text-text-primary">{sorted.length}</span> entries
+            <span className="text-sm text-secondary">
+              Showing <span className="font-semibold text-foreground">{sorted.length}</span> entries
             </span>
           </div>
 
@@ -222,7 +222,7 @@ export default function AuditLogPage() {
                     <button
                       type="button"
                       onClick={() => setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
-                      className="inline-flex items-center gap-1 hover:text-text-secondary"
+                      className="inline-flex items-center gap-1 hover:text-secondary"
                     >
                       Timestamp
                       {sortDir === 'desc' ? (
@@ -243,7 +243,7 @@ export default function AuditLogPage() {
               <tbody>
                 {sorted.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-text-muted">
+                    <td colSpan={7} className="py-12 text-center text-tertiary">
                       No entries match filters
                     </td>
                   </tr>
@@ -251,11 +251,11 @@ export default function AuditLogPage() {
                   sorted.map((entry: AuditEntry) => (
                     <tr key={entry.id}>
                       <td className="whitespace-nowrap">
-                        <MonoValue size="xs" className="text-text-secondary">
+                        <MonoValue size="xs" className="text-secondary">
                           {formatTimestamp(entry.timestamp)}
                         </MonoValue>
                       </td>
-                      <td className="whitespace-nowrap font-medium text-text-primary">
+                      <td className="whitespace-nowrap font-medium text-foreground">
                         {entry.actor}
                       </td>
                       <td className="whitespace-nowrap">
@@ -272,12 +272,12 @@ export default function AuditLogPage() {
                           size="sm"
                         />
                       </td>
-                      <td className="whitespace-nowrap text-text-secondary">
+                      <td className="whitespace-nowrap text-secondary">
                         {entry.entityType}
                       </td>
-                      <td className="max-w-sm text-text-secondary">{entry.description}</td>
+                      <td className="max-w-sm text-secondary">{entry.description}</td>
                       <td className="whitespace-nowrap">
-                        <MonoValue size="xs" className="text-text-muted">
+                        <MonoValue size="xs" className="text-tertiary">
                           {entry.ipAddress}
                         </MonoValue>
                       </td>

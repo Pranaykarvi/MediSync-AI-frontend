@@ -6,6 +6,11 @@ const hasClerk =
   Boolean(process.env.CLERK_SECRET_KEY)
 
 export default async function middleware(req: NextRequest, event: NextFetchEvent) {
+  // Sign-up is invite-only via demo-request → admin approval. Never a self-serve form.
+  if (req.nextUrl.pathname.startsWith('/sign-up')) {
+    return NextResponse.redirect(new URL('/sign-in', req.url))
+  }
+
   if (!hasClerk) return NextResponse.next()
 
   const { clerkMiddleware, createRouteMatcher } = await import('@clerk/nextjs/server')
@@ -14,16 +19,22 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     '/',
     '/demo(.*)',
     '/sign-in(.*)',
-    '/sign-up(.*)',
   ])
 
-  const isAuthEntryRoute = createRouteMatcher(['/', '/sign-in(.*)', '/sign-up(.*)'])
+  const isPasswordResetRoute = createRouteMatcher(['/force-reset-password'])
+
+  const isAuthEntryRoute = createRouteMatcher(['/', '/sign-in(.*)'])
 
   const handler = clerkMiddleware(async (auth, request) => {
     const { userId } = await auth()
 
     if (userId && isAuthEntryRoute(request)) {
       return NextResponse.redirect(new URL('/app/dashboard', request.url))
+    }
+
+    if (isPasswordResetRoute(request)) {
+      await auth.protect()
+      return
     }
 
     if (!isPublicRoute(request)) {

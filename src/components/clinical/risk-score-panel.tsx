@@ -34,7 +34,7 @@ function riskColor(value: number): string {
 function TrendIcon({ trend }: { trend?: 'up' | 'down' | 'stable' }) {
   if (trend === 'up') return <TrendingUp className="h-3.5 w-3.5 text-danger" aria-label="Trending up" />
   if (trend === 'down') return <TrendingDown className="h-3.5 w-3.5 text-success" aria-label="Trending down" />
-  return <Minus className="h-3.5 w-3.5 text-text-muted" aria-label="Stable" />
+  return <Minus className="h-3.5 w-3.5 text-tertiary" aria-label="Stable" />
 }
 
 export function RiskScorePanel({ scores, trends, className }: RiskScorePanelProps) {
@@ -50,17 +50,17 @@ export function RiskScorePanel({ scores, trends, className }: RiskScorePanelProp
         return (
           <div
             key={key}
-            className="rounded-card border border-border bg-bg-elevated p-3"
+            className="rounded-card border border-border-primary bg-surface-secondary p-3"
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-text-muted">{description}</span>
+              <span className="text-xs text-tertiary">{description}</span>
               <TrendIcon trend={trends?.[key]} />
             </div>
             <MonoValue size="2xl" className="font-semibold" style={{ color }}>
               {value}%
             </MonoValue>
-            <p className="text-sm text-text-secondary mt-1">{label}</p>
-            <div className="mt-2 h-1.5 rounded-full bg-bg-surface overflow-hidden">
+            <p className="text-sm text-secondary mt-1">{label}</p>
+            <div className="mt-2 h-1.5 rounded-full bg-background overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{ width: `${value}%`, backgroundColor: color }}

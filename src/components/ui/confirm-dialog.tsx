@@ -27,24 +27,23 @@ export function ConfirmDialog({
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <AlertDialog.Overlay className="fixed inset-0 bg-black/50 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <AlertDialog.Content
           className={cn(
             'fixed left-[50%] top-[50%] z-50 translate-x-[-50%] translate-y-[-50%]',
-            'w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-6',
-            'shadow-[0_0_0_1px_rgba(59,130,246,0.05),0_4px_24px_rgba(0,0,0,0.4)]',
+            'w-full max-w-md rounded-xl border border-border-primary bg-background p-6 shadow-xl',
             'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95'
           )}
         >
-          <AlertDialog.Title className="text-lg font-semibold text-[var(--color-text-primary)] mb-2">
+          <AlertDialog.Title className="text-lg font-semibold text-foreground mb-2">
             {title}
           </AlertDialog.Title>
-          <AlertDialog.Description className="text-sm text-[var(--color-text-secondary)] mb-6">
+          <AlertDialog.Description className="text-sm text-secondary mb-6">
             {description}
           </AlertDialog.Description>
           <div className="flex justify-end gap-3">
             <AlertDialog.Cancel asChild>
-              <button className="px-4 py-2 rounded-md text-sm font-medium text-[var(--color-text-secondary)] border border-[var(--color-border)] hover:bg-[var(--color-bg-surface)] transition-colors">
+              <button className="px-4 py-2 rounded-lg text-sm font-medium text-secondary border border-border-primary hover:bg-surface-secondary transition-colors">
                 {cancelLabel}
               </button>
             </AlertDialog.Cancel>
@@ -52,10 +51,10 @@ export function ConfirmDialog({
               <button
                 onClick={onConfirm}
                 className={cn(
-                  'px-4 py-2 rounded-md text-sm font-medium text-white transition-colors',
+                  'px-4 py-2 rounded-lg text-sm font-semibold transition-colors',
                   variant === 'danger'
-                    ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]'
+                    ? 'border border-danger/40 bg-background text-danger hover:border-danger'
+                    : 'bg-foreground text-background hover:opacity-90'
                 )}
               >
                 {confirmLabel}

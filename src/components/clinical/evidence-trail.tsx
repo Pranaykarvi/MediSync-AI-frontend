@@ -11,9 +11,9 @@ interface EvidenceTrailProps {
 }
 
 const QUALITY_STYLES: Record<EvidenceItem['qualityLevel'], string> = {
-  high: 'bg-success/15 text-success border-success/30',
-  medium: 'bg-warning/15 text-warning border-warning/30',
-  low: 'bg-text-muted/15 text-text-muted border-border',
+  high: 'bg-background text-success border-success/40',
+  medium: 'bg-background text-warning border-warning/40',
+  low: 'bg-background text-tertiary border-border-primary',
 }
 
 const SOURCE_STYLES: Record<EvidenceItem['sourceType'], string> = {
@@ -30,7 +30,7 @@ export function EvidenceTrail({ items, className }: EvidenceTrailProps) {
 
   if (items.length === 0) {
     return (
-      <p className="text-sm text-text-muted py-4 text-center">No evidence items recorded.</p>
+      <p className="text-sm text-tertiary py-4 text-center">No evidence items recorded.</p>
     )
   }
 
@@ -42,14 +42,14 @@ export function EvidenceTrail({ items, className }: EvidenceTrailProps) {
           <div
             key={`${item.source}-${index}`}
             role="listitem"
-            className="rounded-card border border-border bg-bg-elevated overflow-hidden"
+            className="rounded-xl border border-border-primary bg-surface-secondary overflow-hidden"
           >
             <button
               type="button"
               onClick={() => setOpenIndex(isOpen ? null : index)}
               aria-expanded={isOpen}
               aria-label={`Evidence from ${item.source}`}
-              className="flex w-full items-center gap-3 p-3 text-left hover:bg-bg-surface/40 transition-colors"
+              className="flex w-full items-center gap-3 p-3 text-left hover:bg-background/40 transition-colors"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-0.5">
@@ -58,33 +58,33 @@ export function EvidenceTrail({ items, className }: EvidenceTrailProps) {
                   </span>
                   <span
                     className={cn(
-                      'rounded-compact border px-1.5 py-0.5 text-xs capitalize',
+                      'rounded-full border px-1.5 py-0.5 text-xs capitalize',
                       QUALITY_STYLES[item.qualityLevel]
                     )}
                   >
                     {item.qualityLevel}
                   </span>
-                  <span className="text-xs text-text-muted capitalize">{item.sourceType}</span>
+                  <span className="text-xs text-tertiary capitalize">{item.sourceType}</span>
                 </div>
                 {!isOpen && (
-                  <p className="text-sm text-text-secondary truncate">{item.excerpt}</p>
+                  <p className="text-sm text-secondary truncate">{item.excerpt}</p>
                 )}
               </div>
               {isOpen ? (
-                <ChevronUp className="h-4 w-4 text-text-muted shrink-0" aria-hidden />
+                <ChevronUp className="h-4 w-4 text-tertiary shrink-0" aria-hidden />
               ) : (
-                <ChevronDown className="h-4 w-4 text-text-muted shrink-0" aria-hidden />
+                <ChevronDown className="h-4 w-4 text-tertiary shrink-0" aria-hidden />
               )}
             </button>
             {isOpen && (
-              <div className="border-t border-border px-3 pb-3 pt-2">
-                <p className="text-sm text-text-secondary leading-relaxed">{item.excerpt}</p>
+              <div className="border-t border-border-primary px-3 pb-3 pt-2">
+                <p className="text-sm text-secondary leading-relaxed">{item.excerpt}</p>
                 {item.url && (
                   <a
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 mt-2 text-xs text-primary hover:underline"
+                    className="inline-flex items-center gap-1 mt-2 text-xs text-foreground hover:underline"
                     aria-label={`Open source: ${item.source}`}
                   >
                     View source <ExternalLink className="h-3 w-3" aria-hidden />

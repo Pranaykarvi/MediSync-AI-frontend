@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils/cn'
 import { MonoValue } from '@/components/ui/mono-value'
-import { Activity, Thermometer, Droplets, Wind, Heart, Weight } from 'lucide-react'
+import { Activity, Thermometer, Droplets, Wind, Heart, Weight, type LucideIcon } from 'lucide-react'
 
 interface VitalsData {
   bp_systolic?: number
@@ -21,7 +21,7 @@ interface VitalItem {
   label: string
   value: string
   unit: string
-  icon: React.ElementType
+  icon: LucideIcon
   isAbnormal?: boolean
   isCritical?: boolean
   reference?: string
@@ -149,44 +149,37 @@ export function VitalsGrid({ vitals, className, compact = false }: VitalsGridPro
         return (
           <div
             key={item.key}
-            className={cn(
-              'rounded-lg border p-3',
-              item.isCritical
-                ? 'border-red-500/30 bg-red-500/5'
-                : item.isAbnormal
-                ? 'border-amber-500/30 bg-amber-500/5'
-                : 'border-[var(--color-border)] bg-[var(--color-bg-elevated)]'
-            )}
+            className="rounded-lg border border-border-primary bg-background p-3"
           >
             <div className="flex items-center gap-1.5 mb-1.5">
               <Icon
                 className={cn(
                   'h-3.5 w-3.5',
                   item.isCritical
-                    ? 'text-red-400'
+                    ? 'text-danger'
                     : item.isAbnormal
-                    ? 'text-amber-400'
-                    : 'text-[var(--color-text-muted)]'
+                    ? 'text-warning'
+                    : 'text-tertiary'
                 )}
                 aria-hidden
               />
-              <span className="text-xs text-[var(--color-text-muted)]">{item.label}</span>
+              <span className="text-xs text-tertiary">{item.label}</span>
             </div>
             <div className="flex items-baseline gap-1">
               <MonoValue
                 size="lg"
                 className={cn(
-                  'font-bold',
+                  'font-semibold',
                   item.isCritical
-                    ? 'text-red-400'
+                    ? 'text-danger font-semibold'
                     : item.isAbnormal
-                    ? 'text-amber-400'
-                    : 'text-[var(--color-text-primary)]'
+                    ? 'text-danger font-semibold'
+                    : 'text-foreground'
                 )}
               >
                 {item.value}
               </MonoValue>
-              <span className="text-xs text-[var(--color-text-muted)]">{item.unit}</span>
+              <span className="text-xs text-tertiary">{item.unit}</span>
             </div>
             {item.reference && !compact && (
               <div className="mt-1 text-xs text-[var(--color-text-muted)]">

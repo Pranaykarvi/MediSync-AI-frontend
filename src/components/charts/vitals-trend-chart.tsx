@@ -24,7 +24,7 @@ interface VitalsTrendChartProps {
 const METRIC_META = {
   heartRate: { label: 'HR', color: 'var(--danger)' },
   spo2: { label: 'SpO2', color: 'var(--accent)' },
-  bpSystolic: { label: 'SBP', color: 'var(--primary)' },
+  bpSystolic: { label: 'SBP', color: 'var(--foreground)' },
   bpDiastolic: { label: 'DBP', color: 'var(--agent-hypothesis)' },
   temperatureCelsius: { label: 'Temp', color: 'var(--warning)' },
   respiratoryRate: { label: 'RR', color: 'var(--agent-temporal)' },
@@ -63,7 +63,7 @@ export function VitalsTrendChart({
           />
           <Tooltip
             contentStyle={{
-              background: 'var(--color-bg-elevated)',
+              background: 'var(--background)',
               border: '1px solid var(--color-border)',
               borderRadius: 8,
               fontSize: 12,

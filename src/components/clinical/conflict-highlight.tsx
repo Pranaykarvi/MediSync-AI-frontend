@@ -44,7 +44,7 @@ export function ConflictHighlight({
   return (
     <div
       className={cn(
-        'rounded-card border border-warning/30 bg-bg-elevated overflow-hidden',
+        'rounded-card border border-warning/30 bg-surface-secondary overflow-hidden',
         className
       )}
     >
@@ -53,44 +53,44 @@ export function ConflictHighlight({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={`Conflict: ${conflict.topic}`}
-        className="flex w-full items-center gap-3 p-3 text-left hover:bg-bg-surface/50 transition-colors"
+        className="flex w-full items-center gap-3 p-3 text-left hover:bg-background/50 transition-colors"
       >
         <GitBranch className="h-4 w-4 text-warning shrink-0" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-text-primary font-medium truncate">{conflict.topic}</p>
-          <p className="text-xs text-text-muted">
+          <p className="text-sm text-foreground font-medium truncate">{conflict.topic}</p>
+          <p className="text-xs text-tertiary">
             {conflict.agentALabel} vs {conflict.agentBLabel}
           </p>
         </div>
         {open ? (
-          <ChevronUp className="h-4 w-4 text-text-muted shrink-0" aria-hidden />
+          <ChevronUp className="h-4 w-4 text-tertiary shrink-0" aria-hidden />
         ) : (
-          <ChevronDown className="h-4 w-4 text-text-muted shrink-0" aria-hidden />
+          <ChevronDown className="h-4 w-4 text-tertiary shrink-0" aria-hidden />
         )}
       </button>
 
       {open && (
-        <div className="border-t border-border px-3 pb-3 pt-2 space-y-2">
+        <div className="border-t border-border-primary px-3 pb-3 pt-2 space-y-2">
           <div
-            className="rounded-compact border border-border bg-bg-surface p-2.5"
+            className="rounded-compact border border-border-primary bg-background p-2.5"
             style={{ borderLeftColor: AGENT_COLORS[conflict.agentA], borderLeftWidth: 3 }}
           >
             <p className="text-xs font-medium mb-1" style={{ color: AGENT_COLORS[conflict.agentA] }}>
               {conflict.agentALabel}
             </p>
-            <p className="text-sm text-text-secondary">{conflict.agentAPosition}</p>
+            <p className="text-sm text-secondary">{conflict.agentAPosition}</p>
           </div>
           <div
-            className="rounded-compact border border-border bg-bg-surface p-2.5"
+            className="rounded-compact border border-border-primary bg-background p-2.5"
             style={{ borderLeftColor: AGENT_COLORS[conflict.agentB], borderLeftWidth: 3 }}
           >
             <p className="text-xs font-medium mb-1" style={{ color: AGENT_COLORS[conflict.agentB] }}>
               {conflict.agentBLabel}
             </p>
-            <p className="text-sm text-text-secondary">{conflict.agentBPosition}</p>
+            <p className="text-sm text-secondary">{conflict.agentBPosition}</p>
           </div>
           {conflict.resolution && (
-            <p className="text-xs text-text-muted pt-1">
+            <p className="text-xs text-tertiary pt-1">
               Resolution: {conflict.resolution}
             </p>
           )}

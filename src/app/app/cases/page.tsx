@@ -91,7 +91,7 @@ function SortableHeader({ label, field, sortField, sortDir, onSort }: SortableHe
       onClick={() => onSort(field)}
       className={cn(
         'inline-flex items-center gap-1 text-xs font-medium uppercase tracking-widest transition-colors duration-fast',
-        active ? 'text-text-primary' : 'text-text-muted hover:text-text-secondary'
+        active ? 'text-foreground' : 'text-tertiary hover:text-secondary'
       )}
       aria-label={`Sort by ${label}`}
     >
@@ -169,10 +169,10 @@ export default function CasesPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px]">
+      <div className="space-y-3">
+        <div className="relative min-w-[220px]">
           <Search
-            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted pointer-events-none"
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary pointer-events-none"
             aria-hidden
           />
           <input
@@ -185,53 +185,67 @@ export default function CasesPage() {
           />
         </div>
 
-        <div className="relative shrink-0">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="appearance-none rounded-lg border border-border-subtle bg-bg-elevated py-0 pl-3 pr-8 text-[13px] text-text-primary h-10 focus:outline-none focus:border-primary"
-            aria-label="Filter by status"
-          >
-            <option value="all">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="closed">Closed</option>
-            <option value="pending_review">Pending Review</option>
-            <option value="critical">Critical</option>
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" aria-hidden />
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+          {[
+            { value: 'all', label: 'All' },
+            { value: 'active', label: 'Active' },
+            { value: 'closed', label: 'Closed' },
+            { value: 'pending_review', label: 'Pending' },
+            { value: 'critical', label: 'Critical' },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setStatusFilter(opt.value)}
+              className={cn(
+                'rounded-lg px-3 py-1.5 text-sm transition-colors duration-fast',
+                statusFilter === opt.value ? 'filter-chip-active' : 'filter-chip-inactive'
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
 
-        <div className="relative shrink-0">
-          <select
-            value={triageFilter}
-            onChange={(e) => setTriageFilter(e.target.value)}
-            className="appearance-none rounded-lg border border-border-subtle bg-bg-elevated py-0 pl-3 pr-8 text-[13px] text-text-primary h-10 focus:outline-none focus:border-primary"
-            aria-label="Filter by triage level"
-          >
-            <option value="all">All Triage</option>
-            <option value="red">Critical (Red)</option>
-            <option value="orange">Semi-Critical (Orange)</option>
-            <option value="yellow">Urgent (Yellow)</option>
-            <option value="green">Non-Urgent (Green)</option>
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" aria-hidden />
-        </div>
-
-        <div className="relative shrink-0">
-          <select
-            value={departmentFilter}
-            onChange={(e) => setDepartmentFilter(e.target.value)}
-            className="appearance-none rounded-lg border border-border-subtle bg-bg-elevated py-0 pl-3 pr-8 text-[13px] text-text-primary h-10 focus:outline-none focus:border-primary"
-            aria-label="Filter by department"
-          >
-            <option value="all">All Departments</option>
-            {departments.map((dept) => (
-              <option key={dept} value={dept}>
-                {dept}
-              </option>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by triage">
+            {[
+              { value: 'all', label: 'All Triage' },
+              { value: 'red', label: 'Critical' },
+              { value: 'orange', label: 'Semi-Critical' },
+              { value: 'yellow', label: 'Urgent' },
+              { value: 'green', label: 'Non-Urgent' },
+            ].map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setTriageFilter(opt.value)}
+                className={cn(
+                  'rounded-lg px-3 py-1.5 text-sm transition-colors duration-fast',
+                  triageFilter === opt.value ? 'filter-chip-active' : 'filter-chip-inactive'
+                )}
+              >
+                {opt.label}
+              </button>
             ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" aria-hidden />
+          </div>
+
+          <div className="relative shrink-0">
+            <select
+              value={departmentFilter}
+              onChange={(e) => setDepartmentFilter(e.target.value)}
+              className="appearance-none rounded-lg border border-border-secondary bg-surface-secondary py-0 pl-3 pr-8 text-[13px] text-foreground h-10 focus:outline-none focus:border-foreground"
+              aria-label="Filter by department"
+            >
+              <option value="all">All Departments</option>
+              {departments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-tertiary" aria-hidden />
+          </div>
         </div>
       </div>
 
@@ -258,16 +272,16 @@ export default function CasesPage() {
                     <th className="px-4 py-3">
                       <SortableHeader label="Patient" field="patientName" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
                     </th>
-                    <th className="px-4 py-3 text-xs font-medium uppercase tracking-widest text-text-muted">
+                    <th className="px-4 py-3 text-xs font-medium uppercase tracking-widest text-tertiary">
                       Age/Gender
                     </th>
-                    <th className="px-4 py-3 text-xs font-medium uppercase tracking-widest text-text-muted">
+                    <th className="px-4 py-3 text-xs font-medium uppercase tracking-widest text-tertiary">
                       Chief Complaint
                     </th>
                     <th className="px-4 py-3">
                       <SortableHeader label="Top Diagnosis" field="topDiagnosis" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
                     </th>
-                    <th className="px-4 py-3 text-xs font-medium uppercase tracking-widest text-text-muted">
+                    <th className="px-4 py-3 text-xs font-medium uppercase tracking-widest text-tertiary">
                       Pipeline
                     </th>
                     <th className="px-4 py-3">
@@ -293,15 +307,15 @@ export default function CasesPage() {
                         </Link>
                       </td>
                       <td className="px-4 py-3">
-                        <Link href={`/app/cases/${c.id}`} className="hover:text-primary">
+                        <Link href={`/app/cases/${c.id}`} className="hover:text-foreground">
                           <MonoValue size="xs" color="muted">
                             {c.id}
                           </MonoValue>
                         </Link>
                       </td>
                       <td className="px-4 py-3">
-                        <Link href={`/app/cases/${c.id}`} className="hover:text-primary">
-                          <span className="font-medium text-text-primary">{c.patientName}</span>
+                        <Link href={`/app/cases/${c.id}`} className="hover:text-foreground">
+                          <span className="font-medium text-foreground">{c.patientName}</span>
                         </Link>
                       </td>
                       <td className="px-4 py-3">
@@ -310,13 +324,13 @@ export default function CasesPage() {
                           {genderLabel(c.patientGender)}
                         </MonoValue>
                       </td>
-                      <td className="px-4 py-3 text-text-secondary max-w-[200px] truncate" title={c.chiefComplaint}>
+                      <td className="px-4 py-3 text-secondary max-w-[200px] truncate" title={c.chiefComplaint}>
                         {c.chiefComplaint}
                       </td>
                       <td className="px-4 py-3 max-w-[180px]">
                         {c.topDiagnosis ? (
                           <div>
-                            <span className="text-text-primary">{c.topDiagnosis}</span>
+                            <span className="text-foreground">{c.topDiagnosis}</span>
                             {c.topDiagnosisConfidence != null && (
                               <MonoValue size="xs" color="primary" className="block">
                                 {formatConfidence(c.topDiagnosisConfidence)}
@@ -324,7 +338,7 @@ export default function CasesPage() {
                             )}
                           </div>
                         ) : (
-                          <span className="text-text-muted">—</span>
+                          <span className="text-tertiary">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -335,7 +349,7 @@ export default function CasesPage() {
                           dot
                         />
                       </td>
-                      <td className="px-4 py-3 text-text-secondary">{c.assignedDoctorName}</td>
+                      <td className="px-4 py-3 text-secondary">{c.assignedDoctorName}</td>
                       <td className="px-4 py-3">
                         <MonoValue size="xs" color="muted">
                           {formatRelativeTime(c.updatedAt)}
@@ -348,7 +362,7 @@ export default function CasesPage() {
             </div>
           </div>
 
-          <p className="text-xs text-text-muted">
+          <p className="text-xs text-tertiary">
             Showing {filteredCases.length} of {cases?.length ?? 0} cases
           </p>
         </>

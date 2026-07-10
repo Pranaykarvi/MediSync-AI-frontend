@@ -42,7 +42,7 @@ export function AgentCard({
   return (
     <article
       className={cn(
-        'rounded-lg border border-border bg-bg-surface overflow-hidden shadow-card',
+        'rounded-lg border border-border-primary bg-background overflow-hidden',
         className
       )}
       style={{
@@ -59,7 +59,7 @@ export function AgentCard({
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-text-primary">
+            <span className="text-xs font-semibold text-foreground">
               {meta.name}
             </span>
             <StatusBadge
@@ -71,7 +71,7 @@ export function AgentCard({
           </div>
 
           {output.summary && output.status === 'complete' && !isExpanded && (
-            <p className="mt-0.5 text-xs text-text-secondary line-clamp-2">
+            <p className="mt-0.5 text-xs text-secondary line-clamp-2">
               {output.summary}
             </p>
           )}
@@ -107,7 +107,7 @@ export function AgentCard({
             <button
               type="button"
               onClick={() => setIsExpanded((prev) => !prev)}
-              className="text-text-muted hover:text-text-secondary transition-colors duration-fast"
+              className="text-tertiary hover:text-secondary transition-colors duration-fast"
               aria-label={isExpanded ? 'Collapse agent output' : 'Expand agent output'}
               aria-expanded={isExpanded}
             >
@@ -131,9 +131,9 @@ export function AgentCard({
             transition={{ duration: 0.2, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="border-t border-border-subtle px-3 py-2 bg-bg-base">
+            <div className="border-t border-border-secondary px-3 py-2 bg-background">
               {output.summary && (
-                <p className="text-xs text-text-secondary leading-relaxed">
+                <p className="text-xs text-secondary leading-relaxed">
                   {output.summary}
                 </p>
               )}
@@ -143,7 +143,7 @@ export function AgentCard({
                   {output.sourcesUsed.map((source) => (
                     <span
                       key={source}
-                      className="rounded px-1.5 py-0.5 text-xs bg-bg-elevated text-text-muted border border-border-subtle"
+                      className="rounded px-1.5 py-0.5 text-xs bg-surface-secondary text-tertiary border border-border-secondary"
                     >
                       {source}
                     </span>

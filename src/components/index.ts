@@ -8,7 +8,7 @@ export { UserMenu } from '@/components/layout/user-menu'
 // Clinical
 export { AgentPulseRing } from '@/components/clinical/agent-pulse-ring'
 export { AgentCard } from '@/components/clinical/agent-card'
-export { DiagnosisCard } from '@/components/clinical/diagnosis-card'
+export { DiagnosisCard } from '@/components/clinical/DiagnosisCard'
 export { ConfidenceGauge } from '@/components/clinical/confidence-gauge'
 export { InterAgentConsensus } from '@/components/clinical/inter-agent-consensus'
 export { VitalsGrid } from '@/components/clinical/vitals-grid'

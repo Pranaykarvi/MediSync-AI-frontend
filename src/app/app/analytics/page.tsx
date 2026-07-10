@@ -109,7 +109,7 @@ export default function AnalyticsPage() {
           {accuracy && accuracy.length > 0 ? (
             <DiagnosticAccuracyChart data={accuracy} />
           ) : (
-            <p className="text-sm text-text-muted">No accuracy data available.</p>
+            <p className="text-sm text-tertiary">No accuracy data available.</p>
           )}
         </PanelBody>
       </Panel>
@@ -121,7 +121,7 @@ export default function AnalyticsPage() {
             {disagreement && disagreement.length > 0 ? (
               <AgentDisagreementChart data={disagreement} />
             ) : (
-              <p className="text-sm text-text-muted">No disagreement data available.</p>
+              <p className="text-sm text-tertiary">No disagreement data available.</p>
             )}
           </PanelBody>
         </Panel>
@@ -131,7 +131,7 @@ export default function AnalyticsPage() {
             {calibration && calibration.length > 0 ? (
               <ConfidenceCalibrationChart data={calibration} />
             ) : (
-              <p className="text-sm text-text-muted">No calibration data available.</p>
+              <p className="text-sm text-tertiary">No calibration data available.</p>
             )}
           </PanelBody>
         </Panel>
@@ -144,7 +144,7 @@ export default function AnalyticsPage() {
             {volume && volume.length > 0 ? (
               <CaseVolumeHeatmap data={volume} />
             ) : (
-              <p className="text-sm text-text-muted">No volume data available.</p>
+              <p className="text-sm text-tertiary">No volume data available.</p>
             )}
           </PanelBody>
         </Panel>
@@ -158,21 +158,21 @@ export default function AnalyticsPage() {
               <div className="space-y-4">
                 {conditions.slice(0, 10).map((c, i) => (
                   <div key={c.condition} className="flex items-center gap-4">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-bg-elevated text-[11px] font-semibold text-text-muted">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-secondary text-[11px] font-semibold text-tertiary">
                       {i + 1}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-medium text-text-primary">
+                        <p className="truncate text-sm font-medium text-foreground">
                           {c.condition}
                         </p>
-                        <MonoValue size="sm" className="shrink-0 text-text-secondary">
+                        <MonoValue size="sm" className="shrink-0 text-secondary">
                           {c.count}
                         </MonoValue>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-bg-elevated">
+                      <div className="h-2 overflow-hidden rounded-full bg-surface-secondary">
                         <div
-                          className="h-full min-w-[4px] rounded-full bg-gradient-to-r from-primary to-success transition-all duration-slow"
+                          className="h-full min-w-[4px] rounded-full bg-foreground transition-all duration-slow"
                           style={{ width: `${c.percentage}%` }}
                         />
                       </div>
@@ -181,7 +181,7 @@ export default function AnalyticsPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-text-muted">No prevalence data available.</p>
+              <p className="text-sm text-tertiary">No prevalence data available.</p>
             )}
           </PanelBody>
         </Panel>

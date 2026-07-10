@@ -10,50 +10,41 @@ export interface TriageBadgeProps {
   className?: string
 }
 
+/** Pill = border + text + 8px dot. Never triage background fills. */
 const triageConfig: Record<
   TriageLevel,
-  { label: string; bg: string; text: string; border: string; dot: string }
+  { label: string; text: string; border: string; dot: string }
 > = {
   green: {
     label: 'Non-Urgent',
-    bg: 'bg-[var(--success-muted)]',
-    text: 'text-triage-green',
-    border: 'border-triage-green/20',
-    dot: 'bg-triage-green',
+    text: 'text-[var(--triage-green-text)]',
+    border: 'border-[var(--triage-green-text)]/40',
+    dot: 'bg-[var(--triage-green-text)]',
   },
   yellow: {
     label: 'Urgent',
-    bg: 'bg-[var(--warning-muted)]',
-    text: 'text-triage-yellow',
-    border: 'border-triage-yellow/20',
-    dot: 'bg-triage-yellow',
+    text: 'text-[var(--triage-yellow-text)]',
+    border: 'border-[var(--triage-yellow-text)]/40',
+    dot: 'bg-[var(--triage-yellow-text)]',
   },
   orange: {
     label: 'Semi-Critical',
-    bg: 'bg-[var(--warning-muted)]',
-    text: 'text-triage-orange',
-    border: 'border-triage-orange/20',
-    dot: 'bg-triage-orange',
+    text: 'text-[var(--triage-orange-text)]',
+    border: 'border-[var(--triage-orange-text)]/40',
+    dot: 'bg-[var(--triage-orange-text)]',
   },
   red: {
     label: 'Critical',
-    bg: 'bg-[var(--danger-muted)]',
-    text: 'text-triage-red',
-    border: 'border-triage-red/20',
-    dot: 'bg-triage-red',
+    text: 'text-[var(--triage-red-text)]',
+    border: 'border-[var(--triage-red-text)]/40',
+    dot: 'bg-[var(--triage-red-text)]',
   },
 }
 
 const sizeClasses = {
   sm: 'px-2 py-0.5 text-xs gap-1.5',
-  md: 'px-2.5 py-1 text-sm gap-2',
+  md: 'px-2.5 py-1 text-sm gap-1.5',
   lg: 'px-3 py-1.5 text-base gap-2',
-}
-
-const dotSizes = {
-  sm: 'h-1.5 w-1.5',
-  md: 'h-2 w-2',
-  lg: 'h-2.5 w-2.5',
 }
 
 export function TriageBadge({
@@ -67,20 +58,15 @@ export function TriageBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center whitespace-nowrap rounded border font-medium',
+        'inline-flex items-center whitespace-nowrap rounded-full border bg-background font-medium',
         sizeClasses[size],
-        config.bg,
-        config.text,
         config.border,
-        level === 'red' && 'animate-pulse-slow',
+        config.text,
         className
       )}
       aria-label={`Triage level: ${config.label}`}
     >
-      <span
-        className={cn('rounded-full shrink-0', config.dot, dotSizes[size])}
-        aria-hidden
-      />
+      <span className={cn('h-2 w-2 shrink-0 rounded-full', config.dot)} aria-hidden />
       {showLabel && config.label}
     </span>
   )

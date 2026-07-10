@@ -43,7 +43,7 @@ function TriggerBadge({ triggeredBy }: { triggeredBy: Alert['triggeredBy'] }) {
         style={{
           color: meta.color,
           borderColor: `color-mix(in srgb, ${meta.color} 40%, transparent)`,
-          backgroundColor: `color-mix(in srgb, ${meta.color} 12%, transparent)`,
+          backgroundColor: 'var(--background)',
         }}
       >
         <Bot className="h-3 w-3" aria-hidden />
@@ -52,7 +52,7 @@ function TriggerBadge({ triggeredBy }: { triggeredBy: Alert['triggeredBy'] }) {
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-bg-elevated px-2 py-0.5 text-xs text-text-secondary">
+    <span className="inline-flex items-center gap-1 rounded-md border border-border-secondary bg-surface-secondary px-2 py-0.5 text-xs text-secondary">
       {triggeredBy === 'ml_model' ? 'ML Model' : triggeredBy === 'rule_engine' ? 'Rule Engine' : 'System'}
     </span>
   )
@@ -75,9 +75,9 @@ function AlertCard({
   return (
     <article
       className={cn(
-        'panel overflow-hidden rounded-xl border border-border-subtle border-l-4 bg-bg-surface p-5 shadow-card transition-all duration-fast hover:shadow-elevated',
+        'panel overflow-hidden rounded-xl border border-border-secondary border-l-[3px] bg-background p-6 transition-all duration-fast hover:shadow-sm',
         severityBorder(alert.severity),
-        alert.severity === 'critical' && alert.status === 'active' && 'shadow-glow-danger',
+        alert.severity === 'critical' && alert.status === 'active' && '',
         isDismissed && 'opacity-60'
       )}
     >
@@ -96,15 +96,15 @@ function AlertCard({
           />
           <Link
             href={`/app/patients/${alert.patientId}`}
-            className="text-sm font-semibold text-primary hover:underline"
+            className="text-sm font-semibold text-foreground hover:underline"
           >
             {alert.patientName}
           </Link>
-          <MonoValue size="xs" className="text-text-muted">
+          <MonoValue size="xs" className="text-tertiary">
             {alert.caseId}
           </MonoValue>
         </div>
-        <MonoValue size="xs" className="shrink-0 text-text-muted">
+        <MonoValue size="xs" className="shrink-0 text-tertiary">
           {formatRelativeTime(alert.triggeredAt)}
         </MonoValue>
       </div>
@@ -119,16 +119,16 @@ function AlertCard({
         {alert.severity === 'info' && (
           <Info className="h-5 w-5 shrink-0 text-info" aria-hidden />
         )}
-        <p className="text-sm font-semibold text-text-primary">{alert.message}</p>
+        <p className="text-sm font-semibold text-foreground">{alert.message}</p>
       </div>
-      <p className="mt-1 text-sm leading-relaxed text-text-secondary">{alert.detail}</p>
+      <p className="mt-1 text-sm leading-relaxed text-secondary">{alert.detail}</p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs text-text-muted">Triggered by:</span>
+        <span className="text-xs text-tertiary">Triggered by:</span>
         <TriggerBadge triggeredBy={alert.triggeredBy} />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border-secondary pt-4">
         <StatusBadge
           label={alert.status}
           variant={isDismissed ? 'muted' : isReviewed ? 'success' : 'danger'}
@@ -143,7 +143,7 @@ function AlertCard({
             </button>
           )}
           {isReviewed && (
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-success/30 bg-success-muted px-3 text-xs font-medium text-success">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-success/30 bg-background px-3 text-xs font-medium text-success">
               <CheckCircle className="h-3.5 w-3.5" aria-hidden />
               Reviewed
             </span>
@@ -152,7 +152,7 @@ function AlertCard({
             <button
               type="button"
               onClick={() => onEscalate(alert.id)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-warning/30 px-3 text-xs font-medium text-warning transition-colors hover:bg-warning-muted"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-warning/30 px-3 text-xs font-medium text-warning transition-colors hover:bg-surface-secondary"
             >
               <ArrowUpCircle className="h-3.5 w-3.5" aria-hidden />
               Escalate
@@ -166,7 +166,7 @@ function AlertCard({
           )}
           <Link
             href={`/app/cases/${alert.caseId}`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/30 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary-muted"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/30 px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-secondary"
           >
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             View Case
@@ -210,7 +210,7 @@ export default function AlertsPage() {
   }, [alerts, activeTab])
 
   const tabs: { key: TabKey; label: string; color: string }[] = [
-    { key: 'all', label: 'All', color: 'text-text-primary' },
+    { key: 'all', label: 'All', color: 'text-foreground' },
     { key: 'critical', label: 'Critical', color: 'text-danger' },
     { key: 'warning', label: 'Warning', color: 'text-warning' },
     { key: 'info', label: 'Info', color: 'text-info' },

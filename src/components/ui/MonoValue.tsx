@@ -30,13 +30,13 @@ const sizeMap: Record<MonoValueSize, string> = {
 }
 
 const colorMap: Record<MonoValueColor, string> = {
-  default: 'text-text-primary',
+  default: 'text-foreground',
   success: 'text-success',
   warning: 'text-warning',
   danger: 'text-danger',
-  muted: 'text-text-muted',
-  primary: 'text-primary',
-  accent: 'text-accent',
+  muted: 'text-tertiary',
+  primary: 'text-foreground',
+  accent: 'text-foreground',
 }
 
 export function MonoValue({

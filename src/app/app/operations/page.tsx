@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Bed, Calendar, Package } from 'lucide-react'
+import { Bed, Calendar, Package, Phone } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -15,14 +15,16 @@ import {
   usePharmacyInventory,
 } from '@/hooks/useOperations'
 import type { BedData, DrugInventory, OTSchedule } from '@/lib/api/operations'
+import { VoiceCallLog } from '@/components/voice/voice-call-log'
 import { formatDate } from '@/lib/utils'
 
-type Tab = 'beds' | 'schedule' | 'pharmacy'
+type Tab = 'beds' | 'schedule' | 'pharmacy' | 'voice'
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: 'beds', label: 'Bed Management', icon: <Bed className="h-4 w-4" /> },
   { id: 'schedule', label: 'Schedule', icon: <Calendar className="h-4 w-4" /> },
   { id: 'pharmacy', label: 'Pharmacy', icon: <Package className="h-4 w-4" /> },
+  { id: 'voice', label: 'Voice Calls', icon: <Phone className="h-4 w-4" /> },
 ]
 
 function riskVariant(score?: number) {
@@ -102,6 +104,8 @@ export default function OperationsPage() {
       {!isLoading && activeTab === 'pharmacy' ? (
         <PharmacyTab inventory={inventory} lowStockCount={lowStockCount} isError={pharmacyQuery.isError} />
       ) : null}
+
+      {activeTab === 'voice' ? <VoiceCallLog /> : null}
     </div>
   )
 }
@@ -149,8 +153,8 @@ function BedsTab({
 
       {wards.map((ward) => (
         <Panel key={ward}>
-          <div className="border-b border-border-subtle px-6 py-3">
-            <h3 className="text-sm font-semibold text-text-primary">{ward}</h3>
+          <div className="border-b border-border-secondary px-6 py-3">
+            <h3 className="text-sm font-semibold text-foreground">{ward}</h3>
           </div>
           <PanelBody>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -161,14 +165,14 @@ function BedsTab({
                     key={bed.bedNumber}
                     className={`rounded-xl border p-3.5 transition-all duration-fast ${
                       bed.isOccupied
-                        ? 'border-border bg-bg-surface shadow-card hover:shadow-elevated'
-                        : 'border-border-subtle border-dashed bg-bg-elevated/50 opacity-80'
+                        ? 'border-border-primary bg-background hover:shadow-sm'
+                        : 'border-border-secondary border-dashed bg-surface-secondary/50 opacity-80'
                     }`}
                   >
                   <div className="mb-2 flex items-center justify-between">
                     <MonoValue
                       size="xs"
-                      className={bed.isOccupied ? 'font-semibold text-text-primary' : 'text-text-secondary'}
+                      className={bed.isOccupied ? 'font-semibold text-foreground' : 'text-secondary'}
                     >
                       {bed.bedNumber}
                     </MonoValue>
@@ -182,16 +186,16 @@ function BedsTab({
                   </div>
                   {bed.isOccupied ? (
                     <>
-                      <p className="text-sm font-medium text-text-primary">{bed.patientName}</p>
+                      <p className="text-sm font-medium text-foreground">{bed.patientName}</p>
                       {bed.admittedAt ? (
-                        <p className="mt-1 text-2xs text-text-muted">
+                        <p className="mt-1 text-2xs text-tertiary">
                           Admitted{' '}
                           <MonoValue size="xs">{formatDate(bed.admittedAt)}</MonoValue>
                         </p>
                       ) : null}
                     </>
                   ) : (
-                    <p className="text-sm text-text-muted">Available</p>
+                    <p className="text-sm text-tertiary">Available</p>
                   )}
                 </div>
                 ))}
@@ -236,24 +240,24 @@ function ScheduleTab({
       {slots.map((slot, i) => (
         <div key={slot.id} className="relative flex gap-4 pb-6 last:pb-0">
           <div className="w-20 shrink-0 pt-1 text-right">
-            <MonoValue className="text-text-secondary">
+            <MonoValue className="text-secondary">
               {formatDate(slot.scheduledAt, 'HH:mm')}
             </MonoValue>
           </div>
-          <div className="relative z-10 mt-1.5 h-3 w-3 shrink-0 rounded-full border-2 border-primary bg-bg-base" />
-          <div className="min-w-0 flex-1 rounded-xl border border-border bg-bg-surface p-4">
+          <div className="relative z-10 mt-1.5 h-3 w-3 shrink-0 rounded-full border-2 border-primary bg-background" />
+          <div className="min-w-0 flex-1 rounded-xl border border-border-primary bg-background p-4">
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <p className="font-medium text-text-primary">{slot.procedure}</p>
+              <p className="font-medium text-foreground">{slot.procedure}</p>
               <StatusBadge
                 label={slot.status.replace('_', ' ')}
                 variant={otStatusVariant(slot.status)}
                 dot
               />
             </div>
-            <p className="text-sm text-text-secondary">{slot.patientName}</p>
-            <p className="mt-1 text-xs text-text-muted">Surgeon: {slot.surgeon}</p>
+            <p className="text-sm text-secondary">{slot.patientName}</p>
+            <p className="mt-1 text-xs text-tertiary">Surgeon: {slot.surgeon}</p>
             {i < slots.length - 1 ? (
-              <p className="mt-2 text-2xs text-text-muted">
+              <p className="mt-2 text-2xs text-tertiary">
                 Next at {formatDate(slots[i + 1].scheduledAt, 'HH:mm')}
               </p>
             ) : null}
@@ -286,16 +290,16 @@ function PharmacyTab({
   return (
     <div className="space-y-4">
       {lowStockCount > 0 ? (
-        <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+        <div className="flex items-center gap-2 rounded-lg border border-warning/40 border-l-[3px] border-l-warning bg-background px-4 py-3 text-sm text-warning">
           <Package className="h-4 w-4 shrink-0" />
           {lowStockCount} item{lowStockCount === 1 ? '' : 's'} at or below minimum stock
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-border-subtle bg-bg-surface shadow-card">
+      <div className="overflow-hidden rounded-xl border border-border-secondary bg-background">
         <table className="data-table">
           <thead>
-            <tr className="border-b border-border bg-bg-elevated text-left text-xs font-medium uppercase tracking-wide text-text-muted">
+            <tr className="border-b border-border-primary bg-surface-secondary text-left text-xs font-medium uppercase tracking-wide text-tertiary">
               {['Drug', 'Stock', 'Min Stock', 'Status'].map((h) => (
                 <th key={h} className="px-4 py-3">
                   {h}
@@ -310,18 +314,16 @@ function PharmacyTab({
               return (
                 <tr
                   key={drug.drugName}
-                  className={`border-b border-border-subtle last:border-0 ${
-                    isLow ? 'bg-warning/5' : ''
-                  }`}
+                  className="border-b border-border-secondary last:border-0"
                 >
-                  <td className="px-4 py-3 text-text-primary">{drug.drugName}</td>
+                  <td className="px-4 py-3 text-foreground">{drug.drugName}</td>
                   <td className="px-4 py-3">
-                    <MonoValue className={isLow ? 'text-warning' : 'text-text-secondary'}>
+                    <MonoValue className={isLow ? 'text-warning' : 'text-secondary'}>
                       {drug.stock.toLocaleString()}
                     </MonoValue>
                   </td>
                   <td className="px-4 py-3">
-                    <MonoValue className="text-text-muted">
+                    <MonoValue className="text-tertiary">
                       {drug.minStock.toLocaleString()}
                     </MonoValue>
                   </td>

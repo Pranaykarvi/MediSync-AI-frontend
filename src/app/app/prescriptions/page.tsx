@@ -84,7 +84,7 @@ export default function PrescriptionsPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
             aria-label="Filter by status"
-            className="appearance-none rounded-md border border-border bg-bg-elevated py-2 pl-3 pr-9 text-sm text-text-primary focus:outline-none focus:border-border-focus"
+            className="appearance-none rounded-md border border-border-primary bg-surface-secondary py-2 pl-3 pr-9 text-sm text-foreground focus:outline-none focus:border-foreground"
           >
             {STATUS_OPTIONS.map((opt) => (
               <option key={opt.value || 'all'} value={opt.value}>
@@ -92,9 +92,9 @@ export default function PrescriptionsPage() {
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" />
         </div>
-        <span className="text-sm text-text-muted">
+        <span className="text-sm text-tertiary">
           {sorted.length} prescription{sorted.length === 1 ? '' : 's'}
         </span>
       </div>
@@ -137,20 +137,20 @@ export default function PrescriptionsPage() {
                 {sorted.map((rx) => (
                   <tr key={rx.id}>
                     <td>
-                      <p className="font-medium text-text-primary">{rx.patientName}</p>
-                      <p className="mt-0.5 text-xs text-text-muted">{rx.doctorName}</p>
+                      <p className="font-medium text-foreground">{rx.patientName}</p>
+                      <p className="mt-0.5 text-xs text-tertiary">{rx.doctorName}</p>
                     </td>
                     <td>
-                      <p className="text-text-secondary">{rx.diagnosisName}</p>
-                      <MonoValue size="xs" className="text-text-muted">{rx.diagnosisIcdCode}</MonoValue>
+                      <p className="text-secondary">{rx.diagnosisName}</p>
+                      <MonoValue size="xs" className="text-tertiary">{rx.diagnosisIcdCode}</MonoValue>
                     </td>
                     <td>
-                      <MonoValue className="text-text-primary">{rx.drugs.length}</MonoValue>
-                      <span className="ml-1 text-text-muted">drug{rx.drugs.length === 1 ? '' : 's'}</span>
+                      <MonoValue className="text-foreground">{rx.drugs.length}</MonoValue>
+                      <span className="ml-1 text-tertiary">drug{rx.drugs.length === 1 ? '' : 's'}</span>
                     </td>
                     <td>
-                      <MonoValue className="text-text-secondary">{formatDate(rx.issuedAt)}</MonoValue>
-                      <p className="mt-0.5"><MonoValue size="xs" className="text-text-muted">{rx.id}</MonoValue></p>
+                      <MonoValue className="text-secondary">{formatDate(rx.issuedAt)}</MonoValue>
+                      <p className="mt-0.5"><MonoValue size="xs" className="text-tertiary">{rx.id}</MonoValue></p>
                     </td>
                     <td>
                       <StatusBadge label={statusLabel(rx.status)} variant={statusVariant(rx.status)} dot />

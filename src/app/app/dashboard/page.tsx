@@ -11,7 +11,7 @@ import {
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TriageBadge } from '@/components/clinical/TriageBadge'
 import { MonoValue } from '@/components/ui/MonoValue'
-import { AgentPulseRing } from '@/components/clinical/AgentPulseRing'
+import { AgentStatusDots } from '@/components/clinical/agent-status-dots'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { StatCard } from '@/components/ui/StatCard'
@@ -34,11 +34,11 @@ function shortDate(iso: string): string {
 }
 
 const CHART_TOOLTIP_STYLE = {
-  background: 'var(--bg-elevated)',
-  border: '1px solid var(--border-subtle)',
+  background: 'var(--background)',
+  border: '1px solid var(--border-primary)',
   borderRadius: '8px',
-  boxShadow: 'var(--shadow-card)',
-  color: 'var(--text-primary)',
+  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+  color: 'var(--foreground)',
   fontSize: '12px',
   padding: '8px 12px',
 }
@@ -50,8 +50,8 @@ function ChartTooltip({ active, payload, label, suffix = '' }: TooltipProps<Valu
   if (!active || !payload?.length) return null
   return (
     <div style={CHART_TOOLTIP_STYLE}>
-      <p className="font-mono text-[11px] text-text-muted">{label}</p>
-      <p className="mt-0.5 font-mono text-sm font-semibold text-text-primary">
+      <p className="font-mono text-[11px] text-tertiary">{label}</p>
+      <p className="mt-0.5 font-mono text-sm font-semibold text-foreground">
         {payload[0].value}{suffix}
       </p>
     </div>
@@ -109,12 +109,12 @@ export default function DashboardPage() {
 
       {runningPipelines.length > 0 && (
         <div className="pipeline-banner">
-          <AgentPulseRing variant="dashboard" />
+          <AgentStatusDots />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-primary">
+            <p className="text-sm font-semibold text-foreground">
               Analyzing {runningPipelines.length} case{runningPipelines.length !== 1 ? 's' : ''}
             </p>
-            <p className="mt-0.5 text-xs text-text-secondary">
+            <p className="mt-0.5 text-xs text-secondary">
               8-agent pipeline running — NLP, hypothesis, lab, drug safety, and more
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function DashboardPage() {
             title="Recent Cases"
             description="Latest clinical cases sorted by activity"
             actions={
-              <Link href="/app/cases" className="text-sm font-medium text-primary hover:underline">
+              <Link href="/app/cases" className="text-sm font-medium text-foreground hover:underline">
                 View all
               </Link>
             }
@@ -205,18 +205,18 @@ export default function DashboardPage() {
                         <TriageBadge level={c.triageLevel} size="sm" />
                       </td>
                       <td>
-                        <span className="font-medium text-text-primary">{c.patientName}</span>
+                        <span className="font-medium text-foreground">{c.patientName}</span>
                         <MonoValue size="xs" color="muted" className="mt-0.5 block">
                           {c.id}
                         </MonoValue>
                       </td>
-                      <td className="max-w-[220px] truncate text-text-secondary">
+                      <td className="max-w-[220px] truncate text-secondary">
                         {c.chiefComplaint}
                       </td>
                       <td>
                         {c.topDiagnosis ? (
                           <div>
-                            <span className="font-medium text-text-primary">{c.topDiagnosis}</span>
+                            <span className="font-medium text-foreground">{c.topDiagnosis}</span>
                             {c.topDiagnosisConfidence != null && (
                               <MonoValue size="xs" color="primary" className="mt-0.5 block">
                                 {c.topDiagnosisConfidence <= 1
@@ -226,7 +226,7 @@ export default function DashboardPage() {
                             )}
                           </div>
                         ) : (
-                          <span className="text-text-muted">—</span>
+                          <span className="text-tertiary">—</span>
                         )}
                       </td>
                       <td className="whitespace-nowrap pr-6">
@@ -256,10 +256,10 @@ export default function DashboardPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium leading-snug text-text-primary">
+                      <p className="text-sm font-medium leading-snug text-foreground">
                         {alert.message}
                       </p>
-                      <p className="mt-1 text-xs text-text-secondary">{alert.patientName}</p>
+                      <p className="mt-1 text-xs text-secondary">{alert.patientName}</p>
                     </div>
                     <MonoValue size="xs" color="muted" className="shrink-0">
                       {formatRelativeTime(alert.triggeredAt)}
@@ -267,7 +267,7 @@ export default function DashboardPage() {
                   </div>
                   <Link
                     href="/app/alerts"
-                    className="mt-2.5 inline-flex text-xs font-medium text-primary hover:underline"
+                    className="mt-2.5 inline-flex text-xs font-medium text-foreground hover:underline"
                   >
                     Review alert →
                   </Link>
@@ -292,7 +292,7 @@ export default function DashboardPage() {
                     'flex w-full items-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-fast',
                     primary
                       ? 'btn-primary justify-start'
-                      : 'btn-secondary justify-start border-transparent bg-bg-elevated/50 hover:bg-bg-hover'
+                      : 'btn-secondary justify-start border-transparent bg-surface-secondary/50 hover:bg-surface-secondary'
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden />
@@ -316,10 +316,10 @@ export default function DashboardPage() {
               />
               <PanelBody>
                 <div className="mb-4 flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-bold tabular-nums text-text-primary">
+                  <span className="font-mono text-2xl font-bold tabular-nums text-foreground">
                     {latestAccuracy != null ? `${latestAccuracy}%` : '—'}
                   </span>
-                  <span className="text-xs font-medium text-text-secondary">latest day</span>
+                  <span className="text-xs font-medium text-secondary">latest day</span>
                 </div>
                 <div className="h-[140px]">
                   <ResponsiveContainer width="100%" height="100%">
@@ -327,16 +327,10 @@ export default function DashboardPage() {
                       data={accuracyData}
                       margin={{ top: 4, right: 0, left: 0, bottom: 0 }}
                     >
-                      <defs>
-                        <linearGradient id="grad-accuracy" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.28} />
-                          <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
                       <XAxis
                         dataKey="day"
                         tick={{
-                          fill: 'var(--text-muted)',
+                          fill: 'var(--text-tertiary)',
                           fontSize: 10,
                           fontFamily: 'var(--font-mono)',
                         }}
@@ -348,11 +342,12 @@ export default function DashboardPage() {
                       <Area
                         type="monotone"
                         dataKey="accuracy"
-                        stroke="var(--primary)"
+                        stroke="var(--foreground)"
                         strokeWidth={2}
-                        fill="url(#grad-accuracy)"
+                        fill="var(--foreground)"
+                        fillOpacity={0.08}
                         dot={false}
-                        activeDot={{ r: 4, fill: 'var(--primary)', strokeWidth: 0 }}
+                        activeDot={{ r: 4, fill: 'var(--foreground)', strokeWidth: 0 }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -369,10 +364,10 @@ export default function DashboardPage() {
               />
               <PanelBody>
                 <div className="mb-4 flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-bold tabular-nums text-text-primary">
+                  <span className="font-mono text-2xl font-bold tabular-nums text-foreground">
                     {volumeTotal}
                   </span>
-                  <span className="text-xs font-medium text-text-secondary">cases in period</span>
+                  <span className="text-xs font-medium text-secondary">cases in period</span>
                 </div>
                 <div className="h-[140px]">
                   <ResponsiveContainer width="100%" height="100%">
@@ -383,7 +378,7 @@ export default function DashboardPage() {
                       <XAxis
                         dataKey="day"
                         tick={{
-                          fill: 'var(--text-muted)',
+                          fill: 'var(--text-tertiary)',
                           fontSize: 10,
                           fontFamily: 'var(--font-mono)',
                         }}
@@ -394,7 +389,7 @@ export default function DashboardPage() {
                       <Tooltip content={<ChartTooltip />} />
                       <Bar
                         dataKey="count"
-                        fill="var(--accent)"
+                        fill="var(--foreground)"
                         radius={[3, 3, 0, 0]}
                         maxBarSize={20}
                       />

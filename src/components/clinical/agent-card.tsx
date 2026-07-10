@@ -29,7 +29,7 @@ interface AgentCardProps {
 }
 
 const statusIcons = {
-  queued:   <Clock className="h-3.5 w-3.5 text-text-muted" aria-hidden />,
+  queued:   <Clock className="h-3.5 w-3.5 text-tertiary" aria-hidden />,
   running:  <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" aria-hidden />,
   complete: <CheckCircle className="h-3.5 w-3.5 text-success" aria-hidden />,
   error:    <AlertCircle className="h-3.5 w-3.5 text-danger" aria-hidden />,
@@ -52,7 +52,7 @@ export function AgentCard({
   return (
     <div
       className={cn(
-        'rounded-lg border border-border-subtle bg-bg-elevated overflow-hidden',
+        'rounded-lg border border-border-secondary bg-surface-secondary overflow-hidden',
         className
       )}
       style={{ borderLeftColor: meta.color, borderLeftWidth: 3 }}
@@ -65,14 +65,14 @@ export function AgentCard({
         />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-text-primary">{meta.label}</span>
-            <span className="flex items-center gap-1 text-xs text-text-secondary">
+            <span className="text-xs font-semibold text-foreground">{meta.label}</span>
+            <span className="flex items-center gap-1 text-xs text-secondary">
               {statusIcons[status]}
               {statusLabels[status]}
             </span>
           </div>
           {summary && status === 'complete' && (
-            <p className="mt-0.5 text-xs text-text-secondary line-clamp-2">{summary}</p>
+            <p className="mt-0.5 text-xs text-secondary line-clamp-2">{summary}</p>
           )}
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -82,14 +82,14 @@ export function AgentCard({
             </MonoValue>
           )}
           {durationMs !== undefined && status === 'complete' && (
-            <MonoValue size="xs" className="text-text-muted">
+            <MonoValue size="xs" className="text-tertiary">
               {durationMs >= 1000 ? `${(durationMs / 1000).toFixed(1)}s` : `${durationMs}ms`}
             </MonoValue>
           )}
           {summary && (
             <button
               onClick={() => setIsExpanded((e) => !e)}
-              className="text-text-muted hover:text-text-secondary transition-colors"
+              className="text-tertiary hover:text-secondary transition-colors"
               aria-label={isExpanded ? 'Collapse agent output' : 'Expand agent output'}
               aria-expanded={isExpanded}
             >
@@ -100,14 +100,14 @@ export function AgentCard({
       </div>
 
       {isExpanded && summary && (
-        <div className="border-t border-border-subtle px-3 py-2 bg-bg-base">
-          <p className="text-xs text-text-secondary leading-relaxed">{summary}</p>
+        <div className="border-t border-border-secondary px-3 py-2 bg-background">
+          <p className="text-xs text-secondary leading-relaxed">{summary}</p>
           {sourcesUsed && sourcesUsed.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {sourcesUsed.map((source) => (
                 <span
                   key={source}
-                  className="rounded px-1.5 py-0.5 text-xs bg-bg-elevated text-text-muted border border-border-subtle"
+                  className="rounded px-1.5 py-0.5 text-xs bg-surface-secondary text-tertiary border border-border-secondary"
                 >
                   {source}
                 </span>

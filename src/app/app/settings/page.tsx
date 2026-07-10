@@ -46,7 +46,7 @@ function SaveButton({ loading }: { loading?: boolean }) {
       <button
         type="submit"
         disabled={loading}
-        className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-text-inverse hover:bg-primary-hover disabled:opacity-50 transition-colors"
+        className="rounded-md bg-foreground px-5 py-2 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50 transition-colors"
       >
         {loading ? 'Saving…' : 'Save Changes'}
       </button>
@@ -89,7 +89,7 @@ function ProfileSection() {
 
   return (
     <form onSubmit={onSubmit} className={cardClass}>
-      <h2 className="mb-5 text-base font-semibold text-text-primary">Profile</h2>
+      <h2 className="font-display mb-5 text-base font-semibold text-foreground">Profile</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass}>Full Name</label>
@@ -133,7 +133,7 @@ function NotificationsSection() {
       onSubmit={handleSubmit(() => toast.success('Notification preferences saved'))}
       className={cardClass}
     >
-      <h2 className="mb-5 text-base font-semibold text-text-primary">Notifications</h2>
+      <h2 className="font-display mb-5 text-base font-semibold text-foreground">Notifications</h2>
       <div className="space-y-3">
         {(
           [
@@ -146,9 +146,9 @@ function NotificationsSection() {
         ).map(([name, label]) => (
           <label
             key={name}
-            className="flex items-center justify-between rounded-lg border border-border bg-bg-elevated px-4 py-3"
+            className="flex items-center justify-between rounded-lg border border-border-primary bg-surface-secondary px-4 py-3"
           >
-            <span className="text-sm text-text-primary">{label}</span>
+            <span className="text-sm text-foreground">{label}</span>
             <input type="checkbox" className="accent-primary" {...register(name)} />
           </label>
         ))}
@@ -170,12 +170,12 @@ function LanguageSection() {
       onSubmit={handleSubmit(() => toast.success('Language preference saved'))}
       className={cardClass}
     >
-      <h2 className="mb-5 text-base font-semibold text-text-primary">Language</h2>
+      <h2 className="font-display mb-5 text-base font-semibold text-foreground">Language</h2>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {LANGUAGES.map((lang) => (
           <label
             key={lang}
-            className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-bg-elevated px-4 py-3 has-[:checked]:border-primary has-[:checked]:bg-primary-muted"
+            className="flex cursor-pointer items-center gap-3 rounded-lg border border-border-primary bg-surface-secondary px-4 py-3 has-[:checked]:border-primary has-[:checked]:bg-surface-secondary"
           >
             <input
               type="radio"
@@ -183,11 +183,11 @@ function LanguageSection() {
               className="accent-primary"
               {...register('language')}
             />
-            <span className="text-sm text-text-primary">{lang}</span>
+            <span className="text-sm text-foreground">{lang}</span>
           </label>
         ))}
       </div>
-      <p className="mt-4 text-xs text-text-muted">
+      <p className="mt-4 text-xs text-tertiary">
         Clinical notes are translated to English for AI analysis regardless of display language.
       </p>
       <SaveButton loading={formState.isSubmitting} />
@@ -209,7 +209,7 @@ function SpecialtySection() {
       onSubmit={handleSubmit(() => toast.success('Specialty settings saved'))}
       className={cardClass}
     >
-      <h2 className="mb-5 text-base font-semibold text-text-primary">Specialty</h2>
+      <h2 className="font-display mb-5 text-base font-semibold text-foreground">Specialty</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass}>Primary specialty</label>
@@ -256,7 +256,7 @@ function EhrSection() {
       onSubmit={handleSubmit(() => toast.success('EHR integration settings saved'))}
       className={cardClass}
     >
-      <h2 className="mb-5 text-base font-semibold text-text-primary">EHR Integration</h2>
+      <h2 className="font-display mb-5 text-base font-semibold text-foreground">EHR Integration</h2>
       <div className="space-y-4">
         <div>
           <label className={labelClass}>FHIR endpoint URL</label>
@@ -278,7 +278,7 @@ function EhrSection() {
         ) : null}
         <div className="flex items-center gap-2">
           <StatusBadge label="Connected" variant="success" dot />
-          <span className="text-xs text-text-muted">Apollo FHIR R4</span>
+          <span className="text-xs text-tertiary">Apollo FHIR R4</span>
         </div>
       </div>
       <SaveButton loading={formState.isSubmitting} />
@@ -300,7 +300,7 @@ function AbdmSection() {
       className={cardClass}
     >
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-text-primary">ABDM</h2>
+        <h2 className="font-display text-base font-semibold text-foreground">ABDM</h2>
         <StatusBadge label="Connected" variant="success" dot />
       </div>
       <div className="space-y-4">
@@ -308,8 +308,8 @@ function AbdmSection() {
           <label className={labelClass}>HRP ID</label>
           <input className={inputClass} {...register('hrpId')} />
         </div>
-        <label className="flex items-center justify-between rounded-lg border border-border bg-bg-elevated px-4 py-3">
-          <span className="text-sm text-text-primary">Enable auto-consent for linked records</span>
+        <label className="flex items-center justify-between rounded-lg border border-border-primary bg-surface-secondary px-4 py-3">
+          <span className="text-sm text-foreground">Enable auto-consent for linked records</span>
           <input type="checkbox" className="accent-primary" {...register('autoConsent')} />
         </label>
       </div>
@@ -328,23 +328,23 @@ function BillingSection() {
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-wide text-text-muted">Current plan</p>
-          <h2 className="text-lg font-semibold text-text-primary">Clinic Plan</h2>
+          <p className="text-xs uppercase tracking-wide text-tertiary">Current plan</p>
+          <h2 className="font-display text-lg font-semibold text-foreground">Clinic Plan</h2>
           <p className="mt-1 text-2xl font-bold text-primary">
             ₹4,999
-            <span className="text-sm font-normal text-text-muted">/month</span>
+            <span className="text-sm font-normal text-tertiary">/month</span>
           </p>
         </div>
         <StatusBadge label="Active" variant="success" dot />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-border bg-bg-elevated px-4 py-3">
-          <p className="text-xs text-text-muted">Next billing</p>
-          <p className="font-medium text-text-primary">2026-08-01</p>
+        <div className="rounded-lg border border-border-primary bg-surface-secondary px-4 py-3">
+          <p className="text-xs text-tertiary">Next billing</p>
+          <p className="font-medium text-foreground">2026-08-01</p>
         </div>
-        <div className="rounded-lg border border-border bg-bg-elevated px-4 py-3">
-          <p className="text-xs text-text-muted">Payment method</p>
-          <p className="font-medium text-text-primary">Visa ···· 4242</p>
+        <div className="rounded-lg border border-border-primary bg-surface-secondary px-4 py-3">
+          <p className="text-xs text-tertiary">Payment method</p>
+          <p className="font-medium text-foreground">Visa ···· 4242</p>
         </div>
       </div>
       <SaveButton loading={formState.isSubmitting} />
@@ -394,8 +394,8 @@ export default function SettingsPage() {
                 onClick={() => setActiveSection(section.id)}
                 className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-primary-muted text-primary'
-                    : 'text-text-muted hover:bg-bg-elevated hover:text-text-secondary'
+                    ? 'bg-surface-secondary text-primary'
+                    : 'text-tertiary hover:bg-surface-secondary hover:text-secondary'
                 }`}
               >
                 {section.icon}

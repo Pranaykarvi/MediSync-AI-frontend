@@ -39,11 +39,11 @@ export function DiagnosticAccuracyChart({ data, className }: DiagnosticAccuracyC
         <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="grad-top1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.22} />
-              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
+              <stop offset="0%" stopColor="var(--foreground)" stopOpacity={0.22} />
+              <stop offset="100%" stopColor="var(--foreground)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="var(--color-border-subtle)" strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid stroke="var(--border-secondary)" strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="label"
             tick={{ fill: 'var(--color-text-muted)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
@@ -62,11 +62,11 @@ export function DiagnosticAccuracyChart({ data, className }: DiagnosticAccuracyC
           />
           <Tooltip
             contentStyle={{
-              background: 'var(--color-bg-elevated)',
+              background: 'var(--background)',
               border: '1px solid var(--color-border)',
               borderRadius: 8,
               fontSize: 12,
-              boxShadow: 'var(--shadow-elevated)',
+              boxShadow: 'var(--shadow-sm)',
             }}
             labelStyle={{ color: 'var(--color-text-secondary)' }}
             formatter={(value: number, name: string) => [
@@ -87,17 +87,17 @@ export function DiagnosticAccuracyChart({ data, className }: DiagnosticAccuracyC
           <Area
             type="monotone"
             dataKey="accuracyPct"
-            stroke="var(--color-primary)"
+            stroke="var(--foreground)"
             strokeWidth={2}
             fill="url(#grad-top1)"
             dot={false}
-            activeDot={{ r: 4, fill: 'var(--color-primary)', strokeWidth: 0 }}
+            activeDot={{ r: 4, fill: 'var(--foreground)', strokeWidth: 0 }}
           />
         </AreaChart>
       </ResponsiveContainer>
-      <div className="mt-2 flex items-center justify-center gap-6 text-[11px] text-text-muted">
+      <div className="mt-2 flex items-center justify-center gap-6 text-[11px] text-tertiary">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded-full bg-primary" aria-hidden /> Top-1 accuracy
+          <span className="h-0.5 w-4 rounded-full bg-foreground" aria-hidden /> Top-1 accuracy
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4 rounded-full bg-accent opacity-70" aria-hidden /> Top-3 accuracy

@@ -39,7 +39,7 @@ function StepIndicator({
   onSelect: (n: number) => void
 }) {
   return (
-    <div className="flex items-center justify-center gap-0 px-4 py-5 border-b border-border-subtle overflow-x-auto">
+    <div className="flex items-center justify-center gap-0 px-4 py-5 border-b border-border-secondary overflow-x-auto">
       {STEPS.map(({ n, label }, i) => {
         const isCompleted = n < current
         const isActive = n === current
@@ -49,7 +49,7 @@ function StepIndicator({
               <div
                 className={cn(
                   'w-8 h-px shrink-0',
-                  n <= current ? 'bg-primary' : 'bg-border-subtle'
+                  n <= current ? 'bg-foreground' : 'bg-border-secondary'
                 )}
               />
             )}
@@ -61,9 +61,9 @@ function StepIndicator({
               <div
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold border-2 transition-colors duration-fast',
-                  isCompleted && 'bg-success border-success text-text-inverse',
-                  isActive && !isCompleted && 'bg-primary border-primary text-text-inverse',
-                  !isActive && !isCompleted && 'bg-bg-elevated border-border-subtle text-text-muted'
+                  isCompleted && 'bg-success border-success text-background',
+                  isActive && !isCompleted && 'bg-foreground border-primary text-background',
+                  !isActive && !isCompleted && 'bg-surface-secondary border-border-secondary text-tertiary'
                 )}
               >
                 {isCompleted ? <Check className="h-3.5 w-3.5" aria-hidden /> : n}
@@ -71,7 +71,7 @@ function StepIndicator({
               <span
                 className={cn(
                   'text-2xs font-medium whitespace-nowrap',
-                  isActive ? 'text-text-primary' : isCompleted ? 'text-success' : 'text-text-muted'
+                  isActive ? 'text-foreground' : isCompleted ? 'text-success' : 'text-tertiary'
                 )}
               >
                 {label}
@@ -138,7 +138,7 @@ export default function DemoPage() {
 
   if (!caseData) {
     return (
-      <div className="min-h-screen bg-bg-base flex items-center justify-center text-text-secondary">
+      <div className="min-h-screen bg-background flex items-center justify-center text-secondary">
         Demo case unavailable.
       </div>
     )
@@ -149,20 +149,20 @@ export default function DemoPage() {
   const consensusPct = Math.round(caseData.interAgentAgreementScore * 100)
 
   return (
-    <div className="min-h-screen bg-bg-base text-text-primary">
-      <nav className="sticky top-0 z-50 flex items-center justify-between border-b border-border-subtle bg-bg-base px-6 h-14">
+    <div className="min-h-screen bg-background text-foreground">
+      <nav className="sticky top-0 z-50 flex items-center justify-between border-b border-border-secondary bg-background px-6 h-14">
         <div className="flex items-center gap-2.5">
           <Brain className="h-5 w-5 text-primary" aria-hidden />
           <span className="font-bold">MediSync AI</span>
-          <span className="rounded border border-primary/30 bg-primary-muted px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-primary">
+          <span className="rounded border border-primary/30 bg-surface-secondary px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-foreground">
             Demo
           </span>
         </div>
         <Link
-          href="/sign-up"
-          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-text-inverse hover:bg-primary-hover transition-colors duration-fast"
+          href="/#request-demo"
+          className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90 transition-colors duration-fast"
         >
-          Create Account
+          Request a Demo
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </nav>
@@ -173,7 +173,7 @@ export default function DemoPage() {
         <div className="card p-6 sm:p-8">
           {step === 1 && (
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-text-primary">
+              <h2 className="text-xl font-semibold text-foreground">
                 Patient Registration — {caseData.patientName}
               </h2>
               <div className="grid sm:grid-cols-2 gap-4">
@@ -192,8 +192,8 @@ export default function DemoPage() {
                     key={field.label}
                     className={field.span === 2 ? 'sm:col-span-2' : undefined}
                   >
-                    <p className="text-xs font-medium text-text-muted mb-1">{field.label}</p>
-                    <div className="rounded-md border border-border-subtle bg-bg-elevated px-3 py-2 text-sm text-text-primary">
+                    <p className="text-xs font-medium text-tertiary mb-1">{field.label}</p>
+                    <div className="rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-sm text-foreground">
                       {field.value}
                     </div>
                   </div>
@@ -205,10 +205,10 @@ export default function DemoPage() {
           {step === 2 && (
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <h2 className="text-xl font-semibold text-text-primary">Clinical Documentation</h2>
+                <h2 className="text-xl font-semibold text-foreground">Clinical Documentation</h2>
                 <StatusBadge label={`${caseData.language} → English`} variant="info" size="sm" />
               </div>
-              <div className="rounded-lg border border-border-subtle bg-bg-elevated p-4 text-sm text-text-secondary leading-relaxed whitespace-pre-line">
+              <div className="rounded-lg border border-border-secondary bg-surface-secondary p-4 text-sm text-secondary leading-relaxed whitespace-pre-line">
                 {caseData.clinicalNotes}
               </div>
             </div>
@@ -216,9 +216,9 @@ export default function DemoPage() {
 
           {step === 3 && (
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-text-primary">Vitals & Laboratory</h2>
+              <h2 className="text-xl font-semibold text-foreground">Vitals & Laboratory</h2>
               {vitalsForGrid && <VitalsGrid vitals={vitalsForGrid} />}
-              <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-muted px-4 py-3 text-sm text-warning">
+              <div className="flex items-start gap-2 rounded-lg border border-warning/40 border-l-[3px] border-l-warning bg-background px-4 py-3 text-sm text-warning">
                 <Activity className="h-4 w-4 shrink-0 mt-0.5" aria-hidden />
                 Fever 39.1°C with tachycardia — thrombocytopenia flagged for dengue/malaria workup
               </div>
@@ -226,20 +226,20 @@ export default function DemoPage() {
                 {caseData.labResults.map((lab) => (
                   <div
                     key={lab.id}
-                    className="rounded-lg border border-border-subtle bg-bg-elevated p-3"
+                    className="rounded-lg border border-border-secondary bg-surface-secondary p-3"
                   >
-                    <p className="text-xs text-text-muted">{lab.name}</p>
+                    <p className="text-xs text-tertiary">{lab.name}</p>
                     <div className="flex items-baseline gap-2 mt-1">
                       <MonoValue
                         size="lg"
                         className={cn(
                           'font-semibold',
-                          lab.status === 'critical' ? 'text-danger' : 'text-text-primary'
+                          lab.status === 'critical' ? 'text-danger' : 'text-foreground'
                         )}
                       >
                         {lab.value.toLocaleString('en-IN')}
                       </MonoValue>
-                      <span className="text-xs text-text-muted">{lab.unit}</span>
+                      <span className="text-xs text-tertiary">{lab.unit}</span>
                       {lab.status !== 'normal' && (
                         <StatusBadge
                           label={lab.status}
@@ -256,7 +256,7 @@ export default function DemoPage() {
 
           {step === 4 && (
             <div className="space-y-8">
-              <h2 className="text-xl font-semibold text-text-primary">Multi-Agent AI Pipeline</h2>
+              <h2 className="text-xl font-semibold text-foreground">Multi-Agent AI Pipeline</h2>
               <div className="flex justify-center">
                 <AgentPulseRing variant="dashboard" showLabels agentStatuses={agentStatuses} />
               </div>
@@ -273,7 +273,7 @@ export default function DemoPage() {
                         dot
                         size="sm"
                       />
-                      <p className="mt-2 text-xs text-text-secondary line-clamp-2">
+                      <p className="mt-2 text-xs text-secondary line-clamp-2">
                         {output.summary}
                       </p>
                     </div>
@@ -285,16 +285,16 @@ export default function DemoPage() {
 
           {step === 5 && (
             <div className="space-y-8">
-              <h2 className="text-xl font-semibold text-text-primary">AI Differential Diagnosis</h2>
+              <h2 className="text-xl font-semibold text-foreground">AI Differential Diagnosis</h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 {caseData.differential.map((dx) => (
                   <div key={dx.id} className="card p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <MonoValue size="xs" className="text-text-muted">
+                        <MonoValue size="xs" className="text-tertiary">
                           {dx.icdCode}
                         </MonoValue>
-                        <p className="text-sm font-medium text-text-primary mt-0.5">
+                        <p className="text-sm font-medium text-foreground mt-0.5">
                           {dx.diagnosisName}
                         </p>
                       </div>
@@ -305,9 +305,9 @@ export default function DemoPage() {
                         {formatConfidence(dx.confidence)}
                       </MonoValue>
                     </div>
-                    <div className="h-1.5 rounded-full bg-bg-elevated overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-surface-secondary overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-primary transition-all duration-slow"
+                        className="h-full rounded-full bg-foreground transition-all duration-slow"
                         style={{ width: `${Math.round(dx.confidence * 100)}%` }}
                       />
                     </div>
@@ -321,11 +321,11 @@ export default function DemoPage() {
                   label="Inter-Agent Consensus"
                 />
               </div>
-              <div className="rounded-lg border border-primary/30 bg-primary-muted p-4 flex gap-3">
+              <div className="rounded-lg border border-primary/30 bg-surface-secondary p-4 flex gap-3">
                 <Zap className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden />
                 <div>
-                  <p className="text-xs font-semibold text-primary mb-1">Recommended Action</p>
-                  <p className="text-sm text-text-primary leading-relaxed">
+                  <p className="text-xs font-semibold text-foreground mb-1">Recommended Action</p>
+                  <p className="text-sm text-foreground leading-relaxed">
                     Obtain peripheral smear and NS1 antigen stat. Avoid NSAIDs given thrombocytopenia.
                     Consider presumptive ACT per WHO guidelines while ruling out dengue haemorrhagic fever.
                     Top diagnosis: {topDiagnosis?.diagnosisName} at{' '}
@@ -334,7 +334,7 @@ export default function DemoPage() {
                 </div>
               </div>
               <div className="space-y-3">
-                <h3 className="text-sm font-semibold text-text-primary">Agent Outputs</h3>
+                <h3 className="text-sm font-semibold text-foreground">Agent Outputs</h3>
                 {caseData.agentOutputs.slice(0, 4).map((output) => (
                   <AgentCard key={output.agentId} output={output} />
                 ))}
@@ -348,7 +348,7 @@ export default function DemoPage() {
             <button
               type="button"
               onClick={() => setStep((s) => s - 1)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-bg-elevated px-4 py-2 text-sm text-text-secondary hover:text-text-primary transition-colors duration-fast"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border-secondary bg-surface-secondary px-4 py-2 text-sm text-secondary hover:text-foreground transition-colors duration-fast"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
               Previous
@@ -364,8 +364,8 @@ export default function DemoPage() {
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors duration-fast',
                 step === 4 && !allAgentsDone
-                  ? 'bg-bg-elevated text-text-muted cursor-not-allowed'
-                  : 'bg-primary text-text-inverse hover:bg-primary-hover'
+                  ? 'bg-surface-secondary text-tertiary cursor-not-allowed'
+                  : 'bg-foreground text-background hover:opacity-90'
               )}
             >
               Next
@@ -375,17 +375,17 @@ export default function DemoPage() {
         </div>
       </main>
 
-      <section className="border-t border-border-subtle bg-bg-surface py-16 px-4 text-center">
-        <h2 className="text-2xl font-bold text-text-primary mb-3">See it work on your real cases.</h2>
-        <p className="text-text-secondary max-w-lg mx-auto mb-6">
+      <section className="border-t border-border-secondary bg-background py-16 px-4 text-center">
+        <h2 className="text-2xl font-bold text-foreground mb-3">See it work on your real cases.</h2>
+        <p className="text-secondary max-w-lg mx-auto mb-6">
           MediSync AI analyses clinical notes, vitals, and lab data to generate differential
           diagnoses in under 90 seconds.
         </p>
         <Link
-          href="/sign-up"
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-sm font-semibold text-text-inverse hover:bg-primary-hover transition-colors duration-fast"
+          href="/#request-demo"
+          className="inline-flex items-center gap-2 rounded-md bg-foreground px-6 py-2.5 text-sm font-semibold text-background hover:opacity-90 transition-colors duration-fast"
         >
-          Request Full Access
+          Request a Demo
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </section>

@@ -32,7 +32,7 @@ export function AppShell({
   }, [setSidebarCollapsed])
 
   return (
-    <div className="flex h-screen overflow-hidden bg-bg-base">
+    <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar className="hidden md:flex flex-col shrink-0 h-full z-20" />
 
       <div className="flex flex-1 flex-col overflow-hidden min-w-0">
@@ -43,11 +43,11 @@ export function AppShell({
 
         {/* Non-dismissible AI disclaimer — always visible, never interactive */}
         <div
-          className="flex h-7 shrink-0 items-center justify-center border-b border-border-subtle bg-bg-elevated px-4"
+          className="flex h-7 shrink-0 items-center justify-center border-b border-border-secondary bg-surface-secondary px-4"
           role="status"
           aria-label="AI disclaimer"
         >
-          <span className="text-[11px] text-text-muted">
+          <span className="text-[11px] text-tertiary">
             AI-assisted clinical decision support — always verify findings with independent clinical judgment
           </span>
         </div>
@@ -57,7 +57,7 @@ export function AppShell({
           id="main-content"
           tabIndex={-1}
         >
-          <div className="app-shell-content mx-auto w-full max-w-[var(--content-max-width)] px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
+          <div className="app-shell-content mx-auto w-full max-w-[var(--content-max-width)] px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
             {children}
           </div>
         </main>

@@ -26,7 +26,6 @@ export function AgentStatusDots({ agentStatuses, className }: AgentStatusDotsPro
       {AGENT_IDS.map((id) => {
         const status = agentStatuses?.[id]
         const meta = AGENT_META[id]
-        const isRunning = status === 'running'
         const isError = status === 'error'
         const isActive = status === 'running' || status === 'complete'
 
@@ -43,11 +42,7 @@ export function AgentStatusDots({ agentStatuses, className }: AgentStatusDotsPro
                   ? 'var(--danger)'
                   : isActive
                     ? meta.hexColor
-                    : 'var(--border-strong)',
-                opacity: isActive ? 1 : isError ? 1 : 0.3,
-                boxShadow: isRunning
-                  ? `0 0 0 2px var(--bg-surface), 0 0 0 3.5px ${meta.hexColor}80`
-                  : 'none',
+                    : 'var(--surface-tertiary)',
               }}
               aria-hidden
             />

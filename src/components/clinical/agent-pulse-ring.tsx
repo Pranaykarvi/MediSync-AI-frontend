@@ -40,62 +40,6 @@ const sizeConfig = {
   hero: { container: 480, scale: 1.5  },
 }
 
-function OrbitalDot({
-  config,
-  isActive,
-  reducedMotion,
-}: {
-  config: AgentRingConfig
-  isActive: boolean
-  reducedMotion: boolean
-}) {
-  const circumference = 2 * Math.PI * config.radius
-
-  return (
-    <g>
-      {/* Orbital ring track */}
-      <circle
-        cx="0"
-        cy="0"
-        r={config.radius}
-        fill="none"
-        stroke={config.color}
-        strokeWidth="1"
-        strokeOpacity={isActive ? 0.15 : 0.06}
-      />
-
-      {/* Animated dot */}
-      {isActive && (
-        <motion.circle
-          r={config.size / 2}
-          fill={config.color}
-          filter={`drop-shadow(0 0 ${config.size}px ${config.color})`}
-          animate={
-            reducedMotion
-              ? {}
-              : {
-                  rotate: [config.startAngle, config.startAngle + 360],
-                }
-          }
-          transition={{
-            duration: config.speed,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-          style={{
-            offsetPath: `path('M 0 -${config.radius} A ${config.radius} ${config.radius} 0 1 1 -0.01 -${config.radius}')`,
-            transformOrigin: '0 0',
-          }}
-          // Fallback: use cx/cy on a circle at top of orbit, animate rotation
-        >
-        </motion.circle>
-      )}
-
-      {/* Simplified: use transform rotate on a group */}
-    </g>
-  )
-}
-
 function AnimatedOrbitDot({
   config,
   isActive,
@@ -123,17 +67,6 @@ function AnimatedOrbitDot({
         cy={-config.radius}
         r={config.size / 2}
         fill={config.color}
-        style={{
-          filter: `drop-shadow(0 0 ${config.size}px ${config.color}80)`,
-        }}
-      />
-      {/* Trailing glow */}
-      <circle
-        cx={0}
-        cy={-config.radius}
-        r={config.size}
-        fill={config.color}
-        opacity={0.2}
       />
     </motion.g>
   )
@@ -167,29 +100,15 @@ export function AgentPulseRing({
         className="overflow-visible"
       >
         {/* Center core */}
-        <circle cx="0" cy="0" r="20" fill="var(--bg-elevated)" />
-        <circle cx="0" cy="0" r="20" stroke="var(--primary)" strokeWidth="1.5" fill="none" strokeOpacity="0.5" />
-
-        {/* Pulsing core glow */}
-        {!reducedMotion && (
-          <motion.circle
-            cx="0"
-            cy="0"
-            r="20"
-            fill="none"
-            stroke="var(--primary)"
-            strokeWidth="2"
-            animate={{ r: [20, 28, 20], opacity: [0.5, 0, 0.5] }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        )}
+        <circle cx="0" cy="0" r="20" fill="var(--background)" />
+        <circle cx="0" cy="0" r="20" stroke="var(--foreground)" strokeWidth="1.5" fill="none" strokeOpacity="0.5" />
 
         {/* Medisync logo-ish center mark */}
         <text
           x="0"
           y="5"
           textAnchor="middle"
-          fill="var(--primary)"
+          fill="var(--foreground)"
           fontSize="10"
           fontWeight="600"
           style={{ fontFamily: 'system-ui' }}

@@ -39,7 +39,7 @@ export function AgentDisagreementChart({ data, className }: AgentDisagreementCha
           margin={{ top: 4, right: 16, left: 8, bottom: 0 }}
           barCategoryGap="28%"
         >
-          <CartesianGrid stroke="var(--color-border-subtle)" strokeDasharray="3 3" horizontal={false} />
+          <CartesianGrid stroke="var(--border-secondary)" strokeDasharray="3 3" horizontal={false} />
           <XAxis
             type="number"
             domain={[0, 'dataMax + 4']}
@@ -59,17 +59,17 @@ export function AgentDisagreementChart({ data, className }: AgentDisagreementCha
           <Tooltip
             cursor={{ fill: 'var(--color-bg-hover)', opacity: 0.4 }}
             contentStyle={{
-              background: 'var(--color-bg-elevated)',
+              background: 'var(--background)',
               border: '1px solid var(--color-border)',
               borderRadius: 8,
               fontSize: 12,
-              boxShadow: 'var(--shadow-elevated)',
+              boxShadow: 'var(--shadow-sm)',
             }}
             formatter={(value: number) => [`${value}%`, 'Disagreement']}
           />
           <Bar
             dataKey="disagreement"
-            fill="var(--color-primary)"
+            fill="var(--foreground)"
             radius={[0, 4, 4, 0]}
             maxBarSize={18}
           />
