@@ -10,6 +10,8 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useCases } from '@/hooks/useCases'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { AssignDoctorControl } from '@/components/clinical/AssignDoctorControl'
 import { cn, formatRelativeTime, formatConfidence } from '@/lib/utils'
 import type { CaseListItem, PipelineStatus, TriageLevel } from '@/types/case'
 
@@ -107,6 +109,8 @@ function SortableHeader({ label, field, sortField, sortDir, onSort }: SortableHe
 
 export default function CasesPage() {
   const { data: cases, isLoading } = useCases()
+  const { data: currentUser } = useCurrentUser()
+  const canAssignDoctor = currentUser?.role === 'hospital_admin' || currentUser?.role === 'front_desk'
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [triageFilter, setTriageFilter] = useState('all')
@@ -348,7 +352,16 @@ export default function CasesPage() {
                           dot
                         />
                       </td>
-                      <td className="px-4 py-3 text-secondary">{c.assignedDoctorName}</td>
+                      <td className="px-4 py-3 text-secondary">
+                        {canAssignDoctor ? (
+                          <AssignDoctorControl
+                            caseId={c.id}
+                            currentDoctorName={c.assignedDoctorName}
+                          />
+                        ) : (
+                          c.assignedDoctorName
+                        )}
+                      </td>
                       <td className="px-4 py-3">
                         <MonoValue size="xs" color="muted">
                           {formatRelativeTime(c.updatedAt)}

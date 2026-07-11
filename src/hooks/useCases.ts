@@ -6,6 +6,7 @@ import {
   getCases,
   getCase,
   updateDiagnosisDecision,
+  assignCaseDoctor,
   type DiagnosisDecisionPayload,
 } from '@/lib/api/cases'
 
@@ -42,6 +43,21 @@ export function useDiagnosisDecision(caseId: string) {
     },
     onError: () => {
       toast.error('Could not save diagnosis decision')
+    },
+  })
+}
+
+export function useAssignDoctor(caseId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (assignedDoctorId: string) => assignCaseDoctor(caseId, assignedDoctorId),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['cases', caseId] })
+      queryClient.invalidateQueries({ queryKey: ['cases'] })
+      toast.success(`Assigned to ${data.assignedDoctorName}`)
+    },
+    onError: () => {
+      toast.error('Could not assign doctor')
     },
   })
 }

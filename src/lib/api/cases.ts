@@ -1,4 +1,5 @@
 import apiClient from './client'
+import axios from 'axios'
 import type { Case, CaseListItem } from '@/types/case'
 
 export async function getCases(): Promise<CaseListItem[]> {
@@ -28,6 +29,60 @@ export async function triggerPipeline(caseId: string): Promise<{ jobId: string }
   return data
 }
 
+export async function uploadCaseDocument(
+  caseId: string,
+  file: File,
+  description?: string
+): Promise<unknown> {
+  const body = new FormData()
+  body.append('file', file)
+  if (description) body.append('description', description)
+  const { data } = await apiClient.post(`/cases/${caseId}/documents`, body, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+  return data
+}
+
+export async function getCaseDocumentFile(caseId: string, docId: string): Promise<Blob> {
+  try {
+    const { data } = await apiClient.get(`/cases/${caseId}/documents/${docId}/file`, {
+      responseType: 'blob',
+    })
+    return data as Blob
+  } catch (err) {
+    if (axios.isAxiosError(err) && err.response?.data instanceof Blob) {
+      const text = await err.response.data.text()
+      try {
+        const parsed = JSON.parse(text) as { error?: string; message?: string }
+        throw new Error(parsed.error || parsed.message || 'Failed to load document')
+      } catch (inner) {
+        if (inner instanceof Error && !(inner instanceof SyntaxError)) throw inner
+        throw new Error('Failed to load document')
+      }
+    }
+    throw err
+  }
+}
+
+export async function addCaseNote(
+  caseId: string,
+  content: string,
+  authorName?: string
+): Promise<unknown> {
+  const { data } = await apiClient.post(`/cases/${caseId}/notes`, {
+    content,
+    authorName: authorName ?? 'Clinician',
+  })
+  return data
+}
+
+export async function exportCaseFhir(caseId: string): Promise<Blob> {
+  const { data } = await apiClient.get(`/cases/${caseId}/fhir`, {
+    responseType: 'blob',
+  })
+  return data as Blob
+}
+
 export type DiagnosisDecision = 'accepted' | 'rejected' | 'modified'
 
 export interface DiagnosisDecisionPayload {
@@ -46,6 +101,17 @@ export async function updateDiagnosisDecision(
   const { data } = await apiClient.put<Case>(
     `/cases/${caseId}/differential/${dxId}`,
     payload
+  )
+  return data
+}
+
+export async function assignCaseDoctor(
+  caseId: string,
+  assignedDoctorId: string
+): Promise<{ assignedDoctorId: string; assignedDoctorName: string }> {
+  const { data } = await apiClient.post<{ assignedDoctorId: string; assignedDoctorName: string }>(
+    `/cases/${caseId}/assign-doctor`,
+    { assignedDoctorId }
   )
   return data
 }

@@ -1,7 +1,11 @@
 'use client'
 
-import { use, useMemo, useState } from 'react'
+import { use, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import axios from 'axios'
+import { toast } from 'sonner'
 import {
   Clock,
   User,
@@ -12,6 +16,8 @@ import {
   Printer,
   Download,
   RefreshCw,
+  Upload,
+  Eye,
 } from 'lucide-react'
 import { TriageBadge } from '@/components/clinical/TriageBadge'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -29,12 +35,22 @@ import { RiskScorePanel } from '@/components/clinical/risk-score-panel'
 import { EvidenceTrail } from '@/components/clinical/evidence-trail'
 import { AgentDebatePanel } from '@/components/clinical/agent-debate-panel'
 import { DoctorDictationControl } from '@/components/voice/doctor-dictation-control'
+import { DocumentPreviewModal } from '@/components/clinical/document-preview-modal'
+import { AssignDoctorControl } from '@/components/clinical/AssignDoctorControl'
 import { useCase, useDiagnosisDecision } from '@/hooks/useCases'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
+import {
+  addCaseNote,
+  exportCaseFhir,
+  triggerPipeline,
+  uploadCaseDocument,
+} from '@/lib/api/cases'
+import { indexPatientVault } from '@/lib/api/vault'
 import { vitalsToGrid, latestVitals } from '@/lib/clinical-utils'
 import { cn, formatRelativeTime, formatDate } from '@/lib/utils'
 import { AGENT_META } from '@/types/agent'
 import type { AgentId, AgentStatus } from '@/types/agent'
-import type { EvidenceItem, PipelineStatus } from '@/types/case'
+import type { EvidenceItem, PipelineStatus, UploadedDocument } from '@/types/case'
 
 const TABS = [
   'Overview',
@@ -128,10 +144,113 @@ function collectEvidence(
 
 export default function CaseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
+  const router = useRouter()
+  const queryClient = useQueryClient()
   const { data: caseData, isLoading, isError, refetch } = useCase(id)
   const diagnosisDecision = useDiagnosisDecision(id)
+  const { data: currentUser } = useCurrentUser()
+  const canAssignDoctor = currentUser?.role === 'hospital_admin' || currentUser?.role === 'front_desk'
   const [activeTab, setActiveTab] = useState<Tab>('Overview')
   const [criticalAcknowledged, setCriticalAcknowledged] = useState(false)
+  const [noteDraft, setNoteDraft] = useState('')
+  const [previewDoc, setPreviewDoc] = useState<UploadedDocument | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const invalidateCase = () => {
+    void queryClient.invalidateQueries({ queryKey: ['cases', id] })
+    void queryClient.invalidateQueries({ queryKey: ['cases'] })
+    void refetch()
+  }
+
+  const uploadMutation = useMutation({
+    mutationFn: (file: File) => uploadCaseDocument(id, file),
+    onSuccess: async () => {
+      toast.success('Document uploaded, parsed, and indexed')
+      invalidateCase()
+      if (caseData?.patientId) {
+        try {
+          await indexPatientVault(caseData.patientId)
+          void queryClient.invalidateQueries({ queryKey: ['patient-vault', caseData.patientId] })
+        } catch {
+          /* vault index is best-effort — upload path already indexes */
+        }
+      }
+    },
+    onError: (err) => {
+      const message =
+        axios.isAxiosError(err) &&
+        (err.response?.data as { error?: string; message?: string } | undefined)
+          ? (err.response?.data as { error?: string; message?: string }).error ||
+            (err.response?.data as { message?: string }).message
+          : undefined
+      toast.error(message || 'Failed to upload document')
+    },
+  })
+
+  const noteMutation = useMutation({
+    mutationFn: (content: string) =>
+      addCaseNote(id, content, caseData?.assignedDoctorName || 'Clinician'),
+    onSuccess: () => {
+      toast.success('Note saved')
+      setNoteDraft('')
+      invalidateCase()
+    },
+    onError: () => toast.error('Failed to save note'),
+  })
+
+  const reanalyzeMutation = useMutation({
+    mutationFn: () => triggerPipeline(id),
+    onSuccess: () => {
+      toast.success('Re-analysis started')
+      invalidateCase()
+    },
+    onError: () => toast.error('Failed to start re-analysis'),
+  })
+
+  async function handleShare() {
+    const url = typeof window !== 'undefined' ? window.location.href : `/app/cases/${id}`
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `MediSync case ${id}`,
+          text: caseData?.patientName
+            ? `Clinical case for ${caseData.patientName}`
+            : 'MediSync clinical case',
+          url,
+        })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      toast.success('Case link copied to clipboard')
+    } catch {
+      toast.error('Could not share case link')
+    }
+  }
+
+  function handleRefer() {
+    const patientId = caseData?.patientId
+    router.push(
+      patientId
+        ? `/app/telemedicine?patientId=${encodeURIComponent(patientId)}&caseId=${encodeURIComponent(id)}`
+        : '/app/telemedicine'
+    )
+    toast.message('Open or create a telemedicine session for specialist referral')
+  }
+
+  async function handleExportFhir() {
+    try {
+      const blob = await exportCaseFhir(id)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `case-${id}-fhir.json`
+      a.click()
+      URL.revokeObjectURL(url)
+      toast.success('FHIR bundle downloaded')
+    } catch {
+      toast.error('Failed to export FHIR')
+    }
+  }
 
   const agentStatuses = useMemo(() => {
     if (!caseData) return undefined
@@ -236,9 +355,15 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               <Clock className="mr-1 inline h-3 w-3" aria-hidden />
               Opened {formatDate(caseData.createdAt)}
             </span>
+            {canAssignDoctor && (
+              <AssignDoctorControl
+                caseId={caseData.id}
+                currentDoctorName={caseData.assignedDoctorName}
+              />
+            )}
             <Link
               href={`/app/cases/${caseData.id}/print`}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-secondary bg-surface-secondary px-3 text-xs font-medium text-secondary transition-colors duration-fast hover:border-border-primary hover:text-foreground"
+              className="btn-secondary btn-sm inline-flex items-center gap-1.5"
               aria-label="Print case"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden />
@@ -246,16 +371,18 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             </Link>
             <button
               type="button"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-secondary bg-surface-secondary px-3 text-xs font-medium text-secondary transition-colors duration-fast hover:border-border-primary hover:text-foreground"
+              className="btn-secondary btn-sm inline-flex items-center gap-1.5"
               aria-label="Share case"
+              onClick={() => void handleShare()}
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden />
               Share
             </button>
             <button
               type="button"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-primary bg-background px-3 text-xs font-medium text-secondary transition-colors duration-fast hover:bg-surface-secondary"
+              className="btn-secondary btn-sm inline-flex items-center gap-1.5"
               aria-label="Refer case"
+              onClick={handleRefer}
             >
               <UserPlus className="h-3.5 w-3.5" aria-hidden />
               Refer
@@ -288,8 +415,8 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             <div className="flex-1 overflow-y-auto p-6" role="tabpanel">
               {activeTab === 'Overview' && (
                 <div className="space-y-6">
-                  <div className="panel rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background p-6">
-                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-tertiary">
+                  <div className="panel rounded-xl border border-border-primary border-l-[3px] border-l-warning bg-background p-6">
+                    <p className="mb-2 text-xs font-medium uppercase tracking-widest text-tertiary">
                       Chief Complaint
                     </p>
                     <p className="text-sm font-medium leading-relaxed text-foreground">{caseData.chiefComplaint}</p>
@@ -410,9 +537,9 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                           className={cn(
                             'rounded-lg border border-l-[3px] bg-background p-3 text-sm text-secondary',
                             w.severity === 'critical'
-                              ? 'border-danger/40 border-l-danger'
+                              ? 'border-border-primary border-l-danger'
                               : w.severity === 'moderate'
-                                ? 'border-warning/40 border-l-warning'
+                                ? 'border-border-primary border-l-warning'
                                 : 'border-border-secondary border-l-border-secondary'
                           )}
                         >
@@ -444,17 +571,47 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               )}
 
               {activeTab === 'Documents' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-secondary">
+                      Upload PDFs or images (JPG/PNG). Files attach to this case and can be indexed into the patient vault.
+                    </p>
+                    <div>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png,.md,.txt,application/pdf,image/jpeg,image/png,text/plain,text/markdown"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0]
+                          if (file) uploadMutation.mutate(file)
+                          e.target.value = ''
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn-primary btn-sm"
+                        disabled={uploadMutation.isPending}
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <Upload className="h-3.5 w-3.5" aria-hidden />
+                        {uploadMutation.isPending ? 'Uploading…' : 'Upload document'}
+                      </button>
+                    </div>
+                  </div>
+
                   {(caseData.uploadedDocuments ?? []).length === 0 ? (
-                    <p className="text-sm text-tertiary py-4 text-center">No documents uploaded.</p>
+                    <p className="text-sm text-tertiary py-4 text-center">
+                      No documents uploaded yet. Use Upload document to add the first file.
+                    </p>
                   ) : (
                     (caseData.uploadedDocuments ?? []).map((doc) => (
                       <div key={doc.id} className="card flex items-start gap-4 p-6">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-secondary bg-surface-secondary">
                           {doc.fileType === 'pdf' ? (
-                            <FileText className="h-5 w-5 text-info" aria-hidden />
+                            <FileText className="h-5 w-5 text-tertiary" aria-hidden />
                           ) : (
-                            <ImageIcon className="h-5 w-5 text-warning" aria-hidden />
+                            <ImageIcon className="h-5 w-5 text-tertiary" aria-hidden />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -467,15 +624,68 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                           {doc.ocrText && (
                             <p className="text-xs text-secondary mt-2 line-clamp-2">{doc.ocrText}</p>
                           )}
+                          <p className="text-[11px] text-tertiary mt-1">
+                            {doc.ocrStatus === 'complete'
+                              ? 'Parsed · searchable in patient vault'
+                              : doc.ocrStatus === 'failed'
+                                ? 'Parse incomplete — try re-upload'
+                                : null}
+                          </p>
                         </div>
+                        <button
+                          type="button"
+                          className="btn-secondary btn-sm shrink-0 inline-flex items-center gap-1.5"
+                          onClick={() => setPreviewDoc(doc)}
+                          aria-label={`Preview ${doc.fileName}`}
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden />
+                          Preview
+                        </button>
                       </div>
                     ))
                   )}
                 </div>
               )}
 
+              <DocumentPreviewModal
+                caseId={id}
+                document={previewDoc}
+                open={previewDoc !== null}
+                onClose={() => setPreviewDoc(null)}
+              />
               {activeTab === 'Notes' && (
                 <div className="space-y-4">
+                  <form
+                    className="card space-y-3 p-6"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      const content = noteDraft.trim()
+                      if (!content) return
+                      noteMutation.mutate(content)
+                    }}
+                  >
+                    <label className="app-label" htmlFor="case-note">
+                      Add clinical note
+                    </label>
+                    <textarea
+                      id="case-note"
+                      className="app-textarea min-h-[100px]"
+                      value={noteDraft}
+                      onChange={(e) => setNoteDraft(e.target.value)}
+                      placeholder="Document assessment, plan, or handover notes…"
+                      required
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        className="btn-primary btn-sm"
+                        disabled={noteMutation.isPending || !noteDraft.trim()}
+                      >
+                        {noteMutation.isPending ? 'Saving…' : 'Save note'}
+                      </button>
+                    </div>
+                  </form>
+
                   {(caseData.notes ?? []).length === 0 ? (
                     <p className="text-sm text-tertiary py-4 text-center">No clinical notes yet.</p>
                   ) : (
@@ -494,7 +704,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                             <p className="text-xs text-tertiary">{formatDate(note.createdAt, 'dd MMM yyyy, HH:mm')}</p>
                           </div>
                         </div>
-                        <p className="text-sm text-secondary leading-relaxed">{note.content}</p>
+                        <p className="text-sm text-secondary leading-relaxed whitespace-pre-wrap">{note.content}</p>
                       </article>
                     ))
                   )}
@@ -540,7 +750,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-semibold uppercase tracking-widest text-foreground px-1">
+                <p className="text-xs font-medium uppercase tracking-widest text-tertiary px-1">
                   Agent Outputs
                 </p>
                 {(caseData.agentOutputs ?? []).map((output) => (
@@ -572,35 +782,56 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                   Quick Actions
                 </p>
                 <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { label: 'Share Case', icon: Share2, href: undefined },
-                    { label: 'Request Specialist', icon: UserPlus, href: undefined },
-                    { label: 'Print Summary', icon: Printer, href: `/app/cases/${id}/print` },
-                    { label: 'Export FHIR', icon: Download, href: undefined },
-                    { label: 'Re-analyze', icon: RefreshCw, href: undefined },
-                  ].map(({ label, icon: Icon, href }) =>
-                    href ? (
-                      <Link
-                        key={label}
-                        href={href}
-                        className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-tertiary hover:text-foreground transition-colors duration-fast"
-                        aria-label={label}
-                      >
-                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                        <span className="truncate">{label}</span>
-                      </Link>
-                    ) : (
-                      <button
-                        key={label}
-                        type="button"
-                        className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-tertiary hover:text-foreground transition-colors duration-fast"
-                        aria-label={label}
-                      >
-                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                        <span className="truncate">{label}</span>
-                      </button>
-                    )
-                  )}
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm justify-start gap-2"
+                    onClick={() => void handleShare()}
+                  >
+                    <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">Share Case</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm justify-start gap-2"
+                    onClick={handleRefer}
+                  >
+                    <UserPlus className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">Request Specialist</span>
+                  </button>
+                  <Link
+                    href={`/app/cases/${id}/print`}
+                    className="btn-secondary btn-sm justify-start gap-2"
+                  >
+                    <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">Print Summary</span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm justify-start gap-2"
+                    onClick={() => void handleExportFhir()}
+                  >
+                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">Export FHIR</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm justify-start gap-2 col-span-2"
+                    disabled={reanalyzeMutation.isPending || caseData.pipelineStatus === 'running'}
+                    onClick={() => reanalyzeMutation.mutate()}
+                  >
+                    <RefreshCw
+                      className={cn(
+                        'h-3.5 w-3.5 shrink-0',
+                        reanalyzeMutation.isPending && 'animate-spin'
+                      )}
+                      aria-hidden
+                    />
+                    <span className="truncate">
+                      {reanalyzeMutation.isPending || caseData.pipelineStatus === 'running'
+                        ? 'Re-analyzing…'
+                        : 'Re-analyze'}
+                    </span>
+                  </button>
                 </div>
               </div>
             </div>
