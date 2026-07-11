@@ -235,7 +235,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
           <h2 className="font-display text-base font-semibold text-foreground mb-4">Lab Trends</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             {labTrends.map((series) => (
-              <div key={series.label} className="card p-4">
+              <div key={series.label} className="card p-6">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium text-foreground">{series.label}</p>

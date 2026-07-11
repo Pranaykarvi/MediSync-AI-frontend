@@ -124,7 +124,7 @@ export default function SessionPage({
               </div>
             ) : (
               <>
-                <div className="relative z-10 flex aspect-video w-full max-w-3xl flex-col items-center justify-center rounded-2xl border border-border-secondary bg-background shadow-sm">
+                <div className="relative z-10 flex aspect-video w-full max-w-3xl flex-col items-center justify-center rounded-xl border border-border-secondary bg-background shadow-sm">
                   <div className="mb-4 flex gap-8">
                     {[
                       { name: session.patientName, role: 'Patient' },
@@ -185,7 +185,7 @@ export default function SessionPage({
         <aside className="flex flex-col overflow-hidden border-l border-border-primary bg-background">
           <div className="border-b border-border-primary p-5">
             <div className="mb-3 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-secondary text-sm font-bold text-primary">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-secondary text-sm font-bold text-foreground">
                 {session.patientName
                   .split(' ')
                   .map((n) => n[0])

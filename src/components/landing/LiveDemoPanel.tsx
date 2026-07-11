@@ -53,25 +53,22 @@ export function LiveDemoPanel() {
       {/* Browser chrome */}
       <div className="flex items-center gap-3 border-b border-border-secondary bg-surface-secondary/70 px-4 py-2.5">
         <div className="flex gap-1.5" aria-hidden>
-          <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
+          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
+          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
         </div>
         <div className="flex h-6 flex-1 max-w-sm items-center rounded-md border border-border-secondary bg-background px-2.5 text-[11px] text-tertiary">
           medisync.space/app/cases/new
         </div>
         <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-background px-2 py-0.5 text-[10px] font-semibold text-success">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute h-full w-full animate-ping rounded-full bg-success opacity-60" />
-            <span className="relative h-1.5 w-1.5 rounded-full bg-success" />
-          </span>
+          <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />
           LIVE
         </span>
       </div>
 
       <div className="grid gap-0 md:grid-cols-[1fr_1.1fr]">
         {/* Left: intake + agents */}
-        <div className="border-b border-border-secondary p-5 md:border-b-0 md:border-r">
+        <div className="border-b border-border-secondary p-6 md:border-b-0 md:border-r">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tertiary">
             Chief complaint
           </p>
@@ -117,7 +114,7 @@ export function LiveDemoPanel() {
         </div>
 
         {/* Right: ranked differential */}
-        <div className="relative min-h-[300px] p-5">
+        <div className="relative min-h-[300px] p-6">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tertiary">
             Ranked differential
           </p>
@@ -181,8 +178,8 @@ export function LiveDemoPanel() {
                   transition={{ delay: reduced ? 0 : 1.1 }}
                   className="flex items-center justify-between pt-1"
                 >
-                  <span className="font-mono text-[11px] text-tertiary">
-                    Pipeline completed in 47s
+                  <span className="text-[11px] text-tertiary">
+                    Pipeline completed in <span className="font-mono text-foreground">47s</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-surface-secondary px-2.5 py-1 text-[11px] font-semibold text-foreground">
                     <FileText className="h-3 w-3" aria-hidden />

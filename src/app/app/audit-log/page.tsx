@@ -130,7 +130,7 @@ export default function AuditLogPage() {
         }
       />
 
-      <div className="panel rounded-xl border border-border-secondary bg-background p-5">
+      <div className="panel rounded-xl border border-border-secondary bg-background p-6">
         <div className="mb-4 flex items-center gap-2">
           <Filter className="h-4 w-4 text-tertiary" />
           <span className="text-sm font-semibold text-foreground">Filters</span>

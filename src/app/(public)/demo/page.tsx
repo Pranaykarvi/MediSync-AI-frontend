@@ -18,7 +18,7 @@ import { VitalsGrid } from '@/components/clinical/vitals-grid'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { getCaseById } from './demo-case'
-import { cn, formatConfidence, confidenceColorClass } from '@/lib/utils'
+import { cn, formatConfidence } from '@/lib/utils'
 import type { AgentId } from '@/types/agent'
 
 const DEMO_CASE = getCaseById('CASE-001')
@@ -61,7 +61,7 @@ function StepIndicator({
               <div
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold border-2 transition-colors duration-fast',
-                  isCompleted && 'bg-success border-success text-background',
+                  isCompleted && 'bg-background border-success text-success',
                   isActive && !isCompleted && 'bg-foreground border-primary text-background',
                   !isActive && !isCompleted && 'bg-surface-secondary border-border-secondary text-tertiary'
                 )}
@@ -173,7 +173,7 @@ export default function DemoPage() {
         <div className="card p-6 sm:p-8">
           {step === 1 && (
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-foreground">
+              <h2 className="font-display text-xl font-semibold text-foreground">
                 Patient Registration — {caseData.patientName}
               </h2>
               <div className="grid sm:grid-cols-2 gap-4">
@@ -205,7 +205,7 @@ export default function DemoPage() {
           {step === 2 && (
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <h2 className="text-xl font-semibold text-foreground">Clinical Documentation</h2>
+                <h2 className="font-display text-xl font-semibold text-foreground">Clinical Documentation</h2>
                 <StatusBadge label={`${caseData.language} → English`} variant="info" size="sm" />
               </div>
               <div className="rounded-lg border border-border-secondary bg-surface-secondary p-4 text-sm text-secondary leading-relaxed whitespace-pre-line">
@@ -216,7 +216,7 @@ export default function DemoPage() {
 
           {step === 3 && (
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-foreground">Vitals & Laboratory</h2>
+              <h2 className="font-display text-xl font-semibold text-foreground">Vitals & Laboratory</h2>
               {vitalsForGrid && <VitalsGrid vitals={vitalsForGrid} />}
               <div className="flex items-start gap-2 rounded-lg border border-warning/40 border-l-[3px] border-l-warning bg-background px-4 py-3 text-sm text-warning">
                 <Activity className="h-4 w-4 shrink-0 mt-0.5" aria-hidden />
@@ -256,7 +256,7 @@ export default function DemoPage() {
 
           {step === 4 && (
             <div className="space-y-8">
-              <h2 className="text-xl font-semibold text-foreground">Multi-Agent AI Pipeline</h2>
+              <h2 className="font-display text-xl font-semibold text-foreground">Multi-Agent AI Pipeline</h2>
               <div className="flex justify-center">
                 <AgentPulseRing variant="dashboard" showLabels agentStatuses={agentStatuses} />
               </div>
@@ -285,7 +285,7 @@ export default function DemoPage() {
 
           {step === 5 && (
             <div className="space-y-8">
-              <h2 className="text-xl font-semibold text-foreground">AI Differential Diagnosis</h2>
+              <h2 className="font-display text-xl font-semibold text-foreground">AI Differential Diagnosis</h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 {caseData.differential.map((dx) => (
                   <div key={dx.id} className="card p-4 space-y-3">
@@ -300,7 +300,7 @@ export default function DemoPage() {
                       </div>
                       <MonoValue
                         size="lg"
-                        className={cn('font-bold shrink-0', confidenceColorClass(dx.confidence))}
+                        className='font-mono font-bold shrink-0 text-foreground'
                       >
                         {formatConfidence(dx.confidence)}
                       </MonoValue>
@@ -376,7 +376,7 @@ export default function DemoPage() {
       </main>
 
       <section className="border-t border-border-secondary bg-background py-16 px-4 text-center">
-        <h2 className="text-2xl font-bold text-foreground mb-3">See it work on your real cases.</h2>
+        <h2 className="font-display text-2xl font-bold text-foreground mb-3">See it work on your real cases.</h2>
         <p className="text-secondary max-w-lg mx-auto mb-6">
           MediSync AI analyses clinical notes, vitals, and lab data to generate differential
           diagnoses in under 90 seconds.

@@ -126,7 +126,7 @@ export default function VoiceIntakePage({ params }: { params: Promise<{ token: s
           </p>
         </div>
 
-        <div className="h-56 w-full rounded-card border border-border-secondary bg-surface-secondary overflow-hidden">
+        <div className="h-56 w-full rounded-xl border border-border-secondary bg-surface-secondary overflow-hidden">
           <VoiceSessionOrb colors={MONO_ORB_COLORS} agentState={agentState} className="h-full w-full" />
         </div>
 

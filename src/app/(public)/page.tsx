@@ -196,10 +196,7 @@ export default function LandingPage() {
             <div>
               <Reveal delay={0} y={16}>
                 <div className="mb-7 inline-flex items-center gap-2.5 rounded-md border border-border-primary bg-surface-secondary px-4 py-1.5">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-foreground opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-foreground" />
-                  </span>
+                  <span className="inline-flex h-2 w-2 rounded-full bg-foreground" aria-hidden />
                   <span className="text-[11px] font-semibold tracking-wide text-foreground">
                     Live in clinical pilots across 12 Indian states
                   </span>
@@ -387,7 +384,7 @@ export default function LandingPage() {
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                   <div
-                    className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent"
+                    className="absolute inset-0 bg-background/70"
                     aria-hidden
                   />
                 </div>

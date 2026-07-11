@@ -74,7 +74,7 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
 
       {vitalsForGrid && (
         <section>
-          <h2 className="text-sm font-semibold text-secondary mb-3 uppercase tracking-wide">
+          <h2 className="font-display text-sm font-semibold text-secondary mb-3 uppercase tracking-wide">
             Latest Recorded Vitals
           </h2>
           <VitalsGrid vitals={vitalsForGrid} />
@@ -89,8 +89,8 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
         />
       ) : (
         <>
-          <section className="card p-5">
-            <h2 className="text-base font-semibold text-foreground mb-4">
+          <section className="card p-6">
+            <h2 className="font-display text-base font-semibold text-foreground mb-4">
               Vitals Trend
             </h2>
             <VitalsTrendChart
@@ -101,7 +101,7 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
 
           <section className="card overflow-hidden">
             <div className="border-b border-border-secondary px-5 py-4">
-              <h2 className="text-base font-semibold text-foreground">Vitals History Table</h2>
+              <h2 className="font-display text-base font-semibold text-foreground">Vitals History Table</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm" aria-label="Vitals history">

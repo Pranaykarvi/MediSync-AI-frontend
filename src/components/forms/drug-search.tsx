@@ -95,7 +95,7 @@ export function DrugSearch({
           id="drug-search-results"
           role="listbox"
           aria-label="Drug search results"
-          className="absolute z-20 mt-1 w-full rounded-card border border-border-primary bg-surface-secondary shadow-sm overflow-hidden"
+          className="absolute z-20 mt-1 w-full rounded-xl border border-border-primary bg-surface-secondary shadow-sm overflow-hidden"
         >
           {results.map((drug) => (
             <li key={drug.name} role="option" aria-selected={false}>

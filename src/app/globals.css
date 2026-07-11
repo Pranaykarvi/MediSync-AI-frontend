@@ -389,7 +389,8 @@ input[type='number'] {
 }
 .alert-item--critical {
   border-color: var(--danger);
-  background: var(--danger-bg);
+  border-left: 3px solid var(--danger);
+  background: var(--background);
 }
 
 /* === Pipeline banner — neutral, not glowy === */

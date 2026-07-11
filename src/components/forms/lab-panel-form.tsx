@@ -96,11 +96,11 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-tertiary py-6 text-center border border-dashed border-border-primary rounded-card">
+        <p className="text-sm text-tertiary py-6 text-center border border-dashed border-border-primary rounded-xl">
           Add a lab panel to enter results
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-card border border-border-primary">
+        <div className="overflow-x-auto rounded-xl border border-border-primary">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border-primary bg-background text-left text-xs text-tertiary">

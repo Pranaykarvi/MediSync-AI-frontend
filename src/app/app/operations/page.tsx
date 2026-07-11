@@ -245,7 +245,7 @@ function ScheduleTab({
             </MonoValue>
           </div>
           <div className="relative z-10 mt-1.5 h-3 w-3 shrink-0 rounded-full border-2 border-primary bg-background" />
-          <div className="min-w-0 flex-1 rounded-xl border border-border-primary bg-background p-4">
+          <div className="min-w-0 flex-1 rounded-xl border border-border-primary bg-background p-6">
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <p className="font-medium text-foreground">{slot.procedure}</p>
               <StatusBadge

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Pencil, X, AlertTriangle } from 'lucide-react'
-import { cn, confidenceColorClass, formatConfidence } from '@/lib/utils'
+import { cn, formatConfidence } from '@/lib/utils'
 import { MonoValue } from '@/components/ui/MonoValue'
 import type { DiagnosisCandidate, EvidenceSourceType } from '@/types/case'
 
@@ -146,12 +146,7 @@ export function DiagnosisCard({
 
         {/* Confidence — dominant right-side element */}
         <div className="shrink-0 text-right">
-          <span
-            className={cn(
-              'block font-mono text-[32px] font-bold leading-none tabular-nums',
-              confidenceColorClass(confidencePct)
-            )}
-          >
+          <span className="block font-mono text-[32px] font-bold leading-none tabular-nums text-foreground">
             {formatConfidence(confidencePct)}
           </span>
           <p className="mt-1 text-[10px] uppercase tracking-widest text-tertiary">

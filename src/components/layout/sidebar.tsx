@@ -103,7 +103,7 @@ function NavLink({
       {item.badge !== undefined && item.badge > 0 && (
         <span
           className={cn(
-            'flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-danger px-1 text-2xs font-semibold text-white',
+            'flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full border border-danger/40 bg-background px-1 font-mono text-2xs font-semibold text-danger',
             collapsed ? 'absolute -top-0.5 -right-0.5' : 'ml-auto'
           )}
           aria-label={`${item.badge} unread`}

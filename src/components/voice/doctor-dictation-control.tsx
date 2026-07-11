@@ -178,7 +178,7 @@ export function DoctorDictationControl({
           <div
             role="alertdialog"
             aria-labelledby="dictation-confirm-title"
-            className="w-full max-w-lg rounded-card border border-border-secondary bg-background p-5 shadow-lg"
+            className="w-full max-w-lg rounded-xl border border-border-secondary bg-background p-6 shadow-sm"
           >
             <h2 id="dictation-confirm-title" className="text-base font-semibold text-foreground mb-2">
               Confirm clinical note

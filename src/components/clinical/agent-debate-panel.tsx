@@ -107,7 +107,7 @@ export function AgentDebatePanel({
           {transcript.map((entry, index) => (
             <div
               key={`${entry.speaker}-${entry.role}-${index}`}
-              className="rounded-compact border border-border-primary bg-background p-2.5"
+              className="rounded-md border border-border-primary bg-background p-2.5"
             >
               <div className="flex items-center gap-2 mb-1">
                 <AgentDot agentId={entry.speaker} />

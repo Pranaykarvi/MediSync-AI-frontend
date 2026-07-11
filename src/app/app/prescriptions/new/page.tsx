@@ -67,7 +67,7 @@ function detectInteractions(drugs: DrugRow[]): string[] {
 
 const inputClass =
   'w-full rounded-md border border-border-primary bg-surface-secondary px-3 py-2 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-foreground'
-const cardClass = 'rounded-xl border border-border-primary bg-background p-5'
+const cardClass = 'rounded-xl border border-border-primary bg-background p-6'
 
 export default function NewPrescriptionPage() {
   const [patientQuery, setPatientQuery] = useState('')

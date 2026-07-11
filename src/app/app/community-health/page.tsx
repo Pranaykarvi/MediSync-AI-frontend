@@ -64,12 +64,12 @@ function FieldMap({ patients }: { patients: { village: string }[] }) {
       {zones.map((z) => (
         <div
           key={z.id}
-          className="relative overflow-hidden rounded-xl border border-border-secondary bg-background p-4 transition-all hover:border-foreground/30 hover:shadow-sm"
+          className="relative overflow-hidden rounded-xl border border-border-secondary bg-background p-6 transition-all hover:border-foreground/30 hover:shadow-sm"
         >
           <p className="text-[11px] font-semibold uppercase tracking-wider text-tertiary">{z.label}</p>
           <p className="mt-2 font-mono text-2xl font-bold text-foreground">{z.patients}</p>
           <p className="mt-1 text-xs text-secondary">assigned patients</p>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-background">
+          <div className="mt-3 h-1.5 overflow-hidden rounded-xl bg-background">
             <div
               className="h-full rounded-full bg-foreground"
               style={{ width: `${Math.round((z.patients / maxPatients) * 100)}%` }}
@@ -204,7 +204,7 @@ export default function CommunityHealthPage() {
                     key={p.id}
                     className="flex items-center gap-3 rounded-lg border border-border-secondary bg-surface-secondary px-3 py-2.5 transition-colors hover:border-border-primary"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-secondary text-xs font-bold text-primary">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-secondary text-xs font-bold text-foreground">
                       {p.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                     </div>
                     <div className="min-w-0 flex-1">

@@ -464,7 +464,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             className="w-[400px] shrink-0 overflow-y-auto border-l border-border-secondary bg-background"
             aria-label="Agent pipeline panel"
           >
-            <div className="p-4 space-y-4">
+            <div className="p-6 space-y-4">
               {/* Agent status — static dots, no idle looping animation */}
               <div className="flex flex-col items-center py-4 gap-3">
                 <AgentStatusDots agentStatuses={agentStatuses} />

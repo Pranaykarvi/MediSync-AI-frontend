@@ -101,7 +101,7 @@ export function FileUploadZone({
         }}
         onClick={() => document.getElementById('file-upload-input')?.click()}
         className={cn(
-          'flex flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-6 py-10 cursor-pointer transition-colors',
+          'flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 cursor-pointer transition-colors',
           dragOver
             ? 'border-primary bg-surface-secondary'
             : 'border-border-primary bg-surface-secondary hover:border-foreground/40'

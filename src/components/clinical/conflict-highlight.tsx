@@ -44,7 +44,7 @@ export function ConflictHighlight({
   return (
     <div
       className={cn(
-        'rounded-card border border-warning/30 bg-surface-secondary overflow-hidden',
+        'rounded-xl border border-warning/30 bg-surface-secondary overflow-hidden',
         className
       )}
     >
