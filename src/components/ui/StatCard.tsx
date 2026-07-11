@@ -5,18 +5,19 @@ import type { LucideIcon } from 'lucide-react'
 export interface StatCardProps {
   label: string
   value: string | number
-  hint?: string
+  hint?: React.ReactNode
   icon?: LucideIcon
   trend?: { value: string; positive?: boolean }
-  variant?: 'default' | 'primary' | 'danger' | 'success'
+  variant?: 'default' | 'primary' | 'danger' | 'success' | 'warning'
   className?: string
 }
 
-const variantValue = {
-  default: 'default' as const,
-  primary: 'default' as const,
-  danger: 'danger' as const,
-  success: 'default' as const,
+const variantDot: Record<NonNullable<StatCardProps['variant']>, string | null> = {
+  default: null,
+  primary: null,
+  danger: 'bg-danger',
+  success: 'bg-success',
+  warning: 'bg-warning',
 }
 
 export function StatCard({
@@ -37,9 +38,17 @@ export function StatCard({
     >
       <div className="flex flex-1 flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-tertiary leading-none">
-            {label}
-          </p>
+          <div className="flex items-center gap-2">
+            {variantDot[variant] && (
+              <span
+                className={cn('h-2 w-2 shrink-0 rounded-full', variantDot[variant])}
+                aria-hidden
+              />
+            )}
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-tertiary leading-none">
+              {label}
+            </p>
+          </div>
           {Icon && (
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-primary bg-surface-secondary text-tertiary">
               <Icon className="h-4 w-4" aria-hidden />
@@ -49,7 +58,6 @@ export function StatCard({
 
         <MonoValue
           size="2xl"
-          color={variantValue[variant]}
           className="block font-semibold leading-none tracking-tight"
         >
           {value}

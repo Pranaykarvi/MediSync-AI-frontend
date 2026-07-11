@@ -15,7 +15,7 @@ export interface AppShellProps {
 export function AppShell({
   children,
   pipelineIndicator,
-  notificationCount = 3,
+  notificationCount = 0,
 }: AppShellProps) {
   const { setSidebarCollapsed } = useUIStore()
 

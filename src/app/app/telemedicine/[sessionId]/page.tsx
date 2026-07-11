@@ -12,13 +12,14 @@ import {
   VideoOff,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { ConfidenceGauge } from '@/components/clinical/confidence-gauge'
+import { ConfidenceGauge } from '@/components/clinical/ConfidenceGauge'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useCase } from '@/hooks/useCases'
 import { useTelemedicineSession } from '@/hooks/useTelemedicine'
+import { updateSession } from '@/lib/api/telemedicine'
 import { formatConfidence } from '@/lib/utils'
 import type { DiagnosisCandidate } from '@/types/case'
 
@@ -54,12 +55,16 @@ export default function SessionPage({
 
   const handleEnd = useCallback(() => {
     setEnded(true)
-    toast.info('Call ended')
-  }, [])
+    updateSession(sessionId, { status: 'completed', duration: elapsed })
+      .then(() => toast.info('Call ended'))
+      .catch(() => toast.error('Could not update session status'))
+  }, [sessionId, elapsed])
 
   const handleSaveNotes = useCallback(() => {
-    toast.success('Session notes saved')
-  }, [])
+    updateSession(sessionId, { notes })
+      .then(() => toast.success('Session notes saved'))
+      .catch(() => toast.error('Could not save session notes'))
+  }, [sessionId, notes])
 
   if (isLoading) {
     return (
@@ -100,11 +105,11 @@ export default function SessionPage({
           <ArrowLeft className="h-4 w-4" />
           Back
         </Link>
-        <div className="h-5 w-px bg-border" />
+        <div className="h-5 w-px bg-border-secondary" />
         <MonoValue className="text-secondary">{sessionId}</MonoValue>
         <div className="ml-auto flex items-center gap-2">
           <span
-            className={`h-2 w-2 rounded-full ${ended ? 'bg-text-muted' : 'bg-success'}`}
+            className={`h-2 w-2 rounded-full ${ended ? 'bg-tertiary' : 'bg-success'}`}
             aria-hidden
           />
           <MonoValue className={ended ? 'text-tertiary' : 'text-success'}>
@@ -247,7 +252,7 @@ export default function SessionPage({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Type session notes here… (findings, plan, instructions)"
-              className="min-h-[120px] flex-1 resize-none rounded-md border border-border-primary bg-surface-secondary p-3 text-sm leading-relaxed text-foreground placeholder:text-tertiary focus:outline-none focus:border-foreground"
+              className="app-textarea min-h-[120px] flex-1"
             />
             <button
               type="button"

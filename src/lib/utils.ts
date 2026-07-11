@@ -26,10 +26,3 @@ export function formatConfidence(value: number): string {
   const pct = value <= 1 ? Math.round(value * 100) : Math.round(value)
   return `${pct}%`
 }
-
-export function confidenceColorClass(value: number): string {
-  const pct = value <= 1 ? value * 100 : value
-  if (pct >= 80) return 'text-success'
-  if (pct >= 60) return 'text-warning'
-  return 'text-danger'
-}

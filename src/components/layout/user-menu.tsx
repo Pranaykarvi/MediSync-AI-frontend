@@ -16,7 +16,7 @@ const ClerkUserMenu = dynamic(
 function FallbackAvatar() {
   return (
     <div
-      className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-secondary)] text-[var(--foreground)]"
+      className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-secondary text-foreground"
       aria-label="User account"
     >
       <User className="h-4 w-4" aria-hidden />

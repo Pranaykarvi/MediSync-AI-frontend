@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useResearchExports, useCreateResearchExport } from '@/hooks/useResearch'
+import { downloadResearchExport } from '@/lib/api/research'
 
 type ExportFormat = 'fhir_r4' | 'csv'
 
@@ -195,7 +196,7 @@ export default function ResearchPage() {
             <label className="app-label">Condition filter (ICD-11)</label>
             <div className="max-h-44 overflow-y-auto rounded-lg border border-border-secondary bg-surface-secondary p-2">
               {ICD_CONDITIONS.map((c) => (
-                <label key={c.code} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-secondary">
+                <label key={c.code} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-tertiary">
                   <input
                     type="checkbox"
                     checked={selectedConditions.has(c.code)}
@@ -213,7 +214,7 @@ export default function ResearchPage() {
             <label className="app-label">Fields to include</label>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 md:grid-cols-3">
               {EXPORT_FIELDS.map((field) => (
-                <label key={field.key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-secondary">
+                <label key={field.key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-tertiary">
                   <input
                     type="checkbox"
                     checked={selectedFields.has(field.key)}
@@ -326,7 +327,15 @@ export default function ResearchPage() {
                     </td>
                     <td>
                       {exp.status === 'ready' ? (
-                        <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground hover:text-foreground-hover">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadResearchExport(exp.id).catch(() =>
+                              toast.error('Download failed')
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground hover:underline"
+                        >
                           <Download className="h-3.5 w-3.5" />
                           Download
                         </button>

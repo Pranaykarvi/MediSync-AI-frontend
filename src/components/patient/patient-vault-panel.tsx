@@ -1,7 +1,7 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Archive, Brain, RefreshCw } from 'lucide-react'
+import { Archive, RefreshCw } from 'lucide-react'
 import { getPatientVault, indexPatientVault } from '@/lib/api/vault'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
@@ -55,7 +55,7 @@ export function PatientVaultPanel({ patientId }: { patientId: string }) {
           type="button"
           onClick={() => reindex.mutate()}
           disabled={reindex.isPending}
-          className="inline-flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-1.5 text-xs text-secondary hover:text-foreground transition-colors duration-fast disabled:opacity-50"
+          className="btn-secondary btn-sm disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${reindex.isPending ? 'animate-spin' : ''}`} />
           Re-index documents
@@ -71,14 +71,11 @@ export function PatientVaultPanel({ patientId }: { patientId: string }) {
       ) : (
         <>
           <section>
-            <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Archive className="h-4 w-4 text-tertiary" aria-hidden />
-              Documents
-            </h3>
+            <h3 className="text-sm font-semibold text-foreground mb-3">Documents</h3>
             {data.documents.length === 0 ? (
               <p className="text-sm text-tertiary">No documents indexed yet.</p>
             ) : (
-              <div className="card divide-y divide-border-secondary">
+              <div className="rounded-lg border border-border-secondary divide-y divide-border-secondary">
                 {data.documents.map((doc) => (
                   <div key={doc.documentId} className="px-4 py-3 flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -97,9 +94,12 @@ export function PatientVaultPanel({ patientId }: { patientId: string }) {
                         variant={embeddingVariant(doc.embeddingStatus)}
                         size="sm"
                       />
-                      <MonoValue size="xs" className="text-tertiary">
-                        {doc.chunkCount} chunks
-                      </MonoValue>
+                      <span className="text-xs text-tertiary">
+                        <MonoValue size="xs" color="muted">
+                          {doc.chunkCount}
+                        </MonoValue>{' '}
+                        chunks
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -108,14 +108,11 @@ export function PatientVaultPanel({ patientId }: { patientId: string }) {
           </section>
 
           <section>
-            <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Brain className="h-4 w-4 text-tertiary" aria-hidden />
-              Conversation memory
-            </h3>
+            <h3 className="text-sm font-semibold text-foreground mb-3">Conversation memory</h3>
             {data.conversationMemories.length === 0 ? (
               <p className="text-sm text-tertiary">No prior voice session summaries stored.</p>
             ) : (
-              <div className="card divide-y divide-border-secondary">
+              <div className="rounded-lg border border-border-secondary divide-y divide-border-secondary">
                 {data.conversationMemories.map((mem) => (
                   <div key={mem.id} className="px-4 py-3">
                     <p className="text-sm text-foreground">{mem.summaryText}</p>

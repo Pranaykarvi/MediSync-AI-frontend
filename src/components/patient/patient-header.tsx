@@ -1,9 +1,9 @@
 'use client'
 
 import { cn } from '@/lib/utils/cn'
-import { MonoValue } from '@/components/ui/mono-value'
-import { TriageBadge } from '@/components/ui/triage-badge'
-import { StatusBadge } from '@/components/ui/status-badge'
+import { MonoValue } from '@/components/ui/MonoValue'
+import { TriageBadge } from '@/components/clinical/TriageBadge'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { User, MapPin, Phone, Droplets } from 'lucide-react'
 
 interface PatientHeaderProps {
@@ -42,7 +42,7 @@ export function PatientHeader({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-start gap-4 rounded-xl border border-border-secondary bg-background p-4',
+        'card flex flex-wrap items-start gap-4 p-6',
         className
       )}
     >
@@ -52,7 +52,7 @@ export function PatientHeader({
 
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-1">
-          <h2 className="text-lg font-semibold text-foreground">{name}</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground">{name}</h2>
           {triageLevel && <TriageBadge level={triageLevel} />}
           {pipelineStatus && pipelineStatus !== 'idle' && (
             <StatusBadge
@@ -65,7 +65,10 @@ export function PatientHeader({
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="text-sm text-secondary">
-            {age}y · {genderLabel[gender]}
+            <MonoValue size="sm" className="text-secondary">
+              {age}y
+            </MonoValue>{' '}
+            · {genderLabel[gender]}
           </span>
           {bloodGroup && (
             <span className="flex items-center gap-1 text-sm text-secondary">

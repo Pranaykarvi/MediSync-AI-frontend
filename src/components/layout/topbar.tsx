@@ -76,12 +76,9 @@ export function TopBar({
   return (
     <header
       className={cn(
-        'flex h-topbar shrink-0 items-center gap-3 border-b border-border-secondary/60 px-4',
+        'flex h-topbar shrink-0 items-center gap-3 border-b border-border-secondary bg-background px-4',
         className
       )}
-      style={{
-        background: 'var(--background)',
-      }}
     >
       <button
         type="button"

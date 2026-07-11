@@ -112,7 +112,7 @@ export default function DashboardPage() {
           <AgentStatusDots />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">
-              Analyzing {runningPipelines.length} case{runningPipelines.length !== 1 ? 's' : ''}
+              Analyzing <MonoValue size="sm">{runningPipelines.length}</MonoValue> case{runningPipelines.length !== 1 ? 's' : ''}
             </p>
             <p className="mt-0.5 text-xs text-secondary">
               8-agent pipeline running — NLP, hypothesis, lab, drug safety, and more
@@ -182,11 +182,11 @@ export default function DashboardPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th className="pl-6">Triage</th>
+                    <th>Triage</th>
                     <th>Patient</th>
                     <th>Chief Complaint</th>
                     <th>Top Candidate</th>
-                    <th className="pr-6">Updated</th>
+                    <th>Updated</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -201,7 +201,7 @@ export default function DashboardPage() {
                         window.location.href = `/app/cases/${c.id}`
                       }}
                     >
-                      <td className="pl-6">
+                      <td>
                         <TriageBadge level={c.triageLevel} size="sm" />
                       </td>
                       <td>
@@ -229,7 +229,7 @@ export default function DashboardPage() {
                           <span className="text-tertiary">—</span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap pr-6">
+                      <td className="whitespace-nowrap">
                         <MonoValue size="xs" color="muted">
                           {formatRelativeTime(c.updatedAt)}
                         </MonoValue>
@@ -244,7 +244,20 @@ export default function DashboardPage() {
 
         <div className="space-y-6">
           <Panel>
-            <PanelHeader title="Active Alerts" description={`${(alerts ?? []).filter((a) => a.status === 'active').length} require attention`} />
+            <PanelHeader
+              title="Active Alerts"
+              description={
+                // PanelHeader types description as string; a ReactNode renders identically.
+                (
+                  <>
+                    <MonoValue size="sm">
+                      {(alerts ?? []).filter((a) => a.status === 'active').length}
+                    </MonoValue>{' '}
+                    require attention
+                  </>
+                ) as unknown as string
+              }
+            />
             <PanelBody className="space-y-3">
               {(alerts ?? []).slice(0, 5).map((alert) => (
                 <div
@@ -280,20 +293,15 @@ export default function DashboardPage() {
             <PanelHeader title="Quick Actions" />
             <PanelBody className="space-y-2">
               {[
-                { href: '/app/patients', label: 'Patient Registry', icon: Users, primary: false },
-                { href: '/app/telemedicine', label: 'Schedule Teleconsult', icon: Video, primary: false },
-                { href: '/app/analytics', label: 'View Analytics', icon: BarChart3, primary: false },
-                { href: '/app/alerts', label: 'Review Alerts', icon: AlertTriangle, primary: false },
-              ].map(({ href, label, icon: Icon, primary }) => (
+                { href: '/app/patients', label: 'Patient Registry', icon: Users },
+                { href: '/app/telemedicine', label: 'Schedule Teleconsult', icon: Video },
+                { href: '/app/analytics', label: 'View Analytics', icon: BarChart3 },
+                { href: '/app/alerts', label: 'Review Alerts', icon: AlertTriangle },
+              ].map(({ href, label, icon: Icon }) => (
                 <Link
                   key={href}
                   href={href}
-                  className={cn(
-                    'flex w-full items-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-fast',
-                    primary
-                      ? 'btn-primary justify-start'
-                      : 'btn-secondary justify-start border-transparent bg-surface-secondary/50 hover:bg-surface-secondary'
-                  )}
+                  className="flex items-center gap-2 rounded-md border border-border-secondary px-3 py-2.5 text-sm text-secondary transition-colors hover:bg-surface-secondary hover:text-foreground"
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden />
                   <span className="flex-1 text-left">{label}</span>

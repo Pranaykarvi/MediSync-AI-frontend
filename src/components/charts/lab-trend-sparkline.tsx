@@ -12,7 +12,7 @@ interface LabTrendSparklineProps {
 
 export function LabTrendSparkline({
   data,
-  color = 'var(--color-accent)',
+  color = 'var(--foreground)',
   className,
   label = 'Lab trend',
 }: LabTrendSparklineProps) {

@@ -16,13 +16,13 @@ const QUALITY_STYLES: Record<EvidenceItem['qualityLevel'], string> = {
   low: 'bg-background text-tertiary border-border-primary',
 }
 
-const SOURCE_STYLES: Record<EvidenceItem['sourceType'], string> = {
-  lab: 'text-agent-lab',
-  literature: 'text-agent-nlp',
-  guideline: 'text-primary',
-  vitals: 'text-accent',
-  history: 'text-agent-temporal',
-  imaging: 'text-agent-imaging',
+const SOURCE_DOT_COLORS: Record<EvidenceItem['sourceType'], string> = {
+  lab: 'var(--agent-lab)',
+  literature: 'var(--agent-nlp)',
+  guideline: 'var(--foreground)',
+  vitals: 'var(--agent-hypothesis)',
+  history: 'var(--agent-temporal)',
+  imaging: 'var(--agent-imaging)',
 }
 
 export function EvidenceTrail({ items, className }: EvidenceTrailProps) {
@@ -53,7 +53,12 @@ export function EvidenceTrail({ items, className }: EvidenceTrailProps) {
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                  <span className={cn('text-sm font-medium', SOURCE_STYLES[item.sourceType])}>
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: SOURCE_DOT_COLORS[item.sourceType] }}
+                    aria-hidden
+                  />
+                  <span className="text-sm font-medium text-foreground">
                     {item.source}
                   </span>
                   <span

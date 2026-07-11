@@ -7,14 +7,14 @@ import { AGENT_META, type AgentId } from '@/types/agent'
 import type { CaseConflict, DebateTranscriptEntry } from '@/types/case'
 
 const AGENT_COLORS: Record<AgentId, string> = {
-  nlp: 'var(--color-agent-nlp)',
-  hypothesis: 'var(--color-agent-hypo)',
-  lab: 'var(--color-agent-lab)',
-  drug: 'var(--color-agent-drug)',
-  temporal: 'var(--color-agent-temporal)',
-  evidence: 'var(--color-agent-evidence)',
-  imaging: 'var(--color-agent-imaging)',
-  epidemiological: 'var(--color-agent-epi)',
+  nlp: 'var(--agent-nlp)',
+  hypothesis: 'var(--agent-hypothesis)',
+  lab: 'var(--agent-lab)',
+  drug: 'var(--agent-drug)',
+  temporal: 'var(--agent-temporal)',
+  evidence: 'var(--agent-evidence)',
+  imaging: 'var(--agent-imaging)',
+  epidemiological: 'var(--agent-epi)',
 }
 
 function speakerLabel(speaker: string): string {
@@ -77,7 +77,7 @@ export function AgentDebatePanel({
   return (
     <div
       className={cn(
-        'rounded-xl border border-border-secondary bg-surface-secondary overflow-hidden',
+        'rounded-xl border border-border-primary bg-background overflow-hidden',
         className
       )}
     >

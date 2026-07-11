@@ -26,7 +26,15 @@ function AppProviders({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ApiAuthBridge />
       {children}
-      <Toaster theme="light" position="top-right" richColors />
+      <Toaster
+        theme="light"
+        position="top-right"
+        toastOptions={{
+          classNames: {
+            toast: 'border border-[var(--border-primary)] bg-white text-[var(--foreground)]',
+          },
+        }}
+      />
     </QueryClientProvider>
   )
 }

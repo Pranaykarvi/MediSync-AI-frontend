@@ -46,7 +46,7 @@ export function DiagnosticAccuracyChart({ data, className }: DiagnosticAccuracyC
           <CartesianGrid stroke="var(--border-secondary)" strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fill: 'var(--color-text-muted)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+            tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
             axisLine={false}
             tickLine={false}
             minTickGap={48}
@@ -55,7 +55,7 @@ export function DiagnosticAccuracyChart({ data, className }: DiagnosticAccuracyC
           <YAxis
             domain={[50, 100]}
             width={44}
-            tick={{ fill: 'var(--color-text-muted)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+            tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `${v}%`}
@@ -63,12 +63,12 @@ export function DiagnosticAccuracyChart({ data, className }: DiagnosticAccuracyC
           <Tooltip
             contentStyle={{
               background: 'var(--background)',
-              border: '1px solid var(--color-border)',
+              border: '1px solid var(--border-secondary)',
               borderRadius: 8,
               fontSize: 12,
-              boxShadow: 'var(--shadow-sm)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
             }}
-            labelStyle={{ color: 'var(--color-text-secondary)' }}
+            labelStyle={{ color: 'var(--text-secondary)' }}
             formatter={(value: number, name: string) => [
               `${value}%`,
               name === 'accuracyPct' ? 'Top-1 accuracy' : 'Top-3 accuracy',
@@ -77,12 +77,12 @@ export function DiagnosticAccuracyChart({ data, className }: DiagnosticAccuracyC
           <Area
             type="monotone"
             dataKey="top3Pct"
-            stroke="var(--color-accent)"
+            stroke="var(--text-tertiary)"
             strokeWidth={1.5}
             strokeDasharray="4 4"
             fill="none"
             dot={false}
-            activeDot={{ r: 3, fill: 'var(--color-accent)', strokeWidth: 0 }}
+            activeDot={{ r: 3, fill: 'var(--foreground)', strokeWidth: 0 }}
           />
           <Area
             type="monotone"
@@ -100,7 +100,7 @@ export function DiagnosticAccuracyChart({ data, className }: DiagnosticAccuracyC
           <span className="h-0.5 w-4 rounded-full bg-foreground" aria-hidden /> Top-1 accuracy
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded-full bg-accent opacity-70" aria-hidden /> Top-3 accuracy
+          <span className="h-0.5 w-4 rounded-full bg-tertiary" aria-hidden /> Top-3 accuracy
         </span>
       </div>
     </div>

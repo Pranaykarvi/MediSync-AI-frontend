@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ChevronDown, Eye, FileText, Plus, Printer } from 'lucide-react'
+import { Eye, FileText, Plus, Printer } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -79,21 +79,18 @@ export default function PrescriptionsPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            aria-label="Filter by status"
-            className="appearance-none rounded-md border border-border-primary bg-surface-secondary py-2 pl-3 pr-9 text-sm text-foreground focus:outline-none focus:border-foreground"
-          >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value || 'all'} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" />
-        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+          aria-label="Filter by status"
+          className="app-select w-auto"
+        >
+          {STATUS_OPTIONS.map((opt) => (
+            <option key={opt.value || 'all'} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
         <span className="text-sm text-tertiary">
           {sorted.length} prescription{sorted.length === 1 ? '' : 's'}
         </span>
@@ -157,11 +154,11 @@ export default function PrescriptionsPage() {
                     </td>
                     <td>
                       <div className="flex gap-2">
-                        <button type="button" className="btn-sm inline-flex items-center gap-1">
+                        <button type="button" className="btn-secondary btn-sm inline-flex items-center gap-1">
                           <Printer className="h-3.5 w-3.5" aria-hidden />
                           Print
                         </button>
-                        <button type="button" className="btn-sm inline-flex items-center gap-1">
+                        <button type="button" className="btn-secondary btn-sm inline-flex items-center gap-1">
                           <Eye className="h-3.5 w-3.5" aria-hidden />
                           View
                         </button>

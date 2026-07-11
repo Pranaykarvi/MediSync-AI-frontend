@@ -71,16 +71,14 @@ export function TeamMembersPanel() {
   })
 
   return (
-    <div className="rounded-xl border border-border-primary bg-background p-6">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-sm font-semibold text-foreground">Team Members</h2>
-          <p className="mt-1 text-xs text-tertiary">Invite doctors, nurses, and front desk staff to your hospital.</p>
-        </div>
+    <div className="card p-6">
+      <div className="mb-6">
+        <h2 className="font-display text-base font-semibold text-foreground">Team Members</h2>
+        <p className="mt-1 text-xs text-tertiary">Invite doctors, nurses, and front desk staff to your hospital.</p>
       </div>
 
       <form
-        className="mb-6 grid gap-3 sm:grid-cols-4"
+        className="mb-6 grid gap-3 sm:grid-cols-[2fr_1.5fr_1fr_auto]"
         onSubmit={(e) => {
           e.preventDefault()
           inviteMutation.mutate()
@@ -89,7 +87,7 @@ export function TeamMembersPanel() {
         <input
           type="email"
           placeholder="Email"
-          className="app-input sm:col-span-1"
+          className="app-input"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -97,12 +95,12 @@ export function TeamMembersPanel() {
         <input
           type="text"
           placeholder="Name (optional)"
-          className="app-input sm:col-span-1"
+          className="app-input"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <select
-          className="app-input sm:col-span-1"
+          className="app-select"
           value={role}
           onChange={(e) => setRole(e.target.value as Exclude<OrgRole, 'hospital_admin'>)}
         >
@@ -110,7 +108,7 @@ export function TeamMembersPanel() {
             <option key={r.value} value={r.value}>{r.label}</option>
           ))}
         </select>
-        <button type="submit" className="btn-primary sm:col-span-1" disabled={inviteMutation.isPending}>
+        <button type="submit" className="btn-primary" disabled={inviteMutation.isPending}>
           <UserPlus className="h-4 w-4" aria-hidden />
           Invite
         </button>
@@ -139,7 +137,7 @@ export function TeamMembersPanel() {
                   <td className="text-sm text-secondary">{member.email}</td>
                   <td>
                     <select
-                      className="rounded-md border border-border-primary bg-background px-2 py-1 text-xs"
+                      className="app-input app-input-sm w-auto"
                       value={member.role}
                       disabled={member.role === 'hospital_admin'}
                       onChange={(e) =>

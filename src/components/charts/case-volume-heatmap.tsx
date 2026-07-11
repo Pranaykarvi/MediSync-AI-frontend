@@ -10,14 +10,14 @@ interface CaseVolumeHeatmapProps {
 }
 
 function intensityColor(count: number, max: number): string {
-  if (max === 0) return 'var(--color-bg-surface)'
+  if (max === 0) return 'var(--surface-secondary)'
   const ratio = count / max
   if (ratio >= 0.8) return 'var(--foreground)'
-  if (ratio >= 0.6) return 'rgba(59, 130, 246, 0.7)'
-  if (ratio >= 0.4) return 'rgba(59, 130, 246, 0.45)'
-  if (ratio >= 0.2) return 'rgba(59, 130, 246, 0.25)'
-  if (ratio > 0) return 'rgba(59, 130, 246, 0.12)'
-  return 'var(--color-bg-surface)'
+  if (ratio >= 0.6) return 'color-mix(in srgb, var(--foreground) 58%, var(--background))'
+  if (ratio >= 0.4) return 'color-mix(in srgb, var(--foreground) 38%, var(--background))'
+  if (ratio >= 0.2) return 'color-mix(in srgb, var(--foreground) 20%, var(--background))'
+  if (ratio > 0) return 'color-mix(in srgb, var(--foreground) 8%, var(--background))'
+  return 'var(--surface-secondary)'
 }
 
 export function CaseVolumeHeatmap({ data, className }: CaseVolumeHeatmapProps) {

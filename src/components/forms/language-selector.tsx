@@ -34,7 +34,7 @@ export function LanguageSelector({
 }: LanguageSelectorProps) {
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-xs text-tertiary">
+      <label htmlFor={id} className="app-label">
         Language
       </label>
       <select
@@ -42,7 +42,7 @@ export function LanguageSelector({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label="Select clinical language"
-        className="h-10 rounded-compact border border-border-primary bg-surface-secondary px-3 text-sm text-foreground focus:outline-none focus:border-foreground"
+        className="app-select"
       >
         {INDIAN_LANGUAGES.map((lang) => (
           <option key={lang.code} value={lang.code}>

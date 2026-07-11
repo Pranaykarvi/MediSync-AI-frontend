@@ -137,7 +137,7 @@ function AlertCard({
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {!isReviewed && !isDismissed && (
-            <button type="button" onClick={() => onReview(alert.id)} className="btn-sm inline-flex items-center gap-1.5">
+            <button type="button" onClick={() => onReview(alert.id)} className="btn-secondary btn-sm inline-flex items-center gap-1.5">
               <CheckCircle className="h-3.5 w-3.5" aria-hidden />
               Review
             </button>
@@ -159,7 +159,7 @@ function AlertCard({
             </button>
           )}
           {!isDismissed && alert.status === 'active' && (
-            <button type="button" onClick={() => onDismiss(alert.id)} className="btn-sm inline-flex items-center gap-1.5">
+            <button type="button" onClick={() => onDismiss(alert.id)} className="btn-secondary btn-sm inline-flex items-center gap-1.5">
               <X className="h-3.5 w-3.5" aria-hidden />
               Dismiss
             </button>
@@ -209,11 +209,11 @@ export default function AlertsPage() {
     return alerts.filter((a) => a.severity === activeTab)
   }, [alerts, activeTab])
 
-  const tabs: { key: TabKey; label: string; color: string }[] = [
-    { key: 'all', label: 'All', color: 'text-foreground' },
-    { key: 'critical', label: 'Critical', color: 'text-danger' },
-    { key: 'warning', label: 'Warning', color: 'text-warning' },
-    { key: 'info', label: 'Info', color: 'text-info' },
+  const tabs: { key: TabKey; label: string }[] = [
+    { key: 'all', label: 'All' },
+    { key: 'critical', label: 'Critical' },
+    { key: 'warning', label: 'Warning' },
+    { key: 'info', label: 'Info' },
   ]
 
   if (isLoading && alerts.length === 0) {
@@ -261,11 +261,7 @@ export default function AlertsPage() {
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={cn(
-                'app-tab',
-                isActive && 'app-tab-active',
-                isActive && tab.key !== 'all' && tab.color
-              )}
+              className={cn('app-tab', isActive && 'app-tab-active')}
             >
               {tab.label}
               <span className="app-tab-count">{counts[tab.key]}</span>

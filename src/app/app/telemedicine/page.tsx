@@ -108,7 +108,7 @@ export default function TelemedicinePage() {
                     key={session.id}
                     className="flex items-center gap-3.5 rounded-xl border border-border-secondary bg-surface-secondary p-6 transition-all hover:border-foreground/25"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-secondary text-sm font-bold text-foreground">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tertiary text-sm font-bold text-foreground">
                       {initials(session.patientName)}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -177,13 +177,13 @@ export default function TelemedicinePage() {
                       key={sp.id}
                       className="flex items-center gap-3 rounded-xl border border-border-secondary bg-surface-secondary p-6 transition-colors hover:border-border-primary"
                     >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-secondary text-sm font-bold text-foreground">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tertiary text-sm font-bold text-foreground">
                         {initials(sp.name)}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-medium text-foreground">{sp.name}</p>
-                          <span className={`h-2 w-2 rounded-full ${sp.available ? 'bg-success' : 'bg-text-muted'}`} />
+                          <span className={`h-2 w-2 rounded-full ${sp.available ? 'bg-success' : 'bg-tertiary'}`} />
                         </div>
                         <p className="text-xs text-tertiary">{sp.specialty}</p>
                       </div>

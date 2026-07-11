@@ -65,8 +65,6 @@ function detectInteractions(drugs: DrugRow[]): string[] {
   return warnings
 }
 
-const inputClass =
-  'w-full rounded-md border border-border-primary bg-surface-secondary px-3 py-2 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-foreground'
 const cardClass = 'rounded-xl border border-border-primary bg-background p-6'
 
 export default function NewPrescriptionPage() {
@@ -206,7 +204,7 @@ export default function NewPrescriptionPage() {
                 onChange={(e) => setPatientQuery(e.target.value)}
                 placeholder="Search patient by name or ABHA ID…"
                 aria-label="Search patient"
-                className={cn(inputClass, 'pl-9')}
+                className={cn('app-input', 'pl-9')}
               />
             </div>
             {patientsLoading && patientQuery.length >= 2 ? (
@@ -222,7 +220,7 @@ export default function NewPrescriptionPage() {
                         setSelectedPatient(p)
                         setPatientQuery('')
                       }}
-                      className="flex w-full flex-col px-3 py-2.5 text-left hover:bg-surface-secondary transition-colors"
+                      className="flex w-full flex-col px-3 py-2.5 text-left hover:bg-surface-tertiary transition-colors"
                     >
                       <span className="text-sm font-medium text-foreground">{p.name}</span>
                       <span className="text-xs text-tertiary">
@@ -253,7 +251,7 @@ export default function NewPrescriptionPage() {
             onChange={(e) => setDiagnosis(e.target.value)}
             placeholder="e.g. Plasmodium falciparum Malaria"
             aria-label="Diagnosis"
-            className={inputClass}
+            className="app-input"
           />
           <input
             type="text"
@@ -261,7 +259,7 @@ export default function NewPrescriptionPage() {
             onChange={(e) => setIcdCode(e.target.value)}
             placeholder="ICD code"
             aria-label="ICD code"
-            className={inputClass}
+            className="app-input"
           />
         </div>
       </section>
@@ -296,25 +294,25 @@ export default function NewPrescriptionPage() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
-                  <label className="mb-1 block text-xs text-tertiary">Name</label>
+                  <label className="app-label">Name</label>
                   <p className="text-sm font-medium text-foreground">{drug.brandName}</p>
                   <p className="text-xs text-tertiary">{drug.genericName}</p>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-tertiary">Dosage</label>
+                  <label className="app-label">Dosage</label>
                   <input
                     value={drug.dosage}
                     onChange={(e) => updateDrug(drug.rowKey, { dosage: e.target.value })}
                     placeholder="e.g. 500mg"
-                    className={inputClass}
+                    className="app-input"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-tertiary">Frequency</label>
+                  <label className="app-label">Frequency</label>
                   <select
                     value={drug.frequency}
                     onChange={(e) => updateDrug(drug.rowKey, { frequency: e.target.value })}
-                    className={inputClass}
+                    className="app-select"
                   >
                     {FREQUENCIES.map((f) => (
                       <option key={f} value={f}>
@@ -324,22 +322,22 @@ export default function NewPrescriptionPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-tertiary">Duration</label>
+                  <label className="app-label">Duration</label>
                   <input
                     value={drug.duration}
                     onChange={(e) => updateDrug(drug.rowKey, { duration: e.target.value })}
                     placeholder="e.g. 7 days"
-                    className={inputClass}
+                    className="app-input"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-tertiary">Route</label>
+                  <label className="app-label">Route</label>
                   <select
                     value={drug.route}
                     onChange={(e) =>
                       updateDrug(drug.rowKey, { route: e.target.value as PrescribedDrug['route'] })
                     }
-                    className={inputClass}
+                    className="app-select"
                   >
                     {ROUTES.map((r) => (
                       <option key={r} value={r}>
@@ -364,10 +362,10 @@ export default function NewPrescriptionPage() {
       {interactions.length > 0 ? (
         <div className="rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background p-4">
           <div className="mb-2 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-warning" aria-hidden />
-            <h3 className="text-sm font-semibold text-warning">Drug Interaction Warning</h3>
+            <AlertTriangle className="h-4 w-4 text-tertiary" aria-hidden />
+            <h3 className="text-sm font-semibold text-foreground">Drug Interaction Warning</h3>
           </div>
-          <ul className="space-y-1 text-sm text-warning/80">
+          <ul className="space-y-1 text-sm text-secondary">
             {interactions.map((w) => (
               <li key={w}>{w}</li>
             ))}

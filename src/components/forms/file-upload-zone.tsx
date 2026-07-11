@@ -134,7 +134,7 @@ export function FileUploadZone({
           {files.map((file) => (
             <li
               key={file.id}
-              className="flex items-center gap-3 rounded-compact border border-border-primary bg-surface-secondary p-2.5"
+              className="flex items-center gap-3 rounded-md border border-border-primary bg-surface-secondary p-2.5"
             >
               {file.previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element

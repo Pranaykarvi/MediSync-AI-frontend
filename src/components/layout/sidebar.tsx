@@ -87,7 +87,7 @@ function NavLink({
       href={item.href}
       className={cn(
         'group relative flex items-center rounded-lg transition-colors duration-200',
-        collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-[34px] px-3 gap-2.5',
+        collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-8 px-3 gap-2.5',
         isActive
           ? 'bg-foreground text-background font-semibold'
           : 'text-secondary hover:bg-surface-secondary hover:text-foreground'
@@ -178,7 +178,7 @@ export function Sidebar({ className }: SidebarProps) {
         <Link
           href="/app/cases/new"
           className={cn(
-            'flex items-center justify-center gap-2 rounded-lg btn-primary transition-colors duration-fast',
+            'flex items-center justify-center gap-2 btn-primary',
             sidebarCollapsed ? 'h-9 w-9 !px-0' : 'w-full'
           )}
           aria-label={sidebarCollapsed ? 'New Case' : undefined}
@@ -193,13 +193,11 @@ export function Sidebar({ className }: SidebarProps) {
         <div className="border-b border-border-secondary px-3 py-2.5">
           <div
             className="flex h-8 cursor-default items-center gap-2 rounded-md border border-border-primary bg-background px-2.5 transition-colors duration-fast hover:border-foreground"
-            role="button"
-            tabIndex={0}
             aria-label="Search or jump to… (Cmd+K)"
           >
             <Search className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
             <span className="flex-1 truncate text-xs text-tertiary">Search or jump to…</span>
-            <kbd className="inline-flex shrink-0 items-center gap-px rounded border border-border-secondary px-1 py-0.5 font-mono text-[10px] leading-none text-tertiary">
+            <kbd className="inline-flex shrink-0 items-center gap-px rounded border border-border-secondary px-1 py-0.5 text-[10px] leading-none text-tertiary">
               ⌘K
             </kbd>
           </div>
@@ -254,7 +252,7 @@ export function Sidebar({ className }: SidebarProps) {
                 {currentUser?.name || currentUser?.email || 'Account'}
               </p>
               <p className="truncate text-[11px] text-tertiary">
-                {ROLE_LABEL[currentUser?.role ?? ''] ?? currentUser?.role ?? 'Loading…'}
+                {(currentUser?.role && ROLE_LABEL[currentUser.role as OrgRole]) ?? currentUser?.role ?? 'Loading…'}
               </p>
             </div>
             <ChevronUp className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />

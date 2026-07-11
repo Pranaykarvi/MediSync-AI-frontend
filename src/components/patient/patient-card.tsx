@@ -16,13 +16,13 @@ export function PatientCard({ patient, href, className }: PatientCardProps) {
   const content = (
     <div
       className={cn(
-        'group relative overflow-hidden rounded-xl border border-border-secondary bg-background p-6 transition-all duration-fast',
-        href && 'hover:border-foreground/30 hover:shadow-sm hover:-translate-y-0.5',
+        'group relative overflow-hidden rounded-xl border border-border-primary bg-background p-6 transition-colors duration-fast',
+        href && 'hover:border-foreground/30',
         className
       )}
     >
       <div className="flex items-start gap-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-surface-secondary text-primary">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-secondary bg-surface-secondary text-tertiary">
           <User className="h-5 w-5" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
@@ -42,7 +42,7 @@ export function PatientCard({ patient, href, className }: PatientCardProps) {
               {patient.chronicConditions.slice(0, 3).map((c) => (
                 <span
                   key={c}
-                  className="rounded-md border border-border-secondary bg-surface-secondary px-2 py-0.5 text-[11px] font-medium text-secondary"
+                  className="rounded-md border border-border-secondary bg-surface-secondary px-2 py-0.5 text-2xs font-medium text-secondary"
                 >
                   {c}
                 </span>
@@ -52,11 +52,18 @@ export function PatientCard({ patient, href, className }: PatientCardProps) {
           <div className="mt-3 flex items-center justify-between border-t border-border-secondary pt-3 text-xs text-tertiary">
             <span>
               Last visit:{' '}
-              {patient.lastVisit
-                ? new Date(patient.lastVisit).toLocaleDateString('en-IN')
-                : '—'}
+              <MonoValue size="xs" color="muted">
+                {patient.lastVisit
+                  ? new Date(patient.lastVisit).toLocaleDateString('en-IN')
+                  : '—'}
+              </MonoValue>
             </span>
-            <span className="font-medium text-secondary">{patient.totalCases} cases</span>
+            <span className="font-medium text-secondary">
+              <MonoValue size="xs" className="text-secondary">
+                {patient.totalCases}
+              </MonoValue>{' '}
+              cases
+            </span>
           </div>
         </div>
         {href && (

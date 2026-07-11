@@ -195,9 +195,9 @@ export default function LandingPage() {
           <div className="grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div>
               <Reveal delay={0} y={16}>
-                <div className="mb-7 inline-flex items-center gap-2.5 rounded-md border border-border-primary bg-surface-secondary px-4 py-1.5">
+                <div className="mb-8 inline-flex items-center gap-2 rounded-md border border-border-primary bg-surface-secondary px-4 py-1.5">
                   <span className="inline-flex h-2 w-2 rounded-full bg-foreground" aria-hidden />
-                  <span className="text-[11px] font-semibold tracking-wide text-foreground">
+                  <span className="text-2xs font-semibold tracking-wide text-foreground">
                     Live in clinical pilots across 12 Indian states
                   </span>
                 </div>
@@ -232,11 +232,11 @@ export default function LandingPage() {
               <Reveal delay={0.38}>
                 <div className="mt-10 flex max-w-lg divide-x divide-border-secondary overflow-hidden rounded-xl border border-border-secondary bg-background/80">
                   {HERO_STATS.map((stat) => (
-                    <div key={stat.label} className="flex-1 px-4 py-3.5 first:pl-5 last:pr-5">
+                    <div key={stat.label} className="flex-1 px-4 py-3 first:pl-5 last:pr-5">
                       <p
                         className={cn(
                           'text-xl font-bold tracking-tight text-foreground',
-                          stat.value !== 'ABDM' && 'font-mono'
+                          stat.value !== 'ABDM' && 'font-mono-clinical'
                         )}
                       >
                         {stat.value}
@@ -260,8 +260,8 @@ export default function LandingPage() {
       {/* ── Live product demo ─────────────────────────────────── */}
       <section id="live-demo" className="landing-section pt-0">
         <div className="landing-container">
-          <Reveal className="mb-10 mx-auto max-w-2xl text-center">
-            <div className="mb-3 inline-flex items-center gap-2.5">
+          <Reveal className="mb-14 mx-auto max-w-2xl text-center">
+            <div className="mb-3 inline-flex items-center gap-2">
               <span className="block h-px w-5 bg-foreground/60" />
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
                 See it in action
@@ -286,7 +286,7 @@ export default function LandingPage() {
       <section className="landing-section landing-section-alt">
         <div className="landing-container">
           <div className="mb-14">
-            <div className="mb-3 flex items-center gap-2.5">
+            <div className="mb-3 flex items-center gap-2">
               <span className="block h-px w-5 bg-foreground/60" />
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
                 For every setting
@@ -313,13 +313,13 @@ export default function LandingPage() {
                   {tier.tier}
                 </div>
 
-                <h3 className="mb-5 text-xl font-semibold leading-snug text-foreground">
+                <h3 className="mb-4 text-xl font-semibold leading-snug text-foreground">
                   {tier.headline}
                 </h3>
 
                 <ul className="mt-auto space-y-3">
                   {tier.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5 text-sm leading-relaxed text-secondary">
+                    <li key={point} className="flex items-start gap-2 text-sm leading-relaxed text-secondary">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
                       {point}
                     </li>
@@ -334,8 +334,8 @@ export default function LandingPage() {
       {/* ── In the field ──────────────────────────────────────── */}
       <section className="landing-section">
         <div className="landing-container">
-          <Reveal className="mb-10">
-            <div className="mb-3 flex items-center gap-2.5">
+          <Reveal className="mb-14">
+            <div className="mb-3 flex items-center gap-2">
               <span className="block h-px w-5 bg-foreground/60" />
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
                 In the field
@@ -383,12 +383,8 @@ export default function LandingPage() {
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
-                  <div
-                    className="absolute inset-0 bg-background/70"
-                    aria-hidden
-                  />
                 </div>
-                <div className="absolute inset-x-0 bottom-0 p-5">
+                <div className="absolute inset-x-0 bottom-0 bg-background/90 p-4">
                   <p className="text-sm font-semibold text-foreground">{photo.caption}</p>
                   <p className="mt-1 text-xs leading-relaxed text-secondary">{photo.detail}</p>
                 </div>
@@ -402,7 +398,7 @@ export default function LandingPage() {
       <section id="agents" className="landing-section">
         <div className="landing-container">
           <div className="mb-14 mx-auto max-w-2xl text-center">
-            <div className="mb-3 inline-flex items-center gap-2.5">
+            <div className="mb-3 inline-flex items-center gap-2">
               <span className="block h-px w-5 bg-foreground/60" />
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
                 Multi-agent pipeline
@@ -435,7 +431,7 @@ export default function LandingPage() {
                     </div>
                     <div className="flex items-center gap-1.5 rounded-md border border-success/30 bg-background px-2 py-0.5">
                       <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />
-                      <span className="font-mono text-[10px] font-semibold text-success">
+                      <span className="font-mono-clinical text-[10px] font-semibold text-success">
                         {AGENT_ACCURACY[id]}
                       </span>
                     </div>
@@ -455,7 +451,7 @@ export default function LandingPage() {
       <section id="how-it-works" className="landing-section landing-section-alt">
         <div className="landing-container">
           <div className="mb-14 mx-auto max-w-2xl text-center">
-            <div className="mb-3 inline-flex items-center gap-2.5">
+            <div className="mb-3 inline-flex items-center gap-2">
               <span className="block h-px w-5 bg-foreground/60" />
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
                 Workflow
@@ -478,12 +474,12 @@ export default function LandingPage() {
                     <item.icon className="h-5 w-5" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="mb-2.5 flex items-center gap-2.5">
+                    <div className="mb-2 flex items-center gap-2">
                       <span className="text-xs font-bold text-tertiary">{item.step}</span>
                       <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
                     </div>
                     <p className="text-sm leading-relaxed text-secondary">{item.description}</p>
-                    <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-border-secondary bg-background px-2 py-1 text-[10px] text-tertiary">
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-border-secondary bg-background px-2 py-1 text-[10px] text-tertiary">
                       <Activity className="h-3 w-3 text-foreground/60" aria-hidden />
                       {item.detail}
                     </p>
@@ -496,14 +492,20 @@ export default function LandingPage() {
       </section>
 
       {/* ── Request a Demo ────────────────────────────────────── */}
-      <section id="request-demo" className="landing-section border-t border-border-secondary">
+      <section id="request-demo" className="landing-section">
         <div className="landing-container">
-          <div className="mb-10 mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-tertiary">Get started</p>
-            <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground">
+          <div className="mb-14 mx-auto max-w-2xl text-center">
+            <div className="mb-3 inline-flex items-center gap-2">
+              <span className="block h-px w-5 bg-foreground/60" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+                Get started
+              </p>
+              <span className="block h-px w-5 bg-foreground/60" />
+            </div>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-[2.25rem]">
               Request a demo for your hospital
             </h2>
-            <p className="mt-3 text-base text-secondary">
+            <p className="mt-4 text-base leading-relaxed text-secondary">
               Tell us about your facility. Our team will provision your organization and send login credentials.
             </p>
           </div>
@@ -517,7 +519,7 @@ export default function LandingPage() {
       <section id="pricing" className="landing-section pb-32">
         <div className="landing-container">
           <div className="mb-14 mx-auto max-w-2xl text-center">
-            <div className="mb-3 inline-flex items-center gap-2.5">
+            <div className="mb-3 inline-flex items-center gap-2">
               <span className="block h-px w-5 bg-foreground/60" />
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
                 Pricing
@@ -542,14 +544,19 @@ export default function LandingPage() {
                 )}
               >
                 {tier.highlight && (
-                  <span className="landing-pricing-badge mb-5">Most Popular</span>
+                  <span className="landing-pricing-badge mb-4">Most Popular</span>
                 )}
 
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tertiary">
                   {tier.name}
                 </p>
-                <div className="mt-2.5 flex items-baseline gap-1.5">
-                  <span className="font-mono text-4xl font-bold tracking-tight text-foreground">
+                <div className="mt-2 flex items-baseline gap-1.5">
+                  <span
+                    className={cn(
+                      'text-4xl font-bold tracking-tight text-foreground',
+                      tier.price.startsWith('₹') && 'font-mono-clinical'
+                    )}
+                  >
                     {tier.price}
                   </span>
                   <span className="text-sm text-tertiary">{tier.period}</span>
@@ -558,9 +565,9 @@ export default function LandingPage() {
                   {tier.description}
                 </p>
 
-                <ul className="my-7 flex-1 space-y-3 border-t border-border-secondary pt-6">
+                <ul className="my-6 flex-1 space-y-3 border-t border-border-secondary pt-6">
                   {tier.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-sm leading-snug text-secondary">
+                    <li key={feature} className="flex items-start gap-2 text-sm leading-snug text-secondary">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
                       {feature}
                     </li>
@@ -570,7 +577,7 @@ export default function LandingPage() {
                 <Link
                   href={tier.ctaHref}
                   className={cn(
-                    'mt-auto flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-all duration-fast',
+                    'mt-auto flex w-full items-center justify-center gap-2 text-sm font-semibold',
                     tier.highlight
                       ? 'landing-btn-primary'
                       : 'landing-btn-secondary'
@@ -586,7 +593,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Trust strip ───────────────────────────────────────── */}
-      <section className="border-y border-border-secondary/60 bg-background/50 py-7">
+      <section className="border-y border-border-secondary bg-background py-8">
         <div className="landing-container">
           <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
             {[
@@ -597,7 +604,7 @@ export default function LandingPage() {
               { icon: Brain, label: 'ICD-11 coded' },
             ].map(({ icon: Icon, label }) => (
               <span key={label} className="inline-flex items-center gap-2 text-sm font-medium text-secondary">
-                <Icon className="h-3.5 w-3.5 text-primary/70" aria-hidden />
+                <Icon className="h-3.5 w-3.5 text-tertiary" aria-hidden />
                 {label}
               </span>
             ))}
@@ -616,15 +623,15 @@ export default function LandingPage() {
             <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-[2.25rem] leading-tight">
               Ready to transform clinical decisions at your facility?
             </h2>
-            <p className="mt-5 text-base leading-relaxed text-secondary">
+            <p className="mt-4 text-base leading-relaxed text-secondary">
               Join healthcare providers across rural and urban India. Free for PHCs. No card required.
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <a href="#request-demo" className="landing-btn-primary px-7 py-3.5">
+              <a href="#request-demo" className="landing-btn-primary px-6 py-3">
                 Request a Demo
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
-              <Link href="/demo" className="landing-btn-secondary px-7 py-3.5">
+              <Link href="/demo" className="landing-btn-secondary px-6 py-3">
                 <FileText className="h-4 w-4" aria-hidden />
                 See Live Demo
               </Link>
@@ -634,7 +641,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Footer ────────────────────────────────────────────── */}
-      <footer className="border-t border-border-secondary/60 bg-background/60 py-10">
+      <footer className="border-t border-border-secondary bg-background py-10">
         <div className="landing-container flex flex-col items-center justify-between gap-6 md:flex-row">
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground">

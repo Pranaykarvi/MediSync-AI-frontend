@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils/cn'
-import { MonoValue } from '@/components/ui/mono-value'
+import { MonoValue } from '@/components/ui/MonoValue'
 
 interface InterAgentConsensusProps {
   agreement: number
@@ -37,7 +37,7 @@ export function InterAgentConsensus({
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-tertiary">{label}</span>
-        <MonoValue size="sm" className="text-lg font-semibold tabular-nums leading-none text-foreground">
+        <MonoValue size="lg" className="font-semibold leading-none text-foreground">
           {pct}%
         </MonoValue>
       </div>
@@ -53,7 +53,10 @@ export function InterAgentConsensus({
       <div className="flex items-center justify-between">
         <span className="text-xs text-tertiary">{agreementLabel(pct)}</span>
         <span className="text-xs text-tertiary">
-          {agreedCount}/{agentCount} agents
+          <MonoValue size="xs" color="muted">
+            {agreedCount}/{agentCount}
+          </MonoValue>{' '}
+          agents
         </span>
       </div>
     </div>

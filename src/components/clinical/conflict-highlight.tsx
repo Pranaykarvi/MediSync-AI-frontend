@@ -6,14 +6,14 @@ import { cn } from '@/lib/utils/cn'
 import type { AgentId } from '@/types/agent'
 
 const AGENT_COLORS: Record<AgentId, string> = {
-  nlp: 'var(--color-agent-nlp)',
-  hypothesis: 'var(--color-agent-hypo)',
-  lab: 'var(--color-agent-lab)',
-  drug: 'var(--color-agent-drug)',
-  temporal: 'var(--color-agent-temporal)',
-  evidence: 'var(--color-agent-evidence)',
-  imaging: 'var(--color-agent-imaging)',
-  epidemiological: 'var(--color-agent-epi)',
+  nlp: 'var(--agent-nlp)',
+  hypothesis: 'var(--agent-hypothesis)',
+  lab: 'var(--agent-lab)',
+  drug: 'var(--agent-drug)',
+  temporal: 'var(--agent-temporal)',
+  evidence: 'var(--agent-evidence)',
+  imaging: 'var(--agent-imaging)',
+  epidemiological: 'var(--agent-epi)',
 }
 
 export interface AgentConflict {
@@ -72,7 +72,7 @@ export function ConflictHighlight({
       {open && (
         <div className="border-t border-border-primary px-3 pb-3 pt-2 space-y-2">
           <div
-            className="rounded-compact border border-border-primary bg-background p-2.5"
+            className="rounded-md border border-border-primary bg-background p-2.5"
             style={{ borderLeftColor: AGENT_COLORS[conflict.agentA], borderLeftWidth: 3 }}
           >
             <p className="text-xs font-medium mb-1" style={{ color: AGENT_COLORS[conflict.agentA] }}>
@@ -81,7 +81,7 @@ export function ConflictHighlight({
             <p className="text-sm text-secondary">{conflict.agentAPosition}</p>
           </div>
           <div
-            className="rounded-compact border border-border-primary bg-background p-2.5"
+            className="rounded-md border border-border-primary bg-background p-2.5"
             style={{ borderLeftColor: AGENT_COLORS[conflict.agentB], borderLeftWidth: 3 }}
           >
             <p className="text-xs font-medium mb-1" style={{ color: AGENT_COLORS[conflict.agentB] }}>

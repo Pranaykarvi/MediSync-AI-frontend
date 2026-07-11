@@ -86,8 +86,8 @@ export function DiagnosticUncertaintyIndex({
         </div>
         <div className="shrink-0 text-right">
           <MonoValue
-            size="sm"
-            className="block text-2xl font-semibold leading-none tabular-nums text-foreground"
+            size="2xl"
+            className="block font-semibold leading-none text-foreground"
           >
             {Math.round(agreementScore)}%
           </MonoValue>
@@ -123,30 +123,30 @@ export function DiagnosticUncertaintyIndex({
                 <div className="flex items-center gap-1 shrink-0">
                   <span
                     className="inline-block h-2 w-2 rounded-full"
-                    style={{ backgroundColor: a1?.hexColor ?? '#94A3B8' }}
+                    style={{ backgroundColor: a1?.hexColor ?? 'var(--text-tertiary)' }}
                     aria-hidden
                   />
-                  <span className="text-[10px] font-semibold text-secondary">
+                  <span className="text-2xs font-semibold text-secondary">
                     {a1?.shortName ?? conflict.agent1Id}
                   </span>
-                  <span className="text-[10px] text-tertiary">vs</span>
+                  <span className="text-2xs text-tertiary">vs</span>
                   <span
                     className="inline-block h-2 w-2 rounded-full"
-                    style={{ backgroundColor: a2?.hexColor ?? '#94A3B8' }}
+                    style={{ backgroundColor: a2?.hexColor ?? 'var(--text-tertiary)' }}
                     aria-hidden
                   />
-                  <span className="text-[10px] font-semibold text-secondary">
+                  <span className="text-2xs font-semibold text-secondary">
                     {a2?.shortName ?? conflict.agent2Id}
                   </span>
                 </div>
-                <span className="text-[10px] text-tertiary truncate">
+                <span className="text-2xs text-tertiary truncate">
                   {conflict.conflictType.replace(/_/g, ' ')}
                 </span>
               </div>
             )
           })}
           {conflicts.length > 3 && (
-            <p className="text-[10px] text-tertiary pl-0.5">
+            <p className="text-2xs text-tertiary pl-0.5">
               +{conflicts.length - 3} more conflict{conflicts.length - 3 !== 1 ? 's' : ''}
             </p>
           )}

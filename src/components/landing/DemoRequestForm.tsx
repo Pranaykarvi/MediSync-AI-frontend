@@ -99,7 +99,7 @@ export function DemoRequestForm() {
         <label className="app-label" htmlFor="tierInterest">Facility tier</label>
         <select
           id="tierInterest"
-          className="app-input"
+          className="app-select"
           value={form.tierInterest}
           onChange={(e) =>
             setForm((f) => ({
@@ -119,7 +119,7 @@ export function DemoRequestForm() {
         <textarea
           id="message"
           rows={3}
-          className="app-input min-h-[88px] py-2"
+          className="app-textarea"
           value={form.message}
           onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
         />

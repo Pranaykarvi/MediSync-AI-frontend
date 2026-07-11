@@ -85,12 +85,7 @@ export function AgentCard({
 
         <div className="flex items-center gap-3 shrink-0">
           {output.status === 'complete' && (
-            <MonoValue
-              size="xs"
-              color="primary"
-              className="font-bold"
-              style={{ color: meta.color }}
-            >
+            <MonoValue size="xs" color="primary" className="font-bold">
               {output.confidence <= 1 ? Math.round(output.confidence * 100) : Math.round(output.confidence)}%
             </MonoValue>
           )}

@@ -23,11 +23,11 @@ interface VitalsTrendChartProps {
 
 const METRIC_META = {
   heartRate: { label: 'HR', color: 'var(--danger)' },
-  spo2: { label: 'SpO2', color: 'var(--accent)' },
+  spo2: { label: 'SpO2', color: 'var(--info)' },
   bpSystolic: { label: 'SBP', color: 'var(--foreground)' },
-  bpDiastolic: { label: 'DBP', color: 'var(--agent-hypothesis)' },
+  bpDiastolic: { label: 'DBP', color: 'var(--text-tertiary)' },
   temperatureCelsius: { label: 'Temp', color: 'var(--warning)' },
-  respiratoryRate: { label: 'RR', color: 'var(--agent-temporal)' },
+  respiratoryRate: { label: 'RR', color: 'var(--warning)' },
 } as const
 
 export function VitalsTrendChart({
@@ -49,22 +49,22 @@ export function VitalsTrendChart({
     <div className={cn('h-72 w-full', className)} role="img" aria-label="Vitals trend chart">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
+          <CartesianGrid stroke="var(--border-secondary)" strokeDasharray="3 3" />
           <XAxis
             dataKey="label"
-            tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
-            axisLine={{ stroke: 'var(--color-border)' }}
+            tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }}
+            axisLine={{ stroke: 'var(--border-secondary)' }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
+            tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
             contentStyle={{
               background: 'var(--background)',
-              border: '1px solid var(--color-border)',
+              border: '1px solid var(--border-secondary)',
               borderRadius: 8,
               fontSize: 12,
             }}

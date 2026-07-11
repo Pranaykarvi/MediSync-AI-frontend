@@ -69,7 +69,7 @@ export function DrugSearch({
 
   return (
     <div className={cn('relative', className)}>
-      <label htmlFor="drug-search" className="text-xs text-tertiary mb-1.5 block">
+      <label htmlFor="drug-search" className="app-label">
         Drug search
       </label>
       <div className="relative">
@@ -86,7 +86,7 @@ export function DrugSearch({
           aria-label="Search drugs"
           aria-autocomplete="list"
           aria-controls="drug-search-results"
-          className="h-10 w-full rounded-compact border border-border-primary bg-surface-secondary pl-9 pr-3 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-foreground"
+          className="app-input pl-9"
         />
       </div>
 
@@ -120,9 +120,9 @@ export function DrugSearch({
       {warning && (
         <div
           role="alert"
-          className="mt-2 flex items-start gap-2 rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background p-3 text-sm text-warning"
+          className="mt-2 flex items-start gap-2 rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background p-3 text-sm text-secondary"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden />
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-tertiary" aria-hidden />
           <span>{warning}</span>
         </div>
       )}

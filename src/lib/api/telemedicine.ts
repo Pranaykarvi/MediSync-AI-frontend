@@ -20,3 +20,14 @@ export async function getSession(id: string): Promise<TelemedicineSession> {
   const { data } = await apiClient.get<TelemedicineSession>(`/telemedicine/sessions/${id}`)
   return data
 }
+
+export async function updateSession(
+  id: string,
+  updates: Partial<TelemedicineSession> & { notes?: string }
+): Promise<TelemedicineSession> {
+  const { data } = await apiClient.patch<TelemedicineSession>(
+    `/telemedicine/sessions/${id}`,
+    updates
+  )
+  return data
+}

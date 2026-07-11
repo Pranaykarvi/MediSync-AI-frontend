@@ -1,12 +1,25 @@
 import apiClient from './client'
 
 export interface BedData {
+  id: string
   wardName: string
   bedNumber: string
   patientName?: string
   admittedAt?: string
   riskScore?: number
   isOccupied: boolean
+}
+
+export interface UpdateBedInput {
+  isOccupied?: boolean
+  patientName?: string
+}
+
+export interface CreateOTBookingInput {
+  patientName: string
+  procedure: string
+  surgeon: string
+  scheduledAt: string
 }
 
 export interface OTSchedule {
@@ -19,6 +32,7 @@ export interface OTSchedule {
 }
 
 export interface DrugInventory {
+  id: string
   drugName: string
   stock: number
   minStock: number
@@ -37,5 +51,28 @@ export async function getOTSchedule(): Promise<OTSchedule[]> {
 
 export async function getPharmacyInventory(): Promise<DrugInventory[]> {
   const { data } = await apiClient.get<DrugInventory[]>('/operations/pharmacy/inventory')
+  return data
+}
+
+export async function updateBed(id: string, updates: UpdateBedInput): Promise<BedData> {
+  const { data } = await apiClient.patch<BedData>(`/operations/beds/${id}`, updates)
+  return data
+}
+
+export async function createOTBooking(input: CreateOTBookingInput): Promise<OTSchedule> {
+  const { data } = await apiClient.post<OTSchedule>('/operations/ot-schedule', input)
+  return data
+}
+
+export async function updateOTBooking(
+  id: string,
+  updates: { status: OTSchedule['status'] }
+): Promise<OTSchedule> {
+  const { data } = await apiClient.patch<OTSchedule>(`/operations/ot-schedule/${id}`, updates)
+  return data
+}
+
+export async function updatePharmacyStock(id: string, stock: number): Promise<DrugInventory> {
+  const { data } = await apiClient.patch<DrugInventory>(`/operations/pharmacy/${id}`, { stock })
   return data
 }

@@ -273,6 +273,52 @@ input[type='number'] {
   border-color: var(--foreground);
 }
 
+.app-select {
+  width: 100%;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-primary);
+  background: var(--background);
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  transition: border-color var(--transition-fast);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23777777' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.25rem;
+}
+.app-select:focus {
+  outline: none;
+  border-color: var(--foreground);
+}
+
+.app-textarea {
+  width: 100%;
+  min-height: 5.5rem;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-primary);
+  background: var(--background);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  transition: border-color var(--transition-fast);
+}
+.app-textarea::placeholder {
+  color: var(--text-tertiary);
+}
+.app-textarea:focus {
+  outline: none;
+  border-color: var(--foreground);
+}
+
+.app-input-sm {
+  height: 2rem;
+  font-size: 0.75rem;
+}
+
 .app-label {
   display: block;
   margin-bottom: 0.375rem;
@@ -452,6 +498,148 @@ input[type='number'] {
 .landing-btn-secondary:hover {
   background: var(--surface-secondary);
   color: var(--foreground);
+}
+.landing-btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+/* === Landing components (restored — deleted with the dark theme) === */
+.landing-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--border-secondary) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-secondary) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.landing-orbit-frame {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.landing-section-alt {
+  background: var(--surface-secondary);
+}
+.landing-tier-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .landing-tier-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.landing-tier-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  background: var(--background);
+  padding: 1.5rem;
+}
+.landing-agent-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .landing-agent-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .landing-agent-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.landing-agent-card {
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  padding: 1rem;
+}
+.landing-agent-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.landing-steps {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .landing-steps { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1280px) {
+  .landing-steps { grid-template-columns: repeat(4, 1fr); }
+}
+.landing-step-card {
+  position: relative;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  background: var(--background);
+  padding: 1.5rem;
+}
+.landing-step-connector {
+  position: absolute;
+  top: 50%;
+  right: -1.5rem;
+  width: 1.5rem;
+  height: 1px;
+  background: var(--border-primary);
+}
+.landing-step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--foreground);
+}
+.landing-pricing-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+@media (min-width: 1024px) {
+  .landing-pricing-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.landing-pricing-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  background: var(--background);
+  padding: 2rem 1.5rem;
+}
+.landing-pricing-card--highlight {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+.landing-pricing-badge {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.landing-cta-panel {
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  background: var(--background);
+  padding: 3rem 2rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

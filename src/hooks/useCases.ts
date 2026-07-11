@@ -1,7 +1,13 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
-import { getCases, getCase } from '@/lib/api/cases'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import {
+  getCases,
+  getCase,
+  updateDiagnosisDecision,
+  type DiagnosisDecisionPayload,
+} from '@/lib/api/cases'
 
 export function useCases() {
   return useQuery({
@@ -15,5 +21,27 @@ export function useCase(id: string) {
     queryKey: ['cases', id],
     queryFn: () => getCase(id),
     enabled: Boolean(id),
+  })
+}
+
+export function useDiagnosisDecision(caseId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ dxId, payload }: { dxId: string; payload: DiagnosisDecisionPayload }) =>
+      updateDiagnosisDecision(caseId, dxId, payload),
+    onSuccess: (_data, { payload }) => {
+      queryClient.invalidateQueries({ queryKey: ['cases', caseId] })
+      queryClient.invalidateQueries({ queryKey: ['cases'] })
+      const verb =
+        payload.decision === 'accepted'
+          ? 'accepted'
+          : payload.decision === 'rejected'
+            ? 'rejected'
+            : 'marked for modification'
+      toast.success(`Diagnosis ${verb}`)
+    },
+    onError: () => {
+      toast.error('Could not save diagnosis decision')
+    },
   })
 }

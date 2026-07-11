@@ -180,7 +180,7 @@ export default function CasesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search patient, case ID, complaint…"
-            className={cn(INPUT_CLASS, 'w-full pl-9')}
+            className={cn(INPUT_CLASS, 'w-full pl-10')}
             aria-label="Search cases"
           />
         </div>
@@ -230,11 +230,11 @@ export default function CasesPage() {
             ))}
           </div>
 
-          <div className="relative shrink-0">
+          <div className="shrink-0">
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="appearance-none rounded-lg border border-border-secondary bg-surface-secondary py-0 pl-3 pr-8 text-[13px] text-foreground h-10 focus:outline-none focus:border-foreground"
+              className="app-select w-auto"
               aria-label="Filter by department"
             >
               <option value="all">All Departments</option>
@@ -244,7 +244,6 @@ export default function CasesPage() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-tertiary" aria-hidden />
           </div>
         </div>
       </div>
@@ -363,7 +362,8 @@ export default function CasesPage() {
           </div>
 
           <p className="text-xs text-tertiary">
-            Showing {filteredCases.length} of {cases?.length ?? 0} cases
+            Showing <MonoValue size="xs">{filteredCases.length}</MonoValue> of{' '}
+            <MonoValue size="xs">{cases?.length ?? 0}</MonoValue> cases
           </p>
         </>
       )}

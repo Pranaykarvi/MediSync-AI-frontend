@@ -53,9 +53,9 @@ export function LiveDemoPanel() {
       {/* Browser chrome */}
       <div className="flex items-center gap-3 border-b border-border-secondary bg-surface-secondary/70 px-4 py-2.5">
         <div className="flex gap-1.5" aria-hidden>
-          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
+          <span className="h-2.5 w-2.5 rounded-full bg-border-primary" />
+          <span className="h-2.5 w-2.5 rounded-full bg-border-primary" />
+          <span className="h-2.5 w-2.5 rounded-full bg-border-primary" />
         </div>
         <div className="flex h-6 flex-1 max-w-sm items-center rounded-md border border-border-secondary bg-background px-2.5 text-[11px] text-tertiary">
           medisync.space/app/cases/new
@@ -102,7 +102,7 @@ export function LiveDemoPanel() {
                   ) : (
                     <span
                       className={`h-2 w-2 shrink-0 rounded-full ${running ? 'animate-pulse' : ''}`}
-                      style={{ backgroundColor: running ? meta.hexColor : 'var(--border-strong)' }}
+                      style={{ backgroundColor: running ? meta.hexColor : 'var(--border-primary)' }}
                       aria-hidden
                     />
                   )}

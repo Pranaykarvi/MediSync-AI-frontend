@@ -1,19 +1,7 @@
 'use client'
 
-import {
-  Activity,
-  AlertCircle,
-  Brain,
-  ClipboardList,
-  Cpu,
-  FileText,
-  FlaskConical,
-  Pill,
-  Stethoscope,
-  type LucideIcon,
-} from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
-import { MonoValue } from '@/components/ui/mono-value'
+import { MonoValue } from '@/components/ui/MonoValue'
 
 interface TimelineEvent {
   id: string
@@ -30,16 +18,16 @@ interface HealthTimelineProps {
   className?: string
 }
 
-const eventConfig: Record<TimelineEvent['type'], { color: string; Icon: LucideIcon }> = {
-  case_opened:  { color: 'var(--foreground)',       Icon: ClipboardList },
-  vitals:       { color: 'var(--agent-lab)',        Icon: Activity },
-  lab:          { color: 'var(--success)',          Icon: FlaskConical },
-  diagnosis:    { color: 'var(--agent-nlp)',        Icon: Brain },
-  prescription: { color: 'var(--warning)',          Icon: Pill },
-  note:         { color: 'var(--text-secondary)',   Icon: FileText },
-  pipeline:     { color: 'var(--foreground)',       Icon: Cpu },
-  alert:        { color: 'var(--danger)',           Icon: AlertCircle },
-  consult:      { color: 'var(--agent-evidence)',   Icon: Stethoscope },
+const eventConfig: Record<TimelineEvent['type'], { color: string }> = {
+  case_opened:  { color: 'var(--foreground)' },
+  vitals:       { color: 'var(--agent-lab)' },
+  lab:          { color: 'var(--success)' },
+  diagnosis:    { color: 'var(--agent-nlp)' },
+  prescription: { color: 'var(--warning)' },
+  note:         { color: 'var(--text-secondary)' },
+  pipeline:     { color: 'var(--foreground)' },
+  alert:        { color: 'var(--danger)' },
+  consult:      { color: 'var(--agent-evidence)' },
 }
 
 export function HealthTimeline({ events, className }: HealthTimelineProps) {
@@ -49,16 +37,14 @@ export function HealthTimeline({ events, className }: HealthTimelineProps) {
 
       <ol className="space-y-4" aria-label="Clinical timeline">
         {events.map((event) => {
-          const { color, Icon } = eventConfig[event.type]
+          const { color } = eventConfig[event.type]
           return (
             <li key={event.id} className="relative flex gap-4 pl-12">
-              <div
-                className="absolute top-1 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border-2 bg-background"
-                style={{ borderColor: color, left: '1.25rem' }}
+              <span
+                className="absolute top-2 h-2 w-2 -translate-x-1/2 rounded-full"
+                style={{ backgroundColor: color, left: '1.25rem' }}
                 aria-hidden
-              >
-                <Icon className="h-2.5 w-2.5" style={{ color }} strokeWidth={2.5} />
-              </div>
+              />
 
               <div className="flex-1 min-w-0 pt-0.5">
                 <div className="flex flex-wrap items-baseline gap-2 mb-0.5">
@@ -74,7 +60,7 @@ export function HealthTimeline({ events, className }: HealthTimelineProps) {
                   <div className="mt-1 flex flex-wrap gap-2">
                     {Object.entries(event.metadata).map(([k, v]) => (
                       <span key={k} className="text-xs text-tertiary">
-                        <span className="text-border-secondary">{k}:</span> {v}
+                        <span className="text-tertiary">{k}:</span> {v}
                       </span>
                     ))}
                   </div>

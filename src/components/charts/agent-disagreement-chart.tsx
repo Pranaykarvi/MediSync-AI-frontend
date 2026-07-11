@@ -43,7 +43,7 @@ export function AgentDisagreementChart({ data, className }: AgentDisagreementCha
           <XAxis
             type="number"
             domain={[0, 'dataMax + 4']}
-            tick={{ fill: 'var(--color-text-muted)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+            tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `${v}%`}
@@ -52,18 +52,18 @@ export function AgentDisagreementChart({ data, className }: AgentDisagreementCha
             type="category"
             dataKey="department"
             width={110}
-            tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }}
+            tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
-            cursor={{ fill: 'var(--color-bg-hover)', opacity: 0.4 }}
+            cursor={{ fill: 'var(--surface-secondary)', opacity: 0.4 }}
             contentStyle={{
               background: 'var(--background)',
-              border: '1px solid var(--color-border)',
+              border: '1px solid var(--border-secondary)',
               borderRadius: 8,
               fontSize: 12,
-              boxShadow: 'var(--shadow-sm)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
             }}
             formatter={(value: number) => [`${value}%`, 'Disagreement']}
           />

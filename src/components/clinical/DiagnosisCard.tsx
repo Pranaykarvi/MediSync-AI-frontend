@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Pencil, X, AlertTriangle } from 'lucide-react'
 import { cn, formatConfidence } from '@/lib/utils'
 import { MonoValue } from '@/components/ui/MonoValue'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { DiagnosisCandidate, EvidenceSourceType } from '@/types/case'
 
 export type OverrideReasonCode =
@@ -29,18 +30,18 @@ const OVERRIDE_REASONS: { code: OverrideReasonCode; label: string }[] = [
   { code: 'other', label: 'Other' },
 ]
 
-const SOURCE_CHIPS: Record<EvidenceSourceType, { label: string; color: string }> = {
-  lab:        { label: 'Lab',        color: 'var(--agent-lab)' },
-  literature: { label: 'Literature', color: 'var(--info)' },
-  guideline:  { label: 'Guideline',  color: 'var(--accent)' },
-  vitals:     { label: 'Vitals',     color: 'var(--agent-temporal)' },
-  history:    { label: 'History',    color: 'var(--text-tertiary)' },
-  imaging:    { label: 'Imaging',    color: 'var(--agent-imaging)' },
+const SOURCE_CHIPS: Record<EvidenceSourceType, { label: string }> = {
+  lab:        { label: 'Lab' },
+  literature: { label: 'Literature' },
+  guideline:  { label: 'Guideline' },
+  vitals:     { label: 'Vitals' },
+  history:    { label: 'History' },
+  imaging:    { label: 'Imaging' },
 }
 
 const RANK_CONFIG = {
   1: {
-    border: 'border-l-[var(--triage-red-text)]',
+    border: 'border-l-[var(--foreground)]',
     badge: 'bg-surface-tertiary text-secondary',
     label: 'Primary Dx',
   },
@@ -108,13 +109,13 @@ export function DiagnosisCard({
     <article
       className={cn(
         'overflow-hidden rounded-xl border border-border-primary bg-background',
-        diagnosis.rank === 1 && 'border-l-[3px] border-l-[var(--triage-red-text)]',
+        diagnosis.rank === 1 && 'border-l-[3px] border-l-[var(--foreground)]',
         className
       )}
       aria-label={`Diagnosis rank ${diagnosis.rank}: ${diagnosis.diagnosisName}`}
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-4 px-5 py-4">
+      <div className="flex items-start justify-between gap-4 px-6 py-4">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <span
             className={cn(
@@ -157,7 +158,7 @@ export function DiagnosisCard({
 
       {/* Inline top evidence — single strongest source, always visible */}
       {topEvidence && (
-        <div className="flex items-start gap-2 border-t border-border-secondary bg-background px-5 py-2.5">
+        <div className="flex items-start gap-2 border-t border-border-secondary bg-background px-6 py-2.5">
           <span
             className="inline-flex shrink-0 items-center rounded-full bg-surface-tertiary px-2 py-0.5 text-[10px] font-medium text-secondary"
           >
@@ -173,7 +174,7 @@ export function DiagnosisCard({
       <div className="grid grid-cols-3 divide-x divide-border-secondary border-y border-border-secondary">
         {/* Supporting evidence */}
         <div className="p-4">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-success/80">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-tertiary">
             Supporting
           </p>
           {diagnosis.supportingEvidence.length === 0 ? (
@@ -191,7 +192,7 @@ export function DiagnosisCard({
 
         {/* Contradicting factors */}
         <div className="p-4">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-warning/80">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-tertiary">
             Against
           </p>
           {diagnosis.contradictingFactors.length === 0 ? (
@@ -231,15 +232,18 @@ export function DiagnosisCard({
 
       {/* Drug warnings */}
       {diagnosis.drugWarnings.length > 0 && (
-        <div className="border-b border-danger/20 bg-background px-5 py-3">
+        <div className="border-b border-border-secondary border-l-[3px] border-l-danger bg-background px-6 py-3">
+          <div className="mb-2">
+            <StatusBadge label="Drug warning" variant="danger" size="sm" dot />
+          </div>
           <div className="space-y-1.5">
             {diagnosis.drugWarnings.map((warning) => (
-              <div key={warning.id} className="flex gap-2 text-xs text-danger">
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+              <div key={warning.id} className="flex gap-2 text-xs text-secondary">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
                 <span>
-                  <strong className="font-semibold">{warning.drug1}</strong>
+                  <strong className="font-semibold text-foreground">{warning.drug1}</strong>
                   {' + '}
-                  <strong className="font-semibold">{warning.drug2}</strong>
+                  <strong className="font-semibold text-foreground">{warning.drug2}</strong>
                   {': '}
                   {warning.description}
                 </span>
@@ -250,12 +254,12 @@ export function DiagnosisCard({
       )}
 
       {/* Decision actions */}
-      <div className="flex items-center gap-2 px-5 py-3">
+      <div className="flex items-center gap-2 px-6 py-3">
         <button
           type="button"
           onClick={onAccept}
           aria-label={`Accept diagnosis: ${diagnosis.diagnosisName}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-success/40 bg-background px-3 text-xs font-semibold text-success transition-colors duration-fast hover:border-success"
+          className="btn-primary btn-sm inline-flex items-center gap-1.5"
         >
           <Check className="h-3.5 w-3.5" aria-hidden />
           Accept
@@ -266,10 +270,8 @@ export function DiagnosisCard({
           aria-label={`Modify diagnosis: ${diagnosis.diagnosisName}`}
           aria-expanded={overrideMode === 'modify'}
           className={cn(
-            'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-fast',
-            overrideMode === 'modify'
-              ? 'border-foreground bg-foreground text-background'
-              : 'border-border-primary bg-background text-secondary hover:bg-surface-secondary'
+            'btn-secondary btn-sm inline-flex items-center gap-1.5',
+            overrideMode === 'modify' && 'border-foreground bg-foreground text-background hover:bg-foreground'
           )}
         >
           <Pencil className="h-3.5 w-3.5" aria-hidden />
@@ -281,10 +283,8 @@ export function DiagnosisCard({
           aria-label={`Reject diagnosis: ${diagnosis.diagnosisName}`}
           aria-expanded={overrideMode === 'reject'}
           className={cn(
-            'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-fast',
-            overrideMode === 'reject'
-              ? 'border-danger/60 bg-background text-danger font-semibold'
-              : 'border-danger/40 bg-background text-danger hover:border-danger'
+            'btn-secondary btn-sm inline-flex items-center gap-1.5',
+            overrideMode === 'reject' && 'border-foreground bg-foreground text-background hover:bg-foreground'
           )}
         >
           <X className="h-3.5 w-3.5" aria-hidden />
@@ -303,7 +303,7 @@ export function DiagnosisCard({
             transition={{ duration: 0.2, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="border-t border-border-secondary bg-background px-5 py-4 space-y-3">
+            <div className="border-t border-border-secondary bg-background px-6 py-4 space-y-3">
               <p className="text-xs font-semibold text-secondary">
                 Why are you {overrideMode === 'reject' ? 'rejecting' : 'modifying'} this diagnosis?
               </p>
@@ -332,7 +332,7 @@ export function DiagnosisCard({
                   placeholder="Describe your reason…"
                   value={otherNote}
                   onChange={(e) => setOtherNote(e.target.value)}
-                  className="w-full resize-none rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs text-foreground placeholder:text-tertiary focus:border-foreground focus:outline-none"
+                  className="app-textarea"
                 />
               )}
               <div className="flex gap-2 pt-1">
@@ -340,19 +340,14 @@ export function DiagnosisCard({
                   type="button"
                   disabled={!selectedReason}
                   onClick={handleOverrideConfirm}
-                  className={cn(
-                    'inline-flex h-8 items-center rounded-md px-3 text-xs font-semibold transition-colors',
-                    overrideMode === 'reject'
-                      ? 'border border-danger/40 bg-background text-danger hover:border-danger disabled:opacity-40'
-                      : 'border border-border-primary bg-background text-secondary hover:bg-surface-secondary disabled:opacity-40'
-                  )}
+                  className="btn-primary btn-sm disabled:opacity-40"
                 >
                   Confirm {overrideMode === 'reject' ? 'Rejection' : 'Modification'}
                 </button>
                 <button
                   type="button"
                   onClick={handleOverrideCancel}
-                  className="inline-flex h-8 items-center rounded-md border border-border-secondary bg-transparent px-3 text-xs font-semibold text-tertiary hover:text-foreground transition-colors"
+                  className="btn-secondary btn-sm"
                 >
                   Cancel
                 </button>

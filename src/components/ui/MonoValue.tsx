@@ -49,7 +49,7 @@ export function MonoValue({
   return (
     <span
       className={cn(
-        'font-mono tabular-nums tracking-tight',
+        'font-mono-clinical tracking-tight',
         sizeMap[size],
         colorMap[color],
         className

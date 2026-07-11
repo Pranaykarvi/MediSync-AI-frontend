@@ -10,7 +10,7 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { usePatient, usePatientVitals } from '@/hooks/usePatients'
-import { cn, formatDate } from '@/lib/utils'
+import { formatDate } from '@/lib/utils'
 
 export default function PatientVitalsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -129,17 +129,15 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
                         <MonoValue size="xs">{formatDate(v.recordedAt, 'dd MMM yyyy HH:mm')}</MonoValue>
                       </td>
                       <td className="px-4 py-3">
-                        <MonoValue
-                          size="sm"
-                          className={cn(
-                            v.bpSystolic > 140 || v.bpDiastolic > 90
-                              ? 'text-danger'
-                              : 'text-foreground'
+                        <div className="flex items-center gap-2">
+                          <MonoValue size="sm" className="text-foreground">
+                            {v.bpSystolic}/{v.bpDiastolic}
+                          </MonoValue>
+                          <span className="text-xs text-tertiary">mmHg</span>
+                          {(v.bpSystolic > 140 || v.bpDiastolic > 90) && (
+                            <span className="inline-block h-2 w-2 rounded-full bg-danger" aria-label="Abnormal BP" />
                           )}
-                        >
-                          {v.bpSystolic}/{v.bpDiastolic}
-                        </MonoValue>
-                        <span className="ml-1 text-xs text-tertiary">mmHg</span>
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <MonoValue size="sm">{v.heartRate}</MonoValue>
@@ -149,20 +147,24 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
                         <MonoValue size="sm">{v.respiratoryRate}</MonoValue>
                       </td>
                       <td className="px-4 py-3">
-                        <MonoValue
-                          size="sm"
-                          className={v.spo2 < 95 ? 'text-danger' : 'text-foreground'}
-                        >
-                          {v.spo2}%
-                        </MonoValue>
+                        <div className="flex items-center gap-2">
+                          <MonoValue size="sm" className="text-foreground">
+                            {v.spo2}%
+                          </MonoValue>
+                          {v.spo2 < 95 && (
+                            <span className="inline-block h-2 w-2 rounded-full bg-danger" aria-label="Low SpO2" />
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3">
-                        <MonoValue
-                          size="sm"
-                          className={v.temperatureCelsius > 37.5 ? 'text-warning' : 'text-foreground'}
-                        >
-                          {v.temperatureCelsius}°C
-                        </MonoValue>
+                        <div className="flex items-center gap-2">
+                          <MonoValue size="sm" className="text-foreground">
+                            {v.temperatureCelsius}°C
+                          </MonoValue>
+                          {v.temperatureCelsius > 37.5 && (
+                            <span className="inline-block h-2 w-2 rounded-full bg-warning" aria-label="Elevated temperature" />
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-tertiary text-xs">{v.recordedBy}</td>
                     </tr>

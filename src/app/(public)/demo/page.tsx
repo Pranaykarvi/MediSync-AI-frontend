@@ -39,7 +39,7 @@ function StepIndicator({
   onSelect: (n: number) => void
 }) {
   return (
-    <div className="flex items-center justify-center gap-0 px-4 py-5 border-b border-border-secondary overflow-x-auto">
+    <div className="flex items-center justify-center gap-0 px-4 py-4 border-b border-border-secondary overflow-x-auto">
       {STEPS.map(({ n, label }, i) => {
         const isCompleted = n < current
         const isActive = n === current
@@ -61,7 +61,7 @@ function StepIndicator({
               <div
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold border-2 transition-colors duration-fast',
-                  isCompleted && 'bg-background border-success text-success',
+                  isCompleted && 'bg-foreground border-foreground text-background',
                   isActive && !isCompleted && 'bg-foreground border-primary text-background',
                   !isActive && !isCompleted && 'bg-surface-secondary border-border-secondary text-tertiary'
                 )}
@@ -71,7 +71,7 @@ function StepIndicator({
               <span
                 className={cn(
                   'text-2xs font-medium whitespace-nowrap',
-                  isActive ? 'text-foreground' : isCompleted ? 'text-success' : 'text-tertiary'
+                  isActive ? 'text-foreground' : isCompleted ? 'text-secondary' : 'text-tertiary'
                 )}
               >
                 {label}
@@ -151,17 +151,14 @@ export default function DemoPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <nav className="sticky top-0 z-50 flex items-center justify-between border-b border-border-secondary bg-background px-6 h-14">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <Brain className="h-5 w-5 text-primary" aria-hidden />
           <span className="font-bold">MediSync AI</span>
           <span className="rounded border border-primary/30 bg-surface-secondary px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-foreground">
             Demo
           </span>
         </div>
-        <Link
-          href="/#request-demo"
-          className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90 transition-colors duration-fast"
-        >
+        <Link href="/#request-demo" className="btn-primary btn-sm">
           Request a Demo
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
@@ -179,9 +176,9 @@ export default function DemoPage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 {[
                   { label: 'Full Name', value: caseData.patientName, span: 2 },
-                  { label: 'Age / Gender', value: '54y · Male' },
-                  { label: 'Case ID', value: caseData.id },
-                  { label: 'ABHA ID', value: '45381276903412' },
+                  { label: 'Age / Gender', value: '54y · Male', mono: true },
+                  { label: 'Case ID', value: caseData.id, mono: true },
+                  { label: 'ABHA ID', value: '45381276903412', mono: true },
                   { label: 'Location', value: 'Jaipur Rural, Rajasthan' },
                   { label: 'Department', value: caseData.department },
                   { label: 'Chief Complaint', value: caseData.chiefComplaint, span: 2 },
@@ -194,7 +191,7 @@ export default function DemoPage() {
                   >
                     <p className="text-xs font-medium text-tertiary mb-1">{field.label}</p>
                     <div className="rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-sm text-foreground">
-                      {field.value}
+                      {field.mono ? <MonoValue size="sm">{field.value}</MonoValue> : field.value}
                     </div>
                   </div>
                 ))}
@@ -226,7 +223,7 @@ export default function DemoPage() {
                 {caseData.labResults.map((lab) => (
                   <div
                     key={lab.id}
-                    className="rounded-lg border border-border-secondary bg-surface-secondary p-3"
+                    className="rounded-lg border border-border-secondary bg-surface-secondary p-4"
                   >
                     <p className="text-xs text-tertiary">{lab.name}</p>
                     <div className="flex items-baseline gap-2 mt-1">
@@ -266,7 +263,7 @@ export default function DemoPage() {
                   const variant =
                     status === 'complete' ? 'success' : status === 'running' ? 'info' : 'muted'
                   return (
-                    <div key={output.agentId} className="card p-3">
+                    <div key={output.agentId} className="card p-4">
                       <StatusBadge
                         label={status.charAt(0).toUpperCase() + status.slice(1)}
                         variant={variant}
@@ -348,7 +345,7 @@ export default function DemoPage() {
             <button
               type="button"
               onClick={() => setStep((s) => s - 1)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border-secondary bg-surface-secondary px-4 py-2 text-sm text-secondary hover:text-foreground transition-colors duration-fast"
+              className="btn-secondary"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
               Previous
@@ -361,12 +358,7 @@ export default function DemoPage() {
               type="button"
               onClick={() => setStep((s) => s + 1)}
               disabled={step === 4 && !allAgentsDone}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors duration-fast',
-                step === 4 && !allAgentsDone
-                  ? 'bg-surface-secondary text-tertiary cursor-not-allowed'
-                  : 'bg-foreground text-background hover:opacity-90'
-              )}
+              className="btn-primary"
             >
               Next
               <ChevronRight className="h-4 w-4" aria-hidden />
@@ -376,15 +368,21 @@ export default function DemoPage() {
       </main>
 
       <section className="border-t border-border-secondary bg-background py-16 px-4 text-center">
-        <h2 className="font-display text-2xl font-bold text-foreground mb-3">See it work on your real cases.</h2>
-        <p className="text-secondary max-w-lg mx-auto mb-6">
+        <div className="mb-3 inline-flex items-center gap-2">
+          <span className="block h-px w-5 bg-foreground/60" />
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+            Get started
+          </p>
+          <span className="block h-px w-5 bg-foreground/60" />
+        </div>
+        <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-[2.25rem]">
+          See it work on your real cases.
+        </h2>
+        <p className="mt-4 mb-8 text-secondary max-w-lg mx-auto">
           MediSync AI analyses clinical notes, vitals, and lab data to generate differential
           diagnoses in under 90 seconds.
         </p>
-        <Link
-          href="/#request-demo"
-          className="inline-flex items-center gap-2 rounded-md bg-foreground px-6 py-2.5 text-sm font-semibold text-background hover:opacity-90 transition-colors duration-fast"
-        >
+        <Link href="/#request-demo" className="btn-primary">
           Request a Demo
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>

@@ -29,7 +29,7 @@ import { RiskScorePanel } from '@/components/clinical/risk-score-panel'
 import { EvidenceTrail } from '@/components/clinical/evidence-trail'
 import { AgentDebatePanel } from '@/components/clinical/agent-debate-panel'
 import { DoctorDictationControl } from '@/components/voice/doctor-dictation-control'
-import { useCase } from '@/hooks/useCases'
+import { useCase, useDiagnosisDecision } from '@/hooks/useCases'
 import { vitalsToGrid, latestVitals } from '@/lib/clinical-utils'
 import { cn, formatRelativeTime, formatDate } from '@/lib/utils'
 import { AGENT_META } from '@/types/agent'
@@ -129,6 +129,7 @@ function collectEvidence(
 export default function CaseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const { data: caseData, isLoading, isError, refetch } = useCase(id)
+  const diagnosisDecision = useDiagnosisDecision(id)
   const [activeTab, setActiveTab] = useState<Tab>('Overview')
   const [criticalAcknowledged, setCriticalAcknowledged] = useState(false)
 
@@ -263,9 +264,9 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
         </header>
 
         {/* Split workspace */}
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 flex-col overflow-hidden lg:flex-row">
           {/* Left panel — clinical content */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden border-r border-border-secondary">
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden border-b border-border-secondary lg:border-b-0 lg:border-r">
             <nav
               className="app-tabs mx-6 mt-4 shrink-0 overflow-x-auto"
               aria-label="Case workspace tabs"
@@ -339,7 +340,36 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                     </div>
                   )}
                   {(caseData.differential ?? []).map((dx) => (
-                    <DiagnosisCard key={dx.id} diagnosis={dx} />
+                    <DiagnosisCard
+                      key={dx.id}
+                      diagnosis={dx}
+                      onAccept={() =>
+                        diagnosisDecision.mutate({
+                          dxId: dx.id,
+                          payload: { decision: 'accepted' },
+                        })
+                      }
+                      onModify={(reason) =>
+                        diagnosisDecision.mutate({
+                          dxId: dx.id,
+                          payload: {
+                            decision: 'modified',
+                            overrideReasonCode: reason?.code,
+                            overrideReasonNote: reason?.note,
+                          },
+                        })
+                      }
+                      onReject={(reason) =>
+                        diagnosisDecision.mutate({
+                          dxId: dx.id,
+                          payload: {
+                            decision: 'rejected',
+                            overrideReasonCode: reason?.code,
+                            overrideReasonNote: reason?.note,
+                          },
+                        })
+                      }
+                    />
                   ))}
                 </div>
               )}
@@ -378,18 +408,32 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                         <div
                           key={w.id}
                           className={cn(
-                            'rounded-lg border p-3 text-sm',
+                            'rounded-lg border border-l-[3px] bg-background p-3 text-sm text-secondary',
                             w.severity === 'critical'
-                              ? 'border-danger/40 border-l-[3px] border-l-danger bg-background text-danger'
+                              ? 'border-danger/40 border-l-danger'
                               : w.severity === 'moderate'
-                                ? 'border-warning/40 border-l-[3px] border-l-warning bg-background text-warning'
-                                : 'border-border-secondary bg-background text-secondary'
+                                ? 'border-warning/40 border-l-warning'
+                                : 'border-border-secondary border-l-border-secondary'
                           )}
                         >
-                          <span className="font-medium">
-                            {w.drug1} + {w.drug2}
-                          </span>
-                          : {w.description}
+                          <div className="mb-1 flex items-center gap-2">
+                            <StatusBadge
+                              label={w.severity}
+                              variant={
+                                w.severity === 'critical'
+                                  ? 'danger'
+                                  : w.severity === 'moderate'
+                                    ? 'warning'
+                                    : 'muted'
+                              }
+                              size="sm"
+                              dot
+                            />
+                            <span className="font-medium text-foreground">
+                              {w.drug1} + {w.drug2}
+                            </span>
+                          </div>
+                          {w.description}
                         </div>
                       ))}
                     </div>
@@ -461,7 +505,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
 
           {/* Right panel — agent pipeline */}
           <aside
-            className="w-[400px] shrink-0 overflow-y-auto border-l border-border-secondary bg-background"
+            className="w-full shrink-0 overflow-y-auto border-t border-border-secondary bg-background lg:w-[400px] lg:border-t-0 lg:border-l"
             aria-label="Agent pipeline panel"
           >
             <div className="p-6 space-y-4">
@@ -539,7 +583,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                       <Link
                         key={label}
                         href={href}
-                        className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-secondary hover:text-foreground transition-colors duration-fast"
+                        className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-tertiary hover:text-foreground transition-colors duration-fast"
                         aria-label={label}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -549,7 +593,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                       <button
                         key={label}
                         type="button"
-                        className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-secondary hover:text-foreground transition-colors duration-fast"
+                        className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-tertiary hover:text-foreground transition-colors duration-fast"
                         aria-label={label}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />

@@ -2,7 +2,7 @@
 
 import { TrendingDown, TrendingUp, Minus } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
-import { MonoValue } from '@/components/ui/mono-value'
+import { MonoValue } from '@/components/ui/MonoValue'
 import type { RiskScores } from '@/types/case'
 
 interface RiskScorePanelProps {
@@ -32,8 +32,8 @@ function riskLevel(value: number): 'danger' | 'warning' | 'success' {
 }
 
 function TrendIcon({ trend }: { trend?: 'up' | 'down' | 'stable' }) {
-  if (trend === 'up') return <TrendingUp className="h-3.5 w-3.5 text-danger" aria-label="Trending up" />
-  if (trend === 'down') return <TrendingDown className="h-3.5 w-3.5 text-success" aria-label="Trending down" />
+  if (trend === 'up') return <TrendingUp className="h-3.5 w-3.5 text-secondary" aria-label="Trending up" />
+  if (trend === 'down') return <TrendingDown className="h-3.5 w-3.5 text-secondary" aria-label="Trending down" />
   return <Minus className="h-3.5 w-3.5 text-tertiary" aria-label="Stable" />
 }
 

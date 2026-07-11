@@ -141,10 +141,9 @@ const INDIAN_STATES = [
   'West Bengal',
 ]
 
-const INPUT_CLASS =
-  'w-full h-10 rounded-md border border-border-secondary bg-surface-secondary px-3 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-foreground transition-colors duration-fast'
+const INPUT_CLASS = 'app-input'
 
-const LABEL_CLASS = 'block text-xs font-medium text-secondary mb-1'
+const LABEL_CLASS = 'app-label'
 
 function computeBMI(weight: string, height: string): string {
   const w = parseFloat(weight)
@@ -178,7 +177,7 @@ function StepIndicator({
                 className={cn(
                   'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-fast',
                   isCompleted
-                    ? 'border-primary bg-foreground text-white '
+                    ? 'border-primary bg-foreground text-background'
                     : isCurrent
                       ? 'border-primary bg-surface-secondary text-primary'
                       : 'border-border-secondary bg-surface-secondary text-tertiary'
@@ -207,8 +206,8 @@ function StepIndicator({
             {idx < STEPS.length - 1 && (
               <div
                 className={cn(
-                  'mx-1.5 mb-5 h-0.5 flex-1 rounded-full transition-all duration-fast',
-                  isPast ? 'bg-foreground/70' : 'bg-border-strong/60'
+                  'mx-1.5 mb-4 h-0.5 flex-1 rounded-full transition-all duration-fast',
+                  isPast ? 'bg-foreground/70' : 'bg-border-primary'
                 )}
                 aria-hidden
               />
@@ -336,17 +335,11 @@ export default function NewCasePage() {
         </div>
         <div className="flex gap-3">
           {createdCaseId && (
-            <Link
-              href={`/app/cases/${createdCaseId}`}
-              className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90 transition-colors duration-fast"
-            >
+            <Link href={`/app/cases/${createdCaseId}`} className="btn-primary">
               Open Case Workspace
             </Link>
           )}
-          <Link
-            href="/app/cases"
-            className="inline-flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-4 py-2 text-sm font-medium text-secondary hover:bg-surface-secondary hover:text-foreground transition-colors duration-fast"
-          >
+          <Link href="/app/cases" className="btn-secondary">
             View All Cases
           </Link>
         </div>
@@ -390,7 +383,7 @@ export default function NewCasePage() {
         actions={
           <Link
             href="/app/cases"
-            className="inline-flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-3 py-2 text-sm font-medium text-secondary hover:text-foreground transition-colors duration-fast"
+            className="btn-secondary"
             aria-label="Cancel and return to cases"
           >
             Cancel
@@ -401,7 +394,7 @@ export default function NewCasePage() {
       <StepIndicator currentStep={currentStep} completedSteps={completedSteps} />
 
       <div className="card p-6">
-        <div className="mb-5 border-b border-border-secondary pb-4">
+        <div className="mb-6 border-b border-border-secondary pb-4">
           <p className="text-[11px] font-semibold text-foreground uppercase tracking-[0.16em]">
             Step {currentStep} of {STEPS.length}
           </p>
@@ -430,7 +423,7 @@ export default function NewCasePage() {
                 <button
                   type="button"
                   onClick={handleAbhaLookup}
-                  className="shrink-0 rounded-md btn-primary transition-colors duration-fast"
+                  className="shrink-0 btn-primary"
                   aria-label="Lookup ABHA ID"
                 >
                   Lookup
@@ -481,7 +474,7 @@ export default function NewCasePage() {
                 </label>
                 <select
                   id="patient-gender"
-                  className={INPUT_CLASS}
+                  className="app-select"
                   value={formData.patient.gender}
                   onChange={(e) =>
                     setFormData((d) => ({
@@ -544,7 +537,7 @@ export default function NewCasePage() {
                 </label>
                 <select
                   id="patient-state"
-                  className={INPUT_CLASS}
+                  className="app-select"
                   value={formData.patient.state}
                   onChange={(e) =>
                     setFormData((d) => ({
@@ -581,8 +574,7 @@ export default function NewCasePage() {
                 id="chief-complaint"
                 rows={5}
                 className={cn(
-                  INPUT_CLASS,
-                  'h-auto py-2 resize-none',
+                  'app-textarea resize-none',
                   voiceRecording && 'border-danger/40'
                 )}
                 placeholder="Describe chief complaint, history of present illness…"
@@ -604,10 +596,8 @@ export default function NewCasePage() {
                       type="button"
                       onClick={() => toggleSymptom(symptom)}
                       className={cn(
-                        'rounded-md border px-3 py-1.5 text-sm transition-colors duration-fast',
-                        selected
-                          ? 'border-primary bg-surface-secondary text-primary'
-                          : 'border-border-secondary bg-surface-secondary text-secondary hover:border-foreground/40'
+                        'rounded-full px-3 py-1.5 text-sm transition-colors duration-fast',
+                        selected ? 'filter-chip-active' : 'filter-chip-inactive'
                       )}
                       aria-pressed={selected}
                     >
@@ -680,7 +670,7 @@ export default function NewCasePage() {
               <button
                 type="button"
                 onClick={addMedication}
-                className="rounded-md border border-border-secondary bg-surface-secondary px-3 py-1.5 text-xs font-medium text-secondary hover:text-foreground hover:border-foreground/40 transition-colors duration-fast"
+                className="btn-secondary btn-sm"
               >
                 Add Medication
               </button>
@@ -801,7 +791,7 @@ export default function NewCasePage() {
             <button
               type="button"
               onClick={handleTriggerAnalysis}
-              className="w-full btn-primary justify-center py-3"
+              className="w-full btn-primary"
               aria-label="Trigger multi-agent analysis"
             >
               <ArrowRight className="h-4 w-4" aria-hidden />
@@ -811,12 +801,12 @@ export default function NewCasePage() {
         )}
 
         {currentStep < 6 && (
-          <div className="flex items-center justify-between mt-6 pt-5 border-t border-border-secondary">
+          <div className="flex items-center justify-between mt-6 pt-6 border-t border-border-secondary">
             <button
               type="button"
               onClick={goPrev}
               disabled={currentStep === 1}
-              className="inline-flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary px-4 py-2 text-sm font-medium text-secondary hover:text-foreground transition-colors duration-fast disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn-secondary disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label="Previous step"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
@@ -825,7 +815,7 @@ export default function NewCasePage() {
             <button
               type="button"
               onClick={goNext}
-              className="inline-flex items-center gap-2 rounded-md btn-primary transition-colors duration-fast"
+              className="btn-primary"
               aria-label="Next step"
             >
               Next

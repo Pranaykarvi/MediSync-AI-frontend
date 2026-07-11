@@ -43,7 +43,7 @@ export function VoiceInputButton({
       aria-label={isRecording ? 'Stop voice input' : label}
       aria-pressed={isRecording}
       className={cn(
-        'relative inline-flex items-center justify-center gap-2 rounded-compact border px-3 py-2 text-sm transition-colors',
+        'relative inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors',
         isRecording
           ? 'border-danger/40 bg-background text-danger'
           : 'border-border-primary bg-surface-secondary text-secondary hover:text-foreground hover:border-foreground/40',

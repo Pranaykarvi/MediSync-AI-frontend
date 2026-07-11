@@ -46,7 +46,7 @@ export function PrintLayout({ children, title, className }: PrintLayoutProps) {
       {title && (
         <header className="mb-6 border-b border-border-primary pb-4">
           <p className="text-xs text-tertiary uppercase tracking-wider">MediSync AI</p>
-          <h1 className="text-2xl font-semibold mt-1">{title}</h1>
+          <h1 className="font-display text-2xl font-semibold mt-1">{title}</h1>
         </header>
       )}
       {children}

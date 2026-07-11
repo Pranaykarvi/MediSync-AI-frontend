@@ -16,7 +16,7 @@ function getConfidenceColor(value: number): string {
   const pct = value <= 1 ? value * 100 : value
   if (pct >= 80) return 'var(--success)'
   if (pct >= 60) return 'var(--warning)'
-  if (pct >= 40) return 'var(--triage-orange)'
+  if (pct >= 40) return 'var(--triage-orange-text)'
   return 'var(--danger)'
 }
 
@@ -75,11 +75,7 @@ export function ConfidenceGauge({
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <MonoValue
-            size={fontSize}
-            className="font-bold"
-            style={{ color }}
-          >
+          <MonoValue size={fontSize} className="font-bold text-foreground">
             {formatConfidence(value)}
           </MonoValue>
         </div>

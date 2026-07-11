@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils/cn'
-import { MonoValue } from '@/components/ui/mono-value'
+import { MonoValue } from '@/components/ui/MonoValue'
 
 export interface LabResultItem {
   testName: string
@@ -23,9 +23,9 @@ interface LabResultsTableProps {
 
 const statusColors: Record<LabResultItem['status'], { text: string; pill: string }> = {
   normal:   { text: 'text-foreground', pill: 'bg-background text-secondary border-border-secondary' },
-  low:      { text: 'text-warning font-semibold', pill: 'bg-background text-warning border-warning/40' },
-  high:     { text: 'text-danger font-semibold', pill: 'bg-background text-danger border-danger/40' },
-  critical: { text: 'text-danger font-semibold', pill: 'bg-background text-danger border-danger/40' },
+  low:      { text: 'text-foreground font-semibold', pill: 'bg-background text-warning border-warning/40' },
+  high:     { text: 'text-foreground font-semibold', pill: 'bg-background text-danger border-danger/40' },
+  critical: { text: 'text-foreground font-semibold', pill: 'bg-background text-danger border-danger/40' },
 }
 
 const statusLabels: Record<LabResultItem['status'], string> = {

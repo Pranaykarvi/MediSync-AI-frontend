@@ -27,3 +27,25 @@ export async function triggerPipeline(caseId: string): Promise<{ jobId: string }
   )
   return data
 }
+
+export type DiagnosisDecision = 'accepted' | 'rejected' | 'modified'
+
+export interface DiagnosisDecisionPayload {
+  decision: DiagnosisDecision
+  doctorNote?: string
+  modifiedDiagnosis?: string
+  overrideReasonCode?: string
+  overrideReasonNote?: string
+}
+
+export async function updateDiagnosisDecision(
+  caseId: string,
+  dxId: string,
+  payload: DiagnosisDecisionPayload
+): Promise<Case> {
+  const { data } = await apiClient.put<Case>(
+    `/cases/${caseId}/differential/${dxId}`,
+    payload
+  )
+  return data
+}

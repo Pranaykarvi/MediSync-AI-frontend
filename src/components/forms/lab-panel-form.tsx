@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
-import { MonoValue } from '@/components/ui/mono-value'
+import { MonoValue } from '@/components/ui/MonoValue'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 
 export interface LabResultRow {
   id: string
@@ -45,7 +46,7 @@ interface LabPanelFormProps {
 
 function statusFor(row: LabResultRow): 'normal' | 'abnormal' | 'critical' | 'unknown' {
   const num = parseFloat(row.value)
-  if (Number.isNaN(num) || row.refLow === 0 && row.refHigh === 0) return 'unknown'
+  if (Number.isNaN(num) || (row.refLow === 0 && row.refHigh === 0)) return 'unknown'
   if (num < row.refLow * 0.7 || num > row.refHigh * 1.5) return 'critical'
   if (num < row.refLow || num > row.refHigh) return 'abnormal'
   return 'normal'
@@ -87,7 +88,7 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
             type="button"
             onClick={() => addPanel(panel)}
             aria-label={`Add ${panel} panel`}
-            className="inline-flex items-center gap-1.5 rounded-compact border border-border-primary bg-surface-secondary px-3 py-1.5 text-sm text-secondary hover:text-foreground hover:border-foreground/40 transition-colors"
+            className="btn-secondary btn-sm inline-flex items-center gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden />
             {panel}
@@ -108,6 +109,7 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
                 <th className="px-3 py-2 font-medium">Value</th>
                 <th className="px-3 py-2 font-medium">Unit</th>
                 <th className="px-3 py-2 font-medium">Reference</th>
+                <th className="px-3 py-2 font-medium">Status</th>
                 <th className="px-3 py-2 font-medium w-10" />
               </tr>
             </thead>
@@ -115,7 +117,7 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
               {rows.map((row) => {
                 const status = statusFor(row)
                 return (
-                  <tr key={row.id} className="border-b border-border-muted">
+                  <tr key={row.id} className="border-b border-border-secondary">
                     <td className="px-3 py-2 text-foreground">{row.testName}</td>
                     <td className="px-3 py-2">
                       <input
@@ -123,13 +125,7 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
                         value={row.value}
                         onChange={(e) => updateValue(row.id, e.target.value)}
                         aria-label={`${row.testName} value`}
-                        className={cn(
-                          'h-8 w-24 rounded-compact border bg-surface-secondary px-2 font-mono text-sm focus:outline-none focus:border-foreground',
-                          status === 'critical' && 'border-danger text-danger',
-                          status === 'abnormal' && 'border-warning text-warning',
-                          status === 'normal' && 'border-border-primary text-foreground',
-                          status === 'unknown' && 'border-border-primary text-foreground'
-                        )}
+                        className="app-input app-input-sm w-24"
                       />
                     </td>
                     <td className="px-3 py-2 text-tertiary">{row.unit}</td>
@@ -141,11 +137,22 @@ export function LabPanelForm({ value, onChange, className }: LabPanelFormProps) 
                       </MonoValue>
                     </td>
                     <td className="px-3 py-2">
+                      {status === 'critical' ? (
+                        <StatusBadge label="Critical" variant="danger" size="sm" />
+                      ) : status === 'abnormal' ? (
+                        <StatusBadge label="Abnormal" variant="warning" size="sm" />
+                      ) : status === 'normal' ? (
+                        <StatusBadge label="Normal" variant="success" size="sm" />
+                      ) : (
+                        <span className="text-xs text-tertiary">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
                       <button
                         type="button"
                         onClick={() => removeRow(row.id)}
                         aria-label={`Remove ${row.testName}`}
-                        className="text-tertiary hover:text-danger transition-colors"
+                        className="text-tertiary hover:text-foreground transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden />
                       </button>

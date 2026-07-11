@@ -20,3 +20,17 @@ export async function createResearchExport(
   const { data } = await apiClient.post<ResearchExport>('/research/exports', payload)
   return data
 }
+
+export async function downloadResearchExport(id: string): Promise<void> {
+  const { data } = await apiClient.get<Blob>(`/research/exports/${id}/download`, {
+    responseType: 'blob',
+  })
+  const url = URL.createObjectURL(data)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${id}.csv`
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}

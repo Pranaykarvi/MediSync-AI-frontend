@@ -27,9 +27,6 @@ const INITIAL_DEPARTMENTS: Department[] = [
 ]
 
 const cardClass = 'rounded-xl border border-border-primary bg-background p-6'
-const inputClass =
-  'w-full rounded-md border border-border-primary bg-surface-secondary px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground'
-const labelClass = 'mb-1 block text-xs font-medium text-secondary'
 
 function buildAgentMatrix(depts: Department[]) {
   const matrix: Record<string, Record<string, boolean>> = {}
@@ -96,32 +93,32 @@ export default function OrganizationSettingsPage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className={labelClass}>Hospital / Clinic name</label>
-            <input className={inputClass} {...profileForm.register('facilityName')} />
+            <label className="app-label">Hospital / Clinic name</label>
+            <input className="app-input" {...profileForm.register('facilityName')} />
           </div>
           <div>
-            <label className={labelClass}>Facility type</label>
-            <select className={inputClass} {...profileForm.register('facilityType')}>
+            <label className="app-label">Facility type</label>
+            <select className="app-select" {...profileForm.register('facilityType')}>
               <option>Government PHC</option>
               <option>District Hospital</option>
               <option>Multi-specialty Hospital</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>Official email</label>
-            <input className={inputClass} {...profileForm.register('contactEmail')} />
+            <label className="app-label">Official email</label>
+            <input className="app-input" {...profileForm.register('contactEmail')} />
           </div>
           <div>
-            <label className={labelClass}>District</label>
-            <input className={inputClass} {...profileForm.register('district')} />
+            <label className="app-label">District</label>
+            <input className="app-input" {...profileForm.register('district')} />
           </div>
           <div>
-            <label className={labelClass}>State</label>
-            <input className={inputClass} {...profileForm.register('state')} />
+            <label className="app-label">State</label>
+            <input className="app-input" {...profileForm.register('state')} />
           </div>
           <div>
-            <label className={labelClass}>Pincode</label>
-            <input className={inputClass} {...profileForm.register('pincode')} />
+            <label className="app-label">Pincode</label>
+            <input className="app-input" {...profileForm.register('pincode')} />
           </div>
         </div>
         <div className="mt-6 flex justify-end">

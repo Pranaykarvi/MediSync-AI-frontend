@@ -124,7 +124,7 @@ export function AgentPulseRing({
   return (
     <div
       className={cn('relative flex items-center justify-center', className)}
-      style={{ width: svgSize, height: svgSize }}
+      style={{ width: svgSize, maxWidth: '100%', aspectRatio: '1 / 1' }}
       aria-label="Multi-agent pipeline visualization"
       role="img"
     >
@@ -133,6 +133,7 @@ export function AgentPulseRing({
         height={svgSize}
         viewBox={viewBox}
         className="overflow-visible"
+        style={{ maxWidth: '100%', height: 'auto' }}
       >
         {/* Center core */}
         <circle cx="0" cy="0" r="20" fill="var(--background)" />
