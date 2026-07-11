@@ -13,6 +13,8 @@ export interface UploadedFile {
   size: number
   type: string
   previewUrl?: string
+  /** Browser File retained for upload to the API */
+  file?: File
 }
 
 interface FileUploadZoneProps {
@@ -63,6 +65,7 @@ export function FileUploadZone({
         name: file.name,
         size: file.size,
         type: file.type,
+        file,
         previewUrl: file.type.startsWith('image/')
           ? URL.createObjectURL(file)
           : undefined,

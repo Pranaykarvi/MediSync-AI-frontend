@@ -37,17 +37,26 @@ function riskLabel(level: string) {
   return 'Stable'
 }
 
-function FieldMap({ patients }: { patients: { village: string }[] }) {
-  // Group assigned patients by their actual village
-  const byVillage = new Map<string, number>()
+function FieldMap({ patients }: { patients: { village: string; riskLevel: string }[] }) {
+  // Group assigned patients by their actual village, tracking the worst risk in each
+  const RISK_RANK: Record<string, number> = { critical: 3, high: 3, medium: 2 }
+  const byVillage = new Map<string, { count: number; worstRisk: number }>()
   patients.forEach((p) => {
     const village = p.village || 'Unassigned'
-    byVillage.set(village, (byVillage.get(village) ?? 0) + 1)
+    const entry = byVillage.get(village) ?? { count: 0, worstRisk: 0 }
+    entry.count += 1
+    entry.worstRisk = Math.max(entry.worstRisk, RISK_RANK[p.riskLevel] ?? 1)
+    byVillage.set(village, entry)
   })
   const zones = Array.from(byVillage.entries())
-    .sort((a, b) => b[1] - a[1])
+    .sort((a, b) => b[1].count - a[1].count)
     .slice(0, 6)
-    .map(([village, count]) => ({ id: village, label: village, patients: count }))
+    .map(([village, { count, worstRisk }]) => ({
+      id: village,
+      label: village,
+      patients: count,
+      riskDot: worstRisk >= 3 ? 'bg-danger' : worstRisk === 2 ? 'bg-warning' : 'bg-success',
+    }))
 
   if (zones.length === 0) {
     return (
@@ -66,8 +75,11 @@ function FieldMap({ patients }: { patients: { village: string }[] }) {
           key={z.id}
           className="relative overflow-hidden rounded-xl border border-border-secondary bg-background p-6 transition-all hover:border-foreground/30 hover:shadow-sm"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-tertiary">{z.label}</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{z.patients}</p>
+          <div className="flex items-center gap-2">
+            <span className={`h-2 w-2 rounded-full ${z.riskDot}`} aria-hidden />
+            <p className="text-2xs font-semibold uppercase tracking-wider text-tertiary">{z.label}</p>
+          </div>
+          <p className="mt-2"><MonoValue size="2xl" className="font-semibold">{z.patients}</MonoValue></p>
           <p className="mt-1 text-xs text-secondary">assigned patients</p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-xl bg-surface-tertiary">
             <div
@@ -184,7 +196,7 @@ export default function CommunityHealthPage() {
                 { color: 'bg-success', label: 'Stable' },
               ].map((item) => (
                 <div key={item.label} className="flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
+                  <span className={`h-2 w-2 rounded-full ${item.color}`} />
                   <span className="text-xs text-secondary">{item.label}</span>
                 </div>
               ))}
@@ -253,7 +265,7 @@ export default function CommunityHealthPage() {
                       <button
                         type="button"
                         onClick={() => toast.success(`Visit marked complete for ${v.patientName}`)}
-                        className="btn-secondary btn-sm inline-flex items-center gap-1 text-success"
+                        className="btn-secondary btn-sm inline-flex items-center gap-1"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Complete

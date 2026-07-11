@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useResearchExports, useCreateResearchExport } from '@/hooks/useResearch'
+import { formatDate } from '@/lib/utils'
 import { downloadResearchExport } from '@/lib/api/research'
 
 type ExportFormat = 'fhir_r4' | 'csv'
@@ -169,7 +170,7 @@ export default function ResearchPage() {
                   type="checkbox"
                   checked={opt.checked}
                   onChange={(e) => opt.onChange(e.target.checked)}
-                  className="mt-0.5 accent-primary"
+                  className="mt-0.5 accent-foreground"
                 />
                 <span className="text-sm text-secondary">{opt.label}</span>
               </label>
@@ -201,7 +202,7 @@ export default function ResearchPage() {
                     type="checkbox"
                     checked={selectedConditions.has(c.code)}
                     onChange={() => toggleCondition(c.code)}
-                    className="accent-primary"
+                    className="accent-foreground"
                   />
                   <MonoValue className="text-primary">{c.code}</MonoValue>
                   <span className="text-sm text-secondary">{c.label}</span>
@@ -219,7 +220,7 @@ export default function ResearchPage() {
                     type="checkbox"
                     checked={selectedFields.has(field.key)}
                     onChange={() => toggleField(field.key)}
-                    className="accent-primary"
+                    className="accent-foreground"
                   />
                   <span className="text-sm text-secondary">{field.label}</span>
                 </label>
@@ -237,13 +238,13 @@ export default function ResearchPage() {
                   { value: 'csv' as const, label: 'CSV', Icon: FileText },
                 ] as const
               ).map(({ value, label, Icon }) => (
-                <label key={value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border-secondary bg-surface-secondary px-4 py-2.5 hover:border-foreground/30">
+                <label key={value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border-secondary bg-surface-secondary px-4 py-2 hover:border-foreground/30">
                   <input
                     type="radio"
                     name="export-format"
                     checked={exportFormat === value}
                     onChange={() => setExportFormat(value)}
-                    className="accent-primary"
+                    className="accent-foreground"
                   />
                   <Icon className="h-4 w-4 text-tertiary" />
                   <span className="text-sm text-secondary">{label}</span>
@@ -307,7 +308,7 @@ export default function ResearchPage() {
                 (exports ?? []).map((exp) => (
                   <tr key={exp.id}>
                     <td>
-                      <MonoValue className="text-tertiary">{exp.createdAt.slice(0, 10)}</MonoValue>
+                      <MonoValue className="text-tertiary">{formatDate(exp.createdAt)}</MonoValue>
                     </td>
                     <td className="max-w-xs text-secondary">{exp.parameters ?? 'Custom export'}</td>
                     <td>
@@ -340,7 +341,7 @@ export default function ResearchPage() {
                           Download
                         </button>
                       ) : exp.status === 'processing' ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs text-warning">
+                        <span className="inline-flex items-center gap-1.5 text-xs text-tertiary">
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           Processing
                         </span>

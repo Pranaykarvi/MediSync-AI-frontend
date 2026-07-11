@@ -65,7 +65,7 @@ function detectInteractions(drugs: DrugRow[]): string[] {
   return warnings
 }
 
-const cardClass = 'rounded-xl border border-border-primary bg-background p-6'
+const cardClass = 'card p-6'
 
 export default function NewPrescriptionPage() {
   const [patientQuery, setPatientQuery] = useState('')
@@ -133,7 +133,7 @@ export default function NewPrescriptionPage() {
 
   if (issuedRx) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-center">
+      <div className="flex flex-col items-center justify-center py-16 text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-success/30 bg-background">
           <CheckCircle className="h-8 w-8 text-success" aria-hidden />
         </div>
@@ -152,7 +152,7 @@ export default function NewPrescriptionPage() {
             setDrugs([])
             setShowPreview(false)
           }}
-          className="rounded-md border border-border-primary px-4 py-2 text-sm font-medium text-secondary hover:text-foreground transition-colors"
+          className="btn-secondary"
         >
           New Prescription
         </button>
@@ -166,7 +166,7 @@ export default function NewPrescriptionPage() {
 
       {/* Patient search */}
       <section className={cardClass}>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
+        <h2 className="mb-3 text-xs font-medium uppercase tracking-widest text-tertiary">
           Patient
         </h2>
         {selectedPatient ? (
@@ -241,7 +241,7 @@ export default function NewPrescriptionPage() {
 
       {/* Diagnosis */}
       <section className={cardClass}>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
+        <h2 className="mb-3 text-xs font-medium uppercase tracking-widest text-tertiary">
           Diagnosis
         </h2>
         <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
@@ -266,7 +266,7 @@ export default function NewPrescriptionPage() {
 
       {/* Drugs */}
       <section className={cardClass}>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
+        <h2 className="mb-3 text-xs font-medium uppercase tracking-widest text-tertiary">
           Drugs
         </h2>
         <DrugSearchInput
@@ -360,9 +360,9 @@ export default function NewPrescriptionPage() {
 
       {/* Interaction warnings */}
       {interactions.length > 0 ? (
-        <div className="rounded-xl border border-warning/40 border-l-[3px] border-l-warning bg-background p-4">
+        <div className="rounded-xl border border-border-primary border-l-[3px] border-l-warning bg-background p-4">
           <div className="mb-2 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-tertiary" aria-hidden />
+            <AlertTriangle className="h-4 w-4 text-warning" aria-hidden />
             <h3 className="text-sm font-semibold text-foreground">Drug Interaction Warning</h3>
           </div>
           <ul className="space-y-1 text-sm text-secondary">
@@ -376,7 +376,7 @@ export default function NewPrescriptionPage() {
       {/* Preview */}
       {showPreview && canIssue ? (
         <section className={cardClass}>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
+          <h2 className="mb-3 text-xs font-medium uppercase tracking-widest text-tertiary">
             Preview
           </h2>
           <div className="space-y-2 text-sm">
@@ -420,7 +420,7 @@ export default function NewPrescriptionPage() {
           type="button"
           onClick={() => setShowPreview((v) => !v)}
           disabled={!canIssue}
-          className="rounded-md border border-border-primary px-4 py-2 text-sm font-medium text-secondary hover:text-foreground disabled:opacity-40 transition-colors"
+          className="btn-secondary disabled:opacity-40"
         >
           {showPreview ? 'Hide Preview' : 'Preview'}
         </button>
@@ -428,7 +428,7 @@ export default function NewPrescriptionPage() {
           type="button"
           onClick={handleIssue}
           disabled={!canIssue || createMutation.isPending}
-          className="rounded-md btn-primary disabled:opacity-40 transition-colors"
+          className="btn-primary disabled:opacity-40"
         >
           {createMutation.isPending ? 'Issuing…' : 'Sign & Issue Prescription'}
         </button>

@@ -18,7 +18,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { createCase, triggerPipeline } from '@/lib/api/cases'
+import { createCase, triggerPipeline, uploadCaseDocument } from '@/lib/api/cases'
 import { MonoValue } from '@/components/ui/MonoValue'
 import {
   LanguageSelector,
@@ -269,6 +269,18 @@ export default function NewCasePage() {
         medications: formData.medications,
         status: 'active',
       } as never)
+
+      const filesToUpload = formData.files.filter((f) => f.file)
+      for (const entry of filesToUpload) {
+        if (entry.file) {
+          try {
+            await uploadCaseDocument(created.id, entry.file)
+          } catch (uploadErr) {
+            console.error('Document upload failed', entry.name, uploadErr)
+          }
+        }
+      }
+
       await triggerPipeline(created.id)
       setSubmitted(true)
       setCreatedCaseId(created.id)

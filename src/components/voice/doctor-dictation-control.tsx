@@ -155,7 +155,7 @@ export function DoctorDictationControl({
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
-            className="rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background"
+            className="btn-primary btn-sm"
           >
             Review
           </button>
@@ -193,7 +193,7 @@ export function DoctorDictationControl({
               <button
                 type="button"
                 onClick={() => setConfirmOpen(false)}
-                className="inline-flex items-center gap-1 rounded-md border border-border-secondary px-3 py-2 text-sm text-secondary"
+                className="btn-secondary btn-sm inline-flex items-center gap-1"
               >
                 <X className="h-4 w-4" /> Cancel
               </button>
@@ -201,7 +201,7 @@ export function DoctorDictationControl({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleConfirm()}
-                className="inline-flex items-center gap-1 rounded-md bg-foreground px-3 py-2 text-sm font-medium text-background"
+                className="btn-primary btn-sm inline-flex items-center gap-1"
               >
                 <Check className="h-4 w-4" /> Save note
               </button>

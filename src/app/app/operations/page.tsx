@@ -8,7 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { StatCard } from '@/components/ui/StatCard'
-import { Panel, PanelBody } from '@/components/ui/Panel'
+import { Panel, PanelBody, PanelHeader } from '@/components/ui/Panel'
 import {
   useBedOccupancy,
   useOTSchedule,
@@ -161,7 +161,7 @@ function BedsTab({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Total Beds" value={beds.length} icon={Bed} variant="primary" />
         <StatCard
@@ -181,9 +181,7 @@ function BedsTab({
 
       {wards.map((ward) => (
         <Panel key={ward}>
-          <div className="border-b border-border-secondary px-6 py-3">
-            <h3 className="font-display text-sm font-semibold text-foreground">{ward}</h3>
-          </div>
+          <PanelHeader title={ward} />
           <PanelBody>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {beds
@@ -197,7 +195,7 @@ function BedsTab({
                     aria-pressed={bed.isOccupied}
                     aria-label={`${bed.bedNumber}: ${bed.isOccupied ? 'occupied — click to free' : 'available — click to occupy'}`}
                     className={cn(
-                      'rounded-xl border p-3.5 text-left transition-all duration-fast disabled:opacity-60',
+                      'rounded-xl border p-4 text-left transition-all duration-fast disabled:opacity-60',
                       bed.isOccupied
                         ? 'border-border-primary bg-background hover:shadow-sm'
                         : 'border-border-secondary border-dashed bg-surface-secondary/50 opacity-80 hover:opacity-100'
@@ -286,11 +284,9 @@ function ScheduleTab({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Panel>
-        <div className="border-b border-border-secondary px-6 py-3">
-          <h3 className="font-display text-sm font-semibold text-foreground">Book OT slot</h3>
-        </div>
+        <PanelHeader title="Book OT slot" />
         <PanelBody>
           <form onSubmit={submitBooking} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -451,7 +447,7 @@ function PharmacyTab({
   return (
     <div className="space-y-4">
       {lowStockCount > 0 ? (
-        <div className="flex items-center gap-2 rounded-lg border border-border-secondary border-l-[3px] border-l-warning bg-background px-4 py-3 text-sm text-secondary">
+        <div className="flex items-center gap-2 rounded-xl border border-border-secondary border-l-[3px] border-l-warning bg-background px-4 py-3 text-sm text-secondary">
           <StatusBadge label="Low stock" variant="warning" size="sm" dot />
           {lowStockCount} item{lowStockCount === 1 ? '' : 's'} at or below minimum stock
         </div>
@@ -460,9 +456,9 @@ function PharmacyTab({
       <div className="overflow-hidden rounded-xl border border-border-secondary bg-background">
         <table className="data-table">
           <thead>
-            <tr className="border-b border-border-primary bg-surface-secondary text-left text-xs font-medium uppercase tracking-wide text-tertiary">
+            <tr>
               {['Drug', 'Stock', 'Min Stock', 'Status', 'Restock'].map((h) => (
-                <th key={h} className="px-4 py-3">
+                <th key={h}>
                   {h}
                 </th>
               ))}
@@ -472,22 +468,19 @@ function PharmacyTab({
             {inventory.map((drug) => {
               const variant = stockVariant(drug)
               return (
-                <tr
-                  key={drug.id}
-                  className="border-b border-border-secondary last:border-0"
-                >
-                  <td className="px-4 py-3 text-foreground">{drug.drugName}</td>
-                  <td className="px-4 py-3">
+                <tr key={drug.id}>
+                  <td className="text-foreground">{drug.drugName}</td>
+                  <td>
                     <MonoValue className="text-secondary">
                       {drug.stock.toLocaleString()}
                     </MonoValue>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <MonoValue className="text-tertiary">
                       {drug.minStock.toLocaleString()}
                     </MonoValue>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <StatusBadge
                       label={
                         variant === 'danger'
@@ -500,12 +493,12 @@ function PharmacyTab({
                       dot
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
                         min={0}
-                        className="app-input-sm w-24"
+                        className="app-input app-input-sm w-24"
                         aria-label={`New stock for ${drug.drugName}`}
                         value={drafts[drug.id] ?? String(drug.stock)}
                         onChange={(e) =>

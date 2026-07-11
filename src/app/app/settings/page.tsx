@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { getCurrentUser, updateCurrentUser } from '@/lib/api/users'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { MonoValue } from '@/components/ui/MonoValue'
 import {
   SettingsSubnav,
   type SettingsSectionId,
@@ -22,7 +23,7 @@ function SaveButton({ loading }: { loading?: boolean }) {
       <button
         type="submit"
         disabled={loading}
-        className="rounded-md bg-foreground px-5 py-2 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50 transition-colors"
+        className="btn-primary"
       >
         {loading ? 'Saving…' : 'Save Changes'}
       </button>
@@ -65,7 +66,7 @@ function ProfileSection() {
 
   return (
     <form onSubmit={onSubmit} className={cardClass}>
-      <h2 className="font-display mb-5 text-base font-semibold text-foreground">Profile</h2>
+      <h2 className="font-display mb-6 text-base font-semibold text-foreground">Profile</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass}>Full Name</label>
@@ -88,7 +89,6 @@ function ProfileSection() {
           <input type="number" className={inputClass} {...register('yearsOfExperience')} />
         </div>
       </div>
-      <SaveButton loading={formState.isSubmitting} />
     </form>
   )
 }
@@ -109,7 +109,7 @@ function NotificationsSection() {
       onSubmit={handleSubmit(() => toast.success('Notification preferences saved'))}
       className={cardClass}
     >
-      <h2 className="font-display mb-5 text-base font-semibold text-foreground">Notifications</h2>
+      <h2 className="font-display mb-6 text-base font-semibold text-foreground">Notifications</h2>
       <div className="space-y-3">
         {(
           [
@@ -125,7 +125,7 @@ function NotificationsSection() {
             className="flex items-center justify-between rounded-lg border border-border-primary bg-surface-secondary px-4 py-3"
           >
             <span className="text-sm text-foreground">{label}</span>
-            <input type="checkbox" className="accent-primary" {...register(name)} />
+            <input type="checkbox" className="accent-foreground" {...register(name)} />
           </label>
         ))}
       </div>
@@ -146,17 +146,17 @@ function LanguageSection() {
       onSubmit={handleSubmit(() => toast.success('Language preference saved'))}
       className={cardClass}
     >
-      <h2 className="font-display mb-5 text-base font-semibold text-foreground">Language</h2>
+      <h2 className="font-display mb-6 text-base font-semibold text-foreground">Language</h2>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {LANGUAGES.map((lang) => (
           <label
             key={lang}
-            className="flex cursor-pointer items-center gap-3 rounded-lg border border-border-primary bg-surface-secondary px-4 py-3 has-[:checked]:border-primary has-[:checked]:bg-surface-secondary"
+            className="flex cursor-pointer items-center gap-3 rounded-lg border border-border-primary bg-surface-secondary px-4 py-3 has-[:checked]:border-primary"
           >
             <input
               type="radio"
               value={lang}
-              className="accent-primary"
+              className="accent-foreground"
               {...register('language')}
             />
             <span className="text-sm text-foreground">{lang}</span>
@@ -185,7 +185,7 @@ function SpecialtySection() {
       onSubmit={handleSubmit(() => toast.success('Specialty settings saved'))}
       className={cardClass}
     >
-      <h2 className="font-display mb-5 text-base font-semibold text-foreground">Specialty</h2>
+      <h2 className="font-display mb-6 text-base font-semibold text-foreground">Specialty</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass}>Primary specialty</label>
@@ -232,7 +232,7 @@ function EhrSection() {
       onSubmit={handleSubmit(() => toast.success('EHR integration settings saved'))}
       className={cardClass}
     >
-      <h2 className="font-display mb-5 text-base font-semibold text-foreground">EHR Integration</h2>
+      <h2 className="font-display mb-6 text-base font-semibold text-foreground">EHR Integration</h2>
       <div className="space-y-4">
         <div>
           <label className={labelClass}>FHIR endpoint URL</label>
@@ -275,7 +275,7 @@ function AbdmSection() {
       onSubmit={handleSubmit(() => toast.success('ABDM settings saved'))}
       className={cardClass}
     >
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between">
         <h2 className="font-display text-base font-semibold text-foreground">ABDM</h2>
         <StatusBadge label="Connected" variant="success" dot />
       </div>
@@ -286,7 +286,7 @@ function AbdmSection() {
         </div>
         <label className="flex items-center justify-between rounded-lg border border-border-primary bg-surface-secondary px-4 py-3">
           <span className="text-sm text-foreground">Enable auto-consent for linked records</span>
-          <input type="checkbox" className="accent-primary" {...register('autoConsent')} />
+          <input type="checkbox" className="accent-foreground" {...register('autoConsent')} />
         </label>
       </div>
       <SaveButton loading={formState.isSubmitting} />
@@ -300,14 +300,14 @@ function BillingSection() {
   return (
     <form
       onSubmit={handleSubmit(() => toast.success('Billing preferences saved'))}
-      className={`${cardClass} space-y-5`}
+      className={`${cardClass} space-y-6`}
     >
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-wide text-tertiary">Current plan</p>
           <h2 className="font-display text-lg font-semibold text-foreground">Clinic Plan</h2>
-          <p className="mt-1 text-2xl font-bold text-primary">
-            ₹4,999
+          <p className="mt-1">
+            <MonoValue size="2xl" className="font-bold">₹4,999</MonoValue>
             <span className="text-sm font-normal text-tertiary">/month</span>
           </p>
         </div>
@@ -316,14 +316,13 @@ function BillingSection() {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-border-primary bg-surface-secondary px-4 py-3">
           <p className="text-xs text-tertiary">Next billing</p>
-          <p className="font-medium text-foreground">2026-08-01</p>
+          <MonoValue size="sm" className="font-medium">2026-08-01</MonoValue>
         </div>
         <div className="rounded-lg border border-border-primary bg-surface-secondary px-4 py-3">
           <p className="text-xs text-tertiary">Payment method</p>
-          <p className="font-medium text-foreground">Visa ···· 4242</p>
+          <p className="font-medium text-foreground">Visa <MonoValue size="sm">···· 4242</MonoValue></p>
         </div>
       </div>
-      <SaveButton loading={formState.isSubmitting} />
     </form>
   )
 }

@@ -148,7 +148,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-6">
       <PageHeader
-        title={patient.name}
+        title="Patient Profile"
         subtitle="Longitudinal clinical record"
         actions={
           <Link
@@ -175,9 +175,9 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
       />
 
       {patient.allergies.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-danger/40 bg-background px-4 py-3">
+        <div className="alert-item alert-item--critical flex flex-wrap items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-danger shrink-0" aria-hidden />
-          <span className="text-sm text-danger">
+          <span className="text-sm text-secondary">
             <span className="font-semibold">Allergies:</span> {patient.allergies.join(', ')}
           </span>
         </div>
@@ -280,37 +280,32 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
           <p className="text-sm text-tertiary">No cases on record.</p>
         ) : (
           <div className="card overflow-hidden">
-            <table className="w-full text-sm">
+            <table className="data-table">
               <thead>
-                <tr className="border-b border-border-secondary bg-surface-secondary">
+                <tr>
                   {['Case ID', 'Complaint', 'Status', 'Updated', ''].map((h) => (
-                    <th
-                      key={h}
-                      className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-tertiary"
-                    >
-                      {h}
-                    </th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-secondary">
+              <tbody>
                 {patientCases.map((c) => (
-                  <tr key={c.id} className="hover:bg-surface-secondary/50 transition-colors duration-fast">
-                    <td className="px-4 py-3">
+                  <tr key={c.id}>
+                    <td>
                       <MonoValue size="xs" className="text-tertiary">
                         {c.id}
                       </MonoValue>
                     </td>
-                    <td className="px-4 py-3 text-foreground">{c.chiefComplaint}</td>
-                    <td className="px-4 py-3">
+                    <td className="text-foreground">{c.chiefComplaint}</td>
+                    <td>
                       <StatusBadge label={c.status} variant="muted" size="sm" />
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <MonoValue size="xs" className="text-tertiary">
                         {formatDate(c.updatedAt)}
                       </MonoValue>
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <Link
                         href={`/app/cases/${c.id}`}
                         className="text-xs text-foreground hover:underline"

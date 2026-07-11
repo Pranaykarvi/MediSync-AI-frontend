@@ -59,7 +59,7 @@ export default function PrescriptionsPage() {
         actions={
           <Link
             href="/app/prescriptions/new"
-            className="inline-flex items-center gap-2 rounded-md btn-primary transition-colors duration-fast"
+            className="btn-primary inline-flex items-center gap-2"
           >
             <Plus className="h-4 w-4" aria-hidden />
             New Prescription
@@ -72,7 +72,11 @@ export default function PrescriptionsPage() {
         <StatCard label="Active" value={activeCount} icon={FileText} variant="success" />
         <StatCard
           label="This Month"
-          value={sorted.filter((r) => new Date(r.issuedAt).getMonth() === new Date().getMonth()).length}
+          value={sorted.filter((r) => {
+            const d = new Date(r.issuedAt)
+            const now = new Date()
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+          }).length}
           icon={FileText}
           variant="primary"
         />

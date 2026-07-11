@@ -36,10 +36,8 @@ const PERSONAL_SECTIONS: { id: SettingsSectionId; label: string; icon: React.Rea
 
 const itemClass = (active: boolean) =>
   cn(
-    'flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors',
-    active
-      ? 'bg-surface-secondary text-primary'
-      : 'text-tertiary hover:bg-surface-secondary hover:text-secondary'
+    'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors',
+    active ? 'nav-active' : 'nav-inactive'
   )
 
 interface SettingsSubnavProps {

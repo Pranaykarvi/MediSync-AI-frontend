@@ -9,8 +9,8 @@ const NAV_LINKS: { href: string; label: string; isRoute?: boolean }[] = [
 
 export function LandingNav() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border-secondary/60 bg-background/85 backdrop-blur-xl">
-      <div className="landing-container flex h-[4.25rem] items-center justify-between gap-6">
+    <header className="sticky top-0 z-50 border-b border-border-secondary bg-background">
+      <div className="landing-container flex h-16 items-center justify-between gap-6">
         <Link href="/" className="flex shrink-0 items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground">
             <span className="text-sm font-bold text-background">M</span>
@@ -47,7 +47,7 @@ export function LandingNav() {
           >
             Sign in
           </Link>
-          <a href="#request-demo" className="landing-btn-primary px-4 py-2 text-sm">
+          <a href="#request-demo" className="landing-btn-primary landing-btn-sm">
             Request a Demo
           </a>
         </div>

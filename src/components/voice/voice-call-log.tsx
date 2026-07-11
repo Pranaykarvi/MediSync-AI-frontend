@@ -36,9 +36,9 @@ export function VoiceCallLog() {
 
   return (
     <div className="card overflow-hidden">
-      <div className="border-b border-border-secondary px-4 py-3 flex items-center gap-2">
+      <div className="border-b border-border-secondary px-6 py-4 flex items-center gap-2">
         <Phone className="h-4 w-4 text-tertiary" aria-hidden />
-        <p className="text-sm font-medium text-foreground">Appointment line — recent calls</p>
+        <h3 className="font-display text-base font-semibold text-foreground">Appointment line — recent calls</h3>
       </div>
       {sessions.length === 0 ? (
         <div className="p-6">
@@ -49,28 +49,28 @@ export function VoiceCallLog() {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead>
-              <tr className="border-b border-border-secondary text-left text-xs uppercase tracking-widest text-tertiary">
-                <th className="px-4 py-2 font-medium">Started</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 font-medium">Outcome</th>
-                <th className="px-4 py-2 font-medium">Transcript</th>
+              <tr>
+                <th>Started</th>
+                <th>Status</th>
+                <th>Outcome</th>
+                <th>Transcript</th>
               </tr>
             </thead>
             <tbody>
               {sessions.map((session: VoiceSession) => (
-                <tr key={session.id} className="border-b border-border-secondary/60">
-                  <td className="px-4 py-3">
+                <tr key={session.id}>
+                  <td>
                     <MonoValue size="xs">{formatDate(session.startedAt)}</MonoValue>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <StatusBadge variant={statusVariant(session.status)} label={session.status} />
                   </td>
-                  <td className="px-4 py-3 text-secondary">
+                  <td className="text-secondary">
                     {session.escalationReason ?? (session.caseId ? `Case ${session.caseId}` : 'Scheduling')}
                   </td>
-                  <td className="px-4 py-3 text-secondary max-w-md truncate">
+                  <td className="text-secondary max-w-md truncate">
                     {session.transcript?.slice(-1)[0]?.text ?? '—'}
                   </td>
                 </tr>

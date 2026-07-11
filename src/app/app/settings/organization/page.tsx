@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
-import { Building2, Plus, Settings2, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TeamMembersPanel } from '@/components/settings/TeamMembersPanel'
 import { SettingsSubnav } from '@/components/settings/SettingsSubnav'
@@ -26,7 +26,7 @@ const INITIAL_DEPARTMENTS: Department[] = [
   { id: '4', name: 'Emergency', head: 'Dr. Rajesh Kumar', beds: 8, activeCases: 22 },
 ]
 
-const cardClass = 'rounded-xl border border-border-primary bg-background p-6'
+const cardClass = 'card p-6'
 
 function buildAgentMatrix(depts: Department[]) {
   const matrix: Record<string, Record<string, boolean>> = {}
@@ -87,8 +87,7 @@ export default function OrganizationSettingsPage() {
         onSubmit={profileForm.handleSubmit(() => toast.success('Organization profile saved'))}
         className={cardClass}
       >
-        <div className="mb-4 flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-primary" />
+        <div className="mb-4">
           <h2 className="font-display text-base font-semibold text-foreground">Organization Profile</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -124,7 +123,7 @@ export default function OrganizationSettingsPage() {
         <div className="mt-6 flex justify-end">
           <button
             type="submit"
-            className="rounded-md btn-primary transition-colors"
+            className="btn-primary"
           >
             Save Profile
           </button>
@@ -142,35 +141,33 @@ export default function OrganizationSettingsPage() {
             onClick={() =>
               toast.info('Add department form — connect to org API when available')
             }
-            className="inline-flex items-center gap-1.5 rounded-md btn-primary"
+            className="btn-primary btn-sm inline-flex items-center gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
             Add
           </button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead>
-              <tr className="border-b border-border-primary text-left text-xs font-medium text-tertiary">
+              <tr>
                 {['Department', 'Head', 'Beds', 'Active Cases', ''].map((h) => (
-                  <th key={h || 'actions'} className="pb-2 pr-4 last:pr-0">
-                    {h}
-                  </th>
+                  <th key={h || 'actions'}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {departments.map((dept) => (
                 <tr key={dept.id}>
-                  <td className="py-3 pr-4 font-medium text-foreground">{dept.name}</td>
-                  <td className="py-3 pr-4 text-secondary">{dept.head}</td>
-                  <td className="py-3 pr-4">
+                  <td className="font-medium text-foreground">{dept.name}</td>
+                  <td className="text-secondary">{dept.head}</td>
+                  <td>
                     <MonoValue>{dept.beds}</MonoValue>
                   </td>
-                  <td className="py-3 pr-4">
+                  <td>
                     <MonoValue>{dept.activeCases}</MonoValue>
                   </td>
-                  <td className="py-3">
+                  <td>
                     <button
                       type="button"
                       onClick={() => handleDeleteDepartment(dept.id)}
@@ -192,50 +189,40 @@ export default function OrganizationSettingsPage() {
       {/* Agent config */}
       <section className={cardClass}>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Settings2 className="h-4 w-4 text-primary" />
-            <h2 className="font-display text-base font-semibold text-foreground">
-              Agent Config by Department
-            </h2>
-          </div>
+          <h2 className="font-display text-base font-semibold text-foreground">
+            Agent Config by Department
+          </h2>
           <button
             type="button"
             onClick={() => toast.success('Agent configuration saved')}
-            className="rounded-md btn-primary"
+            className="btn-primary"
           >
             Save Config
           </button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead>
-              <tr className="border-b border-border-primary">
-                <th className="pb-2 pr-4 text-left text-xs font-medium text-tertiary">
-                  Department
-                </th>
+              <tr>
+                <th>Department</th>
                 {AGENTS.map((agent) => (
-                  <th
-                    key={agent}
-                    className="px-1 pb-2 text-center text-xs font-medium text-tertiary"
-                  >
-                    {agent}
-                  </th>
+                  <th key={agent} className="text-center">{agent}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {departments.map((dept) => (
                 <tr key={dept.id}>
-                  <td className="whitespace-nowrap py-2.5 pr-4 text-secondary">
+                  <td className="whitespace-nowrap text-secondary">
                     {dept.name}
                   </td>
                   {AGENTS.map((agent) => (
-                    <td key={agent} className="px-1 py-2.5 text-center">
+                    <td key={agent} className="text-center">
                       <input
                         type="checkbox"
                         checked={agentMatrix[dept.id]?.[agent] ?? false}
                         onChange={() => toggleAgent(dept.id, agent)}
-                        className="accent-primary"
+                        className="accent-foreground"
                         aria-label={`${agent} for ${dept.name}`}
                       />
                     </td>

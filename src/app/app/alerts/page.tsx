@@ -75,9 +75,8 @@ function AlertCard({
   return (
     <article
       className={cn(
-        'panel overflow-hidden rounded-xl border border-border-secondary border-l-[3px] bg-background p-6 transition-all duration-fast hover:shadow-sm',
+        'panel overflow-hidden border-l-[3px] p-6 transition-all duration-fast hover:border-border-primary',
         severityBorder(alert.severity),
-        alert.severity === 'critical' && alert.status === 'active' && '',
         isDismissed && 'opacity-60'
       )}
     >
@@ -111,13 +110,13 @@ function AlertCard({
 
       <div className="mt-3 flex items-center gap-2">
         {alert.severity === 'critical' && (
-          <AlertTriangle className="h-5 w-5 shrink-0 text-danger" aria-hidden />
+          <AlertTriangle className="h-5 w-5 shrink-0 text-tertiary" aria-hidden />
         )}
         {alert.severity === 'warning' && (
-          <AlertTriangle className="h-5 w-5 shrink-0 text-warning" aria-hidden />
+          <AlertTriangle className="h-5 w-5 shrink-0 text-tertiary" aria-hidden />
         )}
         {alert.severity === 'info' && (
-          <Info className="h-5 w-5 shrink-0 text-info" aria-hidden />
+          <Info className="h-5 w-5 shrink-0 text-tertiary" aria-hidden />
         )}
         <p className="text-sm font-semibold text-foreground">{alert.message}</p>
       </div>
@@ -152,7 +151,7 @@ function AlertCard({
             <button
               type="button"
               onClick={() => onEscalate(alert.id)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-warning/30 px-3 text-xs font-medium text-warning transition-colors hover:bg-surface-secondary"
+              className="btn-secondary btn-sm inline-flex items-center gap-1.5"
             >
               <ArrowUpCircle className="h-3.5 w-3.5" aria-hidden />
               Escalate

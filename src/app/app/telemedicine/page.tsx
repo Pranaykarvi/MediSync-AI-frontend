@@ -106,9 +106,9 @@ export default function TelemedicinePage() {
                 upcoming.map((session) => (
                   <article
                     key={session.id}
-                    className="flex items-center gap-3.5 rounded-xl border border-border-secondary bg-surface-secondary p-6 transition-all hover:border-foreground/25"
+                    className="flex items-center gap-4 rounded-xl border border-border-secondary bg-surface-secondary p-6 transition-all hover:border-foreground/25"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tertiary text-sm font-bold text-foreground">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-tertiary text-sm font-bold text-foreground">
                       {initials(session.patientName)}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -132,10 +132,8 @@ export default function TelemedicinePage() {
                     <Link
                       href={`/app/telemedicine/${session.id}`}
                       className={cn(
-                        'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors duration-fast',
-                        session.status === 'active'
-                          ? 'bg-foreground text-background hover:opacity-90'
-                          : 'border border-primary/30 text-primary hover:bg-surface-secondary'
+                        'shrink-0 inline-flex items-center gap-1.5',
+                        session.status === 'active' ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'
                       )}
                     >
                       <Video className="h-3.5 w-3.5" aria-hidden />
@@ -177,7 +175,7 @@ export default function TelemedicinePage() {
                       key={sp.id}
                       className="flex items-center gap-3 rounded-xl border border-border-secondary bg-surface-secondary p-6 transition-colors hover:border-border-primary"
                     >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tertiary text-sm font-bold text-foreground">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-tertiary text-sm font-bold text-foreground">
                         {initials(sp.name)}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -190,7 +188,7 @@ export default function TelemedicinePage() {
                       <button
                         type="button"
                         disabled={!sp.available}
-                        className="btn-secondary shrink-0 px-3 py-1.5 text-xs disabled:opacity-40"
+                        className="btn-secondary btn-sm shrink-0 disabled:opacity-40"
                       >
                         {sp.available ? 'Request' : 'Away'}
                       </button>

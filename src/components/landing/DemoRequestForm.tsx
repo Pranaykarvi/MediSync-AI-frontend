@@ -40,7 +40,7 @@ export function DemoRequestForm() {
 
   if (submitted) {
     return (
-      <div className="rounded-xl border border-border-primary bg-background p-8 text-center">
+      <div className="rounded-xl border border-border-primary bg-background p-6 text-center">
         <h3 className="font-display text-xl font-semibold text-foreground">Request received</h3>
         <p className="mt-2 text-sm text-secondary">
           Our team will review your hospital&apos;s application and contact you at{' '}

@@ -130,7 +130,7 @@ export default function AuditLogPage() {
         }
       />
 
-      <div className="panel rounded-xl border border-border-secondary bg-background p-6">
+      <div className="panel p-6">
         <div className="mb-4 flex items-center gap-2">
           <Filter className="h-4 w-4 text-tertiary" />
           <span className="text-sm font-semibold text-foreground">Filters</span>
@@ -192,7 +192,7 @@ export default function AuditLogPage() {
               setFromDate('')
               setToDate('')
             }}
-            className="btn-secondary h-10"
+            className="btn-secondary"
           >
             Clear
           </button>
@@ -206,11 +206,11 @@ export default function AuditLogPage() {
           description="Check your connection and try again."
         />
       ) : (
-        <div className="panel overflow-hidden rounded-xl border border-border-secondary bg-background">
-          <div className="flex items-center gap-2 border-b border-border-secondary px-5 py-3.5">
-            <Shield className="h-4 w-4 text-primary" />
+        <div className="panel overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-border-secondary px-6 py-4">
+            <Shield className="h-4 w-4 text-tertiary" />
             <span className="text-sm text-secondary">
-              Showing <span className="font-semibold text-foreground">{sorted.length}</span> entries
+              Showing <MonoValue size="sm" className="font-semibold">{sorted.length}</MonoValue> entries
             </span>
           </div>
 

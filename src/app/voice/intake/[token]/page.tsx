@@ -138,7 +138,7 @@ export default function VoiceIntakePage({ params }: { params: Promise<{ token: s
           <button
             type="button"
             onClick={() => void finishIntake()}
-            className="rounded-md bg-foreground px-5 py-2 text-sm font-medium text-background"
+            className="btn-primary"
           >
             Finish intake
           </button>
@@ -146,7 +146,7 @@ export default function VoiceIntakePage({ params }: { params: Promise<{ token: s
 
         {completed && session?.caseId && (
           <p className="text-sm text-secondary">
-            Reference recorded. Case <span className="font-mono text-foreground">{session.caseId}</span> created for clinical review.
+            Reference recorded. Case <span className="font-mono-clinical text-foreground">{session.caseId}</span> created for clinical review.
           </p>
         )}
       </div>

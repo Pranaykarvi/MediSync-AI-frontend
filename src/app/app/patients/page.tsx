@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Search, Users } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { MonoValue } from '@/components/ui/MonoValue'
 import { PatientCard } from '@/components/patient/patient-card'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -32,13 +33,13 @@ export default function PatientsPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, ABHA ID, or patient ID..."
             aria-label="Search patients"
-            className="app-input pl-9"
+            className="app-input pl-10"
           />
         </div>
         {!isLoading && !isError && patients && patients.length > 0 && (
           <p className="shrink-0 text-sm text-tertiary">
             Showing{' '}
-            <span className="font-medium text-secondary">{patients.length}</span> patient
+            <MonoValue size="xs" className="text-secondary">{patients.length}</MonoValue> patient
             {patients.length !== 1 ? 's' : ''}
             {search ? ` matching "${search}"` : ''}
           </p>

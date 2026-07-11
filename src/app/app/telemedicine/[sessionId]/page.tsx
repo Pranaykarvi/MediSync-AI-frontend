@@ -97,7 +97,7 @@ export default function SessionPage({
   return (
     <div className="fullbleed-workspace flex flex-col bg-background">
       {/* Top bar */}
-      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border-secondary bg-background/95 px-6">
+      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border-secondary bg-background px-6">
         <Link
           href="/app/telemedicine"
           className="inline-flex items-center gap-1.5 text-sm text-tertiary hover:text-secondary"
@@ -112,20 +112,19 @@ export default function SessionPage({
             className={`h-2 w-2 rounded-full ${ended ? 'bg-tertiary' : 'bg-success'}`}
             aria-hidden
           />
-          <MonoValue className={ended ? 'text-tertiary' : 'text-success'}>
-            {ended ? 'Ended' : `Connected · ${formatTime(elapsed)}`}
-          </MonoValue>
+          <span className="text-xs text-secondary">{ended ? 'Ended' : 'Connected'}</span>
+          {!ended && <MonoValue size="xs" className="text-secondary">{formatTime(elapsed)}</MonoValue>}
         </div>
       </header>
 
-      <div className="grid flex-1 overflow-hidden lg:grid-cols-[3fr_2fr]">
+      <div className="grid flex-1 overflow-hidden max-lg:overflow-y-auto lg:grid-cols-[3fr_2fr]">
         {/* Video area */}
         <div className="flex flex-col bg-background">
           <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden">
             {ended ? (
               <div className="text-center">
                 <p className="mb-2 text-lg font-medium text-secondary">Call Ended</p>
-                <MonoValue className="text-tertiary">Duration: {formatTime(elapsed)}</MonoValue>
+                <span className="text-xs text-tertiary">Duration: <MonoValue size="xs">{formatTime(elapsed)}</MonoValue></span>
               </div>
             ) : (
               <>
@@ -136,7 +135,7 @@ export default function SessionPage({
                       { name: session.doctorName, role: 'Doctor (You)' },
                     ].map((p) => (
                       <div key={p.role} className="text-center">
-                        <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-primary/40 bg-surface-secondary text-xl font-bold text-primary">
+                        <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full border border-border-primary bg-surface-secondary text-xl font-bold text-foreground">
                           {p.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                         </div>
                         <p className="text-sm font-medium text-foreground">{p.name}</p>
@@ -157,7 +156,7 @@ export default function SessionPage({
             )}
           </div>
 
-          <div className="flex h-20 shrink-0 items-center justify-center gap-4 border-t border-border-secondary bg-background/95 px-6">
+          <div className="flex h-20 shrink-0 items-center justify-center gap-4 border-t border-border-secondary bg-background px-6">
             <ControlButton
               icon={micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
               label={micOn ? 'Mute' : 'Unmute'}
@@ -188,7 +187,7 @@ export default function SessionPage({
 
         {/* Live case panel + notes */}
         <aside className="flex flex-col overflow-hidden border-l border-border-primary bg-background">
-          <div className="border-b border-border-primary p-5">
+          <div className="border-b border-border-primary p-6">
             <div className="mb-3 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-secondary text-sm font-bold text-foreground">
                 {session.patientName
@@ -204,7 +203,7 @@ export default function SessionPage({
             </div>
             {session.notes ? (
               <div className="rounded-md bg-surface-secondary p-3">
-                <p className="mb-1 text-2xs uppercase tracking-wide text-tertiary">
+                <p className="app-label mb-1">
                   Session context
                 </p>
                 <p className="text-sm leading-relaxed text-secondary">{session.notes}</p>
@@ -212,8 +211,8 @@ export default function SessionPage({
             ) : null}
           </div>
 
-          <div className="border-b border-border-primary p-5">
-            <p className="mb-3 text-2xs uppercase tracking-wide text-tertiary">
+          <div className="border-b border-border-primary p-6">
+            <p className="app-label mb-3">
               Live Case Panel
             </p>
             {caseLoading ? (
@@ -246,7 +245,7 @@ export default function SessionPage({
             )}
           </div>
 
-          <div className="flex flex-1 flex-col overflow-hidden p-5">
+          <div className="flex flex-1 flex-col overflow-hidden p-6">
             <p className="mb-2 text-2xs uppercase tracking-wide text-tertiary">Session Notes</p>
             <textarea
               value={notes}
@@ -291,7 +290,7 @@ function ControlButton({
       title={label}
       className={`flex flex-col items-center gap-1 rounded-lg px-3 py-2 text-2xs transition-colors disabled:opacity-40 ${
         danger
-          ? 'border border-danger bg-background text-danger'
+          ? 'bg-danger text-white'
           : active
             ? 'bg-surface-tertiary text-foreground'
             : 'bg-surface-secondary text-secondary'

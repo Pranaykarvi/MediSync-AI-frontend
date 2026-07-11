@@ -38,7 +38,7 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
 
   if (isLoading) {
     return (
-      <div className="p-6">
+      <div>
         <LoadingSkeleton variant="chart" height={400} />
       </div>
     )
@@ -46,7 +46,7 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
 
   if (isError || !patient) {
     return (
-      <div className="p-6">
+      <div>
         <EmptyState
           icon={Activity}
           title="Patient not found"
@@ -57,14 +57,14 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Vitals History"
-        subtitle={`${patient.name} · ${patient.age}${patient.gender.charAt(0).toUpperCase()}`}
+        subtitle={`Vitals history for `}
         actions={
           <Link
             href={`/app/patients/${id}`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border-secondary bg-surface-secondary px-4 py-2 text-sm text-secondary hover:text-foreground transition-colors duration-fast"
+            className="btn-secondary inline-flex items-center gap-1.5"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
             Back to profile
@@ -74,7 +74,7 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
 
       {vitalsForGrid && (
         <section>
-          <h2 className="font-display text-sm font-semibold text-secondary mb-3 uppercase tracking-wide">
+          <h2 className="font-display text-base font-semibold text-foreground mb-3">
             Latest Recorded Vitals
           </h2>
           <VitalsGrid vitals={vitalsForGrid} />
@@ -100,35 +100,27 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
           </section>
 
           <section className="card overflow-hidden">
-            <div className="border-b border-border-secondary px-5 py-4">
+            <div className="border-b border-border-secondary px-6 py-4">
               <h2 className="font-display text-base font-semibold text-foreground">Vitals History Table</h2>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm" aria-label="Vitals history">
+              <table className="data-table" aria-label="Vitals history">
                 <thead>
-                  <tr className="border-b border-border-secondary bg-surface-secondary">
+                  <tr>
                     {['Date', 'BP (Sys/Dia)', 'Heart Rate', 'RR', 'SpO₂', 'Temp', 'Recorded By'].map(
                       (h) => (
-                        <th
-                          key={h}
-                          className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-tertiary"
-                        >
-                          {h}
-                        </th>
+                        <th key={h}>{h}</th>
                       )
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-secondary">
+                <tbody>
                   {[...vitalsHistory].reverse().map((v) => (
-                    <tr
-                      key={v.id}
-                      className="hover:bg-surface-secondary/50 transition-colors duration-fast"
-                    >
-                      <td className="px-4 py-3">
+                    <tr key={v.id}>
+                      <td>
                         <MonoValue size="xs">{formatDate(v.recordedAt, 'dd MMM yyyy HH:mm')}</MonoValue>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <div className="flex items-center gap-2">
                           <MonoValue size="sm" className="text-foreground">
                             {v.bpSystolic}/{v.bpDiastolic}
@@ -139,14 +131,14 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <MonoValue size="sm">{v.heartRate}</MonoValue>
                         <span className="ml-1 text-xs text-tertiary">bpm</span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <MonoValue size="sm">{v.respiratoryRate}</MonoValue>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <div className="flex items-center gap-2">
                           <MonoValue size="sm" className="text-foreground">
                             {v.spo2}%
@@ -156,7 +148,7 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <div className="flex items-center gap-2">
                           <MonoValue size="sm" className="text-foreground">
                             {v.temperatureCelsius}°C
@@ -166,7 +158,7 @@ export default function PatientVitalsPage({ params }: { params: Promise<{ id: st
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-tertiary text-xs">{v.recordedBy}</td>
+                      <td className="text-tertiary text-xs">{v.recordedBy}</td>
                     </tr>
                   ))}
                 </tbody>
