@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Building2, Plus, Settings2, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TeamMembersPanel } from '@/components/settings/TeamMembersPanel'
+import { SettingsSubnav } from '@/components/settings/SettingsSubnav'
 import { MonoValue } from '@/components/ui/MonoValue'
 
 interface Department {
@@ -80,6 +81,10 @@ export default function OrganizationSettingsPage() {
         subtitle="Facility profile, departments, users, and agent configuration"
       />
 
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
+        <SettingsSubnav organizationActive />
+
+        <div className="space-y-6">
       {/* Org profile */}
       <form
         onSubmit={profileForm.handleSubmit(() => toast.success('Organization profile saved'))}
@@ -244,6 +249,8 @@ export default function OrganizationSettingsPage() {
           </table>
         </div>
       </section>
+        </div>
+      </div>
     </div>
   )
 }

@@ -21,7 +21,8 @@ apiClient.interceptors.response.use(
       if (!error.response) {
         toast.error('Cannot reach the MediSync API — is the backend running?')
       } else if (error.response.status >= 500) {
-        toast.error('Server error — please try again')
+        const data = error.response.data as { error?: string; message?: string } | undefined
+        toast.error(data?.message || data?.error || 'Server error — please try again')
       }
     }
     return Promise.reject(error)

@@ -77,7 +77,7 @@ function buildTimeline(caseData: NonNullable<ReturnType<typeof useCase>['data']>
     description: `Case updated — pipeline ${caseData.pipelineStatus}`,
   })
 
-  caseData.notes.forEach((note) => {
+  caseData.notes?.forEach((note) => {
     events.push({
       time: formatRelativeTime(note.createdAt),
       actor: note.authorName,
@@ -85,7 +85,7 @@ function buildTimeline(caseData: NonNullable<ReturnType<typeof useCase>['data']>
     })
   })
 
-  caseData.vitals.forEach((v) => {
+  caseData.vitals?.forEach((v) => {
     events.push({
       time: formatRelativeTime(v.recordedAt),
       actor: v.recordedBy,
@@ -93,7 +93,7 @@ function buildTimeline(caseData: NonNullable<ReturnType<typeof useCase>['data']>
     })
   })
 
-  caseData.uploadedDocuments.forEach((doc) => {
+  caseData.uploadedDocuments?.forEach((doc) => {
     events.push({
       time: formatRelativeTime(doc.uploadedAt),
       actor: doc.uploadedBy,
@@ -135,7 +135,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
   const agentStatuses = useMemo(() => {
     if (!caseData) return undefined
     const map: Partial<Record<AgentId, AgentStatus>> = {}
-    caseData.agentOutputs.forEach((o) => {
+    ;(caseData.agentOutputs ?? []).forEach((o) => {
       map[o.agentId] = o.status
     })
     return map
@@ -147,11 +147,11 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
   )
 
   const evidenceItems = useMemo(
-    () => (caseData ? collectEvidence(caseData.differential) : []),
+    () => (caseData ? collectEvidence(caseData.differential ?? []) : []),
     [caseData]
   )
 
-  const latest = caseData ? latestVitals(caseData.vitals) : undefined
+  const latest = caseData ? latestVitals(caseData.vitals ?? []) : undefined
   const agreementPct = caseData
     ? Math.round(
         caseData.interAgentAgreementScore <= 1
@@ -161,7 +161,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
     : 0
 
   const allDrugWarnings = useMemo(
-    () => caseData?.differential.flatMap((d) => d.drugWarnings) ?? [],
+    () => caseData?.differential?.flatMap((d) => d.drugWarnings ?? []) ?? [],
     [caseData]
   )
   const criticalWarnings = useMemo(
@@ -193,7 +193,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
   }
 
   const nlpSummary =
-    caseData.agentOutputs.find((o) => o.agentId === 'nlp')?.summary ?? caseData.clinicalNotes
+    (caseData.agentOutputs ?? []).find((o) => o.agentId === 'nlp')?.summary ?? caseData.clinicalNotes
 
   return (
     <>
@@ -328,17 +328,17 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
 
               {activeTab === 'Differential' && (
                 <div className="space-y-4">
-                  {caseData.conflicts.length > 0 && (
+                  {(caseData.conflicts ?? []).length > 0 && (
                     <div className="space-y-2">
                       <p className="text-xs font-medium uppercase tracking-widest text-tertiary px-1">
                         Agent Debates
                       </p>
-                      {caseData.conflicts.map((conflict) => (
+                      {(caseData.conflicts ?? []).map((conflict) => (
                         <AgentDebatePanel key={conflict.id} conflict={conflict} />
                       ))}
                     </div>
                   )}
-                  {caseData.differential.map((dx) => (
+                  {(caseData.differential ?? []).map((dx) => (
                     <DiagnosisCard key={dx.id} diagnosis={dx} />
                   ))}
                 </div>
@@ -401,10 +401,10 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
 
               {activeTab === 'Documents' && (
                 <div className="space-y-3">
-                  {caseData.uploadedDocuments.length === 0 ? (
+                  {(caseData.uploadedDocuments ?? []).length === 0 ? (
                     <p className="text-sm text-tertiary py-4 text-center">No documents uploaded.</p>
                   ) : (
-                    caseData.uploadedDocuments.map((doc) => (
+                    (caseData.uploadedDocuments ?? []).map((doc) => (
                       <div key={doc.id} className="card flex items-start gap-4 p-6">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-secondary bg-surface-secondary">
                           {doc.fileType === 'pdf' ? (
@@ -432,10 +432,10 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
 
               {activeTab === 'Notes' && (
                 <div className="space-y-4">
-                  {caseData.notes.length === 0 ? (
+                  {(caseData.notes ?? []).length === 0 ? (
                     <p className="text-sm text-tertiary py-4 text-center">No clinical notes yet.</p>
                   ) : (
-                    caseData.notes.map((note) => (
+                    (caseData.notes ?? []).map((note) => (
                       <article key={note.id} className="card p-6">
                         <div className="flex items-center gap-3 mb-3">
                           <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border-secondary bg-surface-secondary text-xs font-bold text-foreground">
@@ -477,7 +477,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                         : 'Pipeline idle'}
                   </p>
                   {(() => {
-                    const totalDuration = caseData.agentOutputs.reduce(
+                    const totalDuration = (caseData.agentOutputs ?? []).reduce(
                       (sum, o) => sum + (o.durationMs ?? 0),
                       0
                     )
@@ -499,7 +499,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                 <p className="text-sm font-semibold uppercase tracking-widest text-foreground px-1">
                   Agent Outputs
                 </p>
-                {caseData.agentOutputs.map((output) => (
+                {(caseData.agentOutputs ?? []).map((output) => (
                   <AgentCard key={output.agentId} output={output} />
                 ))}
               </div>
@@ -508,16 +508,16 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
               <div className="card p-6">
                 <InterAgentConsensus
                   agreement={agreementPct}
-                  agentCount={caseData.agentOutputs.length || 8}
+                  agentCount={(caseData.agentOutputs ?? []).length || 8}
                 />
               </div>
 
-              {caseData.conflicts.length > 0 && (
+              {(caseData.conflicts ?? []).length > 0 && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium uppercase tracking-widest text-tertiary px-1">
                     Agent Debates
                   </p>
-                  {caseData.conflicts.map((conflict) => (
+                  {(caseData.conflicts ?? []).map((conflict) => (
                     <AgentDebatePanel key={conflict.id} conflict={conflict} />
                   ))}
                 </div>

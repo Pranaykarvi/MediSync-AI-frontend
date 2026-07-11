@@ -2,11 +2,20 @@
 
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import axios from 'axios'
 import { toast } from 'sonner'
 import { UserPlus } from 'lucide-react'
 import { inviteOrgMember, listOrgMembers, resendOrgMemberInvite, updateOrgMember } from '@/lib/api/org'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { OrgRole } from '@/types/user'
+
+function apiErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as { error?: string; message?: string } | undefined
+    return data?.error || data?.message || fallback
+  }
+  return fallback
+}
 
 const INVITE_ROLES: { value: Exclude<OrgRole, 'hospital_admin'>; label: string }[] = [
   { value: 'doctor', label: 'Doctor' },
@@ -42,7 +51,7 @@ export function TeamMembersPanel() {
       setName('')
       queryClient.invalidateQueries({ queryKey: ['org', 'members'] })
     },
-    onError: () => toast.error('Failed to send invite'),
+    onError: (err) => toast.error(apiErrorMessage(err, 'Failed to send invite')),
   })
 
   const updateMutation = useMutation({
@@ -52,13 +61,13 @@ export function TeamMembersPanel() {
       queryClient.invalidateQueries({ queryKey: ['org', 'members'] })
       toast.success('Member updated')
     },
-    onError: () => toast.error('Failed to update member'),
+    onError: (err) => toast.error(apiErrorMessage(err, 'Failed to update member')),
   })
 
   const resendMutation = useMutation({
     mutationFn: resendOrgMemberInvite,
     onSuccess: () => toast.success('Invite resent'),
-    onError: () => toast.error('Failed to resend invite'),
+    onError: (err) => toast.error(apiErrorMessage(err, 'Failed to resend invite')),
   })
 
   return (

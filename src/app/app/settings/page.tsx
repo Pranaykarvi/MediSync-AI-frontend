@@ -5,36 +5,12 @@ import { useForm } from 'react-hook-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { getCurrentUser, updateCurrentUser } from '@/lib/api/users'
-import {
-  Bell,
-  CreditCard,
-  Database,
-  Globe,
-  Shield,
-  Stethoscope,
-  User,
-} from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { StatusBadge } from '@/components/ui/StatusBadge'
-
-type SectionId =
-  | 'profile'
-  | 'notifications'
-  | 'language'
-  | 'specialty'
-  | 'ehr'
-  | 'abdm'
-  | 'billing'
-
-const SECTIONS: { id: SectionId; label: string; icon: React.ReactNode }[] = [
-  { id: 'profile', label: 'Profile', icon: <User className="h-4 w-4" /> },
-  { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
-  { id: 'language', label: 'Language', icon: <Globe className="h-4 w-4" /> },
-  { id: 'specialty', label: 'Specialty', icon: <Stethoscope className="h-4 w-4" /> },
-  { id: 'ehr', label: 'EHR', icon: <Database className="h-4 w-4" /> },
-  { id: 'abdm', label: 'ABDM', icon: <Shield className="h-4 w-4" /> },
-  { id: 'billing', label: 'Billing', icon: <CreditCard className="h-4 w-4" /> },
-]
+import {
+  SettingsSubnav,
+  type SettingsSectionId,
+} from '@/components/settings/SettingsSubnav'
 
 const cardClass = 'app-surface p-6'
 const inputClass = 'app-input'
@@ -353,7 +329,7 @@ function BillingSection() {
 }
 
 export default function SettingsPage() {
-  const [activeSection, setActiveSection] = useState<SectionId>('profile')
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile')
 
   function renderSection() {
     switch (activeSection) {
@@ -384,26 +360,10 @@ export default function SettingsPage() {
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
-        <nav className="space-y-1 lg:sticky lg:top-6 lg:self-start">
-          {SECTIONS.map((section) => {
-            const active = activeSection === section.id
-            return (
-              <button
-                key={section.id}
-                type="button"
-                onClick={() => setActiveSection(section.id)}
-                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-surface-secondary text-primary'
-                    : 'text-tertiary hover:bg-surface-secondary hover:text-secondary'
-                }`}
-              >
-                {section.icon}
-                {section.label}
-              </button>
-            )
-          })}
-        </nav>
+        <SettingsSubnav
+          activeSection={activeSection}
+          onSectionChange={setActiveSection}
+        />
 
         <div>{renderSection()}</div>
       </div>

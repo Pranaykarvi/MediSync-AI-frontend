@@ -26,6 +26,15 @@ import { useAlertStore } from '@/store/useAlertStore'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { canAccessNavItem } from '@/lib/permissions'
 import { UserMenu } from '@/components/layout/user-menu'
+import type { OrgRole } from '@/types/user'
+
+const ROLE_LABEL: Record<OrgRole, string> = {
+  hospital_admin: 'Hospital Admin',
+  doctor: 'Doctor',
+  nurse: 'Nurse',
+  front_desk: 'Front Desk',
+  community_health_worker: 'Community Health Worker',
+}
 
 interface NavItem {
   href: string
@@ -241,8 +250,12 @@ export function Sidebar({ className }: SidebarProps) {
           <div className="flex items-center gap-2.5">
             <UserMenu />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-foreground">Dr. Account</p>
-              <p className="truncate text-[11px] text-tertiary">Physician</p>
+              <p className="truncate text-xs font-semibold text-foreground">
+                {currentUser?.name || currentUser?.email || 'Account'}
+              </p>
+              <p className="truncate text-[11px] text-tertiary">
+                {ROLE_LABEL[currentUser?.role ?? ''] ?? currentUser?.role ?? 'Loading…'}
+              </p>
             </div>
             <ChevronUp className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
           </div>

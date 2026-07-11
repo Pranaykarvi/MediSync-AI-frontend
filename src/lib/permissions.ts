@@ -120,25 +120,25 @@ const MATRIX: Record<AppRoute, Record<OrgRole, AccessLevel>> = {
 }
 
 export function canAccessRoute(role: OrgRole | string | undefined, path: string): boolean {
-  if (!role) return true // dev fallback
+  // While auth is still loading, callers should not rely on this — AccessGate waits.
+  // Unknown / missing roles must not open privileged routes.
+  if (!role) return false
 
   const normalized = path.split('?')[0] ?? path
 
-  if (normalized.startsWith('/app/cases/') && normalized !== '/app/cases/new') {
-    return MATRIX['/app/cases'][role as OrgRole] !== 'no'
-  }
-
   if (normalized.startsWith('/app/patients/')) {
-    return MATRIX['/app/patients'][role as OrgRole] !== 'no'
+    return MATRIX['/app/patients'][role as OrgRole] !== 'no' && MATRIX['/app/patients'][role as OrgRole] !== undefined
   }
 
-  const route = Object.keys(MATRIX).find(
-    (r) => normalized === r || normalized.startsWith(`${r}/`)
-  ) as AppRoute | undefined
+  // Prefer the longest matching route key so `/app/cases/new` does not collapse to `/app/cases`
+  const route = (Object.keys(MATRIX) as AppRoute[])
+    .filter((r) => normalized === r || normalized.startsWith(`${r}/`))
+    .sort((a, b) => b.length - a.length)[0]
 
-  if (!route) return true
+  if (!route) return false
 
   const level = MATRIX[route][role as OrgRole]
+  if (level === undefined) return false
   return level !== 'no'
 }
 

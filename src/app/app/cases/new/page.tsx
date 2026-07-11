@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import axios from 'axios'
 import {
   Check,
   ChevronRight,
@@ -251,21 +252,45 @@ export default function NewCasePage() {
     setAnalyzing(true)
     try {
       const created = await createCase({
-        patientId: formData.patient.abhaId || `PAT-${Date.now()}`,
+        patientId: formData.patient.abhaId || undefined,
+        patientAbhaId: formData.patient.abhaId || undefined,
         patientName: formData.patient.name,
+        patientAge: formData.patient.age,
+        patientGender: formData.patient.gender,
+        patientContact: formData.patient.contact,
+        patientDistrict: formData.patient.district,
+        patientState: formData.patient.state,
+        patientLanguage: formData.patient.language,
         chiefComplaint: formData.chiefComplaint,
         triageLevel: 'yellow',
         clinicalNotes: formData.chiefComplaint,
+        symptoms: formData.symptoms,
         vitals: formData.vitals,
         labResults: formData.labResults,
         medications: formData.medications,
-        status: 'intake',
+        status: 'active',
       } as never)
       await triggerPipeline(created.id)
       setSubmitted(true)
       setCreatedCaseId(created.id)
-    } catch {
-      setSubmitted(true)
+    } catch (err) {
+      console.error('Failed to create case', err)
+      setAnalyzing(false)
+      let message = 'Could not create case. Check the form and try again.'
+      if (axios.isAxiosError(err)) {
+        const data = err.response?.data as
+          | { error?: string; message?: string; issues?: Array<{ field: string; message: string }> }
+          | undefined
+        if (data?.issues?.length) {
+          message = data.issues.map((i) => `${i.field}: ${i.message}`).join('\n')
+        } else if (data?.error || data?.message) {
+          message = data.message || data.error || message
+        }
+      } else if (err instanceof Error) {
+        message = err.message
+      }
+      alert(message)
+      return
     } finally {
       setAnalyzing(false)
     }
