@@ -158,14 +158,23 @@ export default function PrescriptionsPage() {
                     </td>
                     <td>
                       <div className="flex gap-2">
-                        <button type="button" className="btn-secondary btn-sm inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          className="btn-secondary btn-sm inline-flex items-center gap-1"
+                          onClick={() => window.print()}
+                          aria-label={`Print prescription ${rx.id}`}
+                        >
                           <Printer className="h-3.5 w-3.5" aria-hidden />
                           Print
                         </button>
-                        <button type="button" className="btn-secondary btn-sm inline-flex items-center gap-1">
+                        <Link
+                          href={`/app/cases/${rx.caseId}`}
+                          className="btn-secondary btn-sm inline-flex items-center gap-1"
+                          aria-label={`View case for prescription ${rx.id}`}
+                        >
                           <Eye className="h-3.5 w-3.5" aria-hidden />
                           View
-                        </button>
+                        </Link>
                       </div>
                     </td>
                   </tr>

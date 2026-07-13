@@ -1,8 +1,8 @@
 'use client'
 
-import { use, useMemo } from 'react'
+import { use, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { AlertTriangle, FileText } from 'lucide-react'
+import { AlertTriangle, FileText, Phone } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PatientHeader, HealthTimeline } from '@/components/patient'
@@ -12,8 +12,10 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { MonoValue } from '@/components/ui/MonoValue'
+import { DoctorLineModal } from '@/components/voice/doctor-line-modal'
 import { usePatient } from '@/hooks/usePatients'
 import { useCases } from '@/hooks/useCases'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { getCase } from '@/lib/api/cases'
 import { formatDate, formatRelativeTime, formatConfidence } from '@/lib/utils'
 import type { Case } from '@/types/case'
@@ -22,6 +24,8 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
   const { id } = use(params)
   const { data: patient, isLoading: patientLoading, isError } = usePatient(id)
   const { data: allCases, isLoading: casesLoading } = useCases()
+  const { data: currentUser } = useCurrentUser()
+  const [patientLineOpen, setPatientLineOpen] = useState(false)
 
   const patientCases = useMemo(
     () => (allCases ?? []).filter((c) => c.patientId === id),
@@ -148,15 +152,20 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Patient Profile"
+        title={patient.name}
         subtitle="Longitudinal clinical record"
         actions={
-          <Link
-            href={`/app/patients/${id}/vitals`}
-            className="btn-secondary"
-          >
-            View vitals history
-          </Link>
+          <div className="flex items-center gap-2">
+            {currentUser?.role === 'doctor' && (
+              <button type="button" onClick={() => setPatientLineOpen(true)} className="btn-secondary">
+                <Phone className="h-4 w-4" />
+                Patient Line
+              </button>
+            )}
+            <Link href={`/app/patients/${id}/vitals`} className="btn-secondary">
+              View vitals history
+            </Link>
+          </div>
         }
       />
 
@@ -175,9 +184,9 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
       />
 
       {patient.allergies.length > 0 && (
-        <div className="alert-item alert-item--critical flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-danger/40 bg-background px-4 py-3">
           <AlertTriangle className="h-4 w-4 text-danger shrink-0" aria-hidden />
-          <span className="text-sm text-secondary">
+          <span className="text-sm text-danger">
             <span className="font-semibold">Allergies:</span> {patient.allergies.join(', ')}
           </span>
         </div>
@@ -280,32 +289,37 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
           <p className="text-sm text-tertiary">No cases on record.</p>
         ) : (
           <div className="card overflow-hidden">
-            <table className="data-table">
+            <table className="w-full text-sm">
               <thead>
-                <tr>
+                <tr className="border-b border-border-secondary bg-surface-secondary">
                   {['Case ID', 'Complaint', 'Status', 'Updated', ''].map((h) => (
-                    <th key={h}>{h}</th>
+                    <th
+                      key={h}
+                      className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-tertiary"
+                    >
+                      {h}
+                    </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border-secondary">
                 {patientCases.map((c) => (
-                  <tr key={c.id}>
-                    <td>
+                  <tr key={c.id} className="hover:bg-surface-secondary/50 transition-colors duration-fast">
+                    <td className="px-4 py-3">
                       <MonoValue size="xs" className="text-tertiary">
                         {c.id}
                       </MonoValue>
                     </td>
-                    <td className="text-foreground">{c.chiefComplaint}</td>
-                    <td>
+                    <td className="px-4 py-3 text-foreground">{c.chiefComplaint}</td>
+                    <td className="px-4 py-3">
                       <StatusBadge label={c.status} variant="muted" size="sm" />
                     </td>
-                    <td>
+                    <td className="px-4 py-3">
                       <MonoValue size="xs" className="text-tertiary">
                         {formatDate(c.updatedAt)}
                       </MonoValue>
                     </td>
-                    <td>
+                    <td className="px-4 py-3">
                       <Link
                         href={`/app/cases/${c.id}`}
                         className="text-xs text-foreground hover:underline"
@@ -320,6 +334,14 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
           </div>
         )}
       </section>
+
+      {patientLineOpen && patient && (
+        <DoctorLineModal
+          patientId={id}
+          patientName={patient.name}
+          onClose={() => setPatientLineOpen(false)}
+        />
+      )}
     </div>
   )
 }

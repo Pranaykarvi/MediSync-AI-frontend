@@ -19,6 +19,7 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     '/',
     '/demo(.*)',
     '/sign-in(.*)',
+    '/reset-password', // custom forgot-password page — must be public AND reachable post-setActive()
   ])
 
   const isPasswordResetRoute = createRouteMatcher(['/force-reset-password'])

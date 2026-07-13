@@ -22,6 +22,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import {
   useCommunityDashboard,
   useCaptureCommunityVitals,
+  useCompleteHomeVisit,
 } from '@/hooks/useCommunityHealth'
 import { formatDate, formatRelativeTime } from '@/lib/utils'
 
@@ -96,6 +97,7 @@ function FieldMap({ patients }: { patients: { village: string; riskLevel: string
 export default function CommunityHealthPage() {
   const { data, isLoading, isError, refetch, isFetching } = useCommunityDashboard()
   const vitalsMutation = useCaptureCommunityVitals()
+  const completeVisitMutation = useCompleteHomeVisit()
 
   const [vitals, setVitals] = useState({
     patientSearch: '',
@@ -116,25 +118,29 @@ export default function CommunityHealthPage() {
 
   async function handleVitalsSubmit(e: React.FormEvent) {
     e.preventDefault()
-    await vitalsMutation.mutateAsync({
-      patientSearch: vitals.patientSearch,
-      bpSystolic: Number(vitals.bpSystolic) || undefined,
-      bpDiastolic: Number(vitals.bpDiastolic) || undefined,
-      heartRate: Number(vitals.heartRate) || undefined,
-      temperature: Number(vitals.temperature) || undefined,
-      spo2: Number(vitals.spo2) || undefined,
-      weight: Number(vitals.weight) || undefined,
-    })
-    toast.success('Vitals submitted for field sync')
-    setVitals({
-      patientSearch: '',
-      bpSystolic: '',
-      bpDiastolic: '',
-      heartRate: '',
-      temperature: '',
-      spo2: '',
-      weight: '',
-    })
+    try {
+      await vitalsMutation.mutateAsync({
+        patientSearch: vitals.patientSearch,
+        bpSystolic: Number(vitals.bpSystolic) || undefined,
+        bpDiastolic: Number(vitals.bpDiastolic) || undefined,
+        heartRate: Number(vitals.heartRate) || undefined,
+        temperature: Number(vitals.temperature) || undefined,
+        spo2: Number(vitals.spo2) || undefined,
+        weight: Number(vitals.weight) || undefined,
+      })
+      toast.success('Vitals submitted for field sync')
+      setVitals({
+        patientSearch: '',
+        bpSystolic: '',
+        bpDiastolic: '',
+        heartRate: '',
+        temperature: '',
+        spo2: '',
+        weight: '',
+      })
+    } catch {
+      toast.error('Failed to submit vitals — check connection and try again')
+    }
   }
 
   if (isLoading) return <LoadingSkeleton variant="page" />
@@ -264,7 +270,15 @@ export default function CommunityHealthPage() {
                       </MonoValue>
                       <button
                         type="button"
-                        onClick={() => toast.success(`Visit marked complete for ${v.patientName}`)}
+                        disabled={completeVisitMutation.isPending}
+                        onClick={async () => {
+                          try {
+                            await completeVisitMutation.mutateAsync(v.id)
+                            toast.success(`Visit marked complete for ${v.patientName}`)
+                          } catch {
+                            toast.error('Failed to complete visit')
+                          }
+                        }}
                         className="btn-secondary btn-sm inline-flex items-center gap-1"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />

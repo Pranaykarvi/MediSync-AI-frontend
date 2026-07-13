@@ -89,12 +89,13 @@ function ProfileSection() {
           <input type="number" className={inputClass} {...register('yearsOfExperience')} />
         </div>
       </div>
+      <SaveButton loading={formState.isSubmitting} />
     </form>
   )
 }
 
 function NotificationsSection() {
-  const { register, handleSubmit, formState } = useForm({
+  const { register } = useForm({
     defaultValues: {
       criticalEmail: true,
       criticalSms: true,
@@ -105,12 +106,13 @@ function NotificationsSection() {
   })
 
   return (
-    <form
-      onSubmit={handleSubmit(() => toast.success('Notification preferences saved'))}
-      className={cardClass}
-    >
-      <h2 className="font-display mb-6 text-base font-semibold text-foreground">Notifications</h2>
-      <div className="space-y-3">
+    <div className={cardClass}>
+      <h2 className="font-display mb-2 text-base font-semibold text-foreground">Notifications</h2>
+      <p className="mb-5 text-xs text-tertiary">
+        Notification delivery settings are managed server-side and not yet configurable from this panel.
+        Contact your administrator to adjust alert routing.
+      </p>
+      <div className="space-y-3 opacity-60 pointer-events-none select-none" aria-hidden>
         {(
           [
             ['criticalEmail', 'Critical alerts — Email'],
@@ -129,25 +131,25 @@ function NotificationsSection() {
           </label>
         ))}
       </div>
-      <SaveButton loading={formState.isSubmitting} />
-    </form>
+    </div>
   )
 }
 
 const LANGUAGES = ['Hindi', 'English', 'Tamil', 'Telugu', 'Kannada', 'Bengali', 'Marathi']
 
 function LanguageSection() {
-  const { register, handleSubmit, formState } = useForm({
+  const { register } = useForm({
     defaultValues: { language: 'Hindi' },
   })
 
   return (
-    <form
-      onSubmit={handleSubmit(() => toast.success('Language preference saved'))}
-      className={cardClass}
-    >
-      <h2 className="font-display mb-6 text-base font-semibold text-foreground">Language</h2>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div className={cardClass}>
+      <h2 className="font-display mb-2 text-base font-semibold text-foreground">Language</h2>
+      <p className="mb-5 text-xs text-tertiary">
+        Display language selection is not yet persisted — the app renders in English regardless.
+        Multi-language support is on the product roadmap.
+      </p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 opacity-60 pointer-events-none select-none" aria-hidden>
         {LANGUAGES.map((lang) => (
           <label
             key={lang}
@@ -166,25 +168,31 @@ function LanguageSection() {
       <p className="mt-4 text-xs text-tertiary">
         Clinical notes are translated to English for AI analysis regardless of display language.
       </p>
-      <SaveButton loading={formState.isSubmitting} />
-    </form>
+    </div>
   )
 }
 
 function SpecialtySection() {
+  const queryClient = useQueryClient()
+  const { data: me } = useQuery({ queryKey: ['users', 'me'], queryFn: getCurrentUser })
+
   const { register, handleSubmit, formState } = useForm({
-    defaultValues: {
-      specialty: 'Internal Medicine',
-      subSpecialty: '',
-      department: 'Department of Medicine',
-    },
+    defaultValues: { specialty: 'Internal Medicine', subSpecialty: '', department: '' },
+    values: me ? { specialty: me.specialty ?? 'Internal Medicine', subSpecialty: '', department: '' } : undefined,
+  })
+
+  const onSubmit = handleSubmit(async (form) => {
+    try {
+      await updateCurrentUser({ specialty: form.specialty })
+      await queryClient.invalidateQueries({ queryKey: ['users'] })
+      toast.success('Specialty saved')
+    } catch {
+      toast.error('Could not save specialty')
+    }
   })
 
   return (
-    <form
-      onSubmit={handleSubmit(() => toast.success('Specialty settings saved'))}
-      className={cardClass}
-    >
+    <form onSubmit={onSubmit} className={cardClass}>
       <h2 className="font-display mb-6 text-base font-semibold text-foreground">Specialty</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -204,11 +212,11 @@ function SpecialtySection() {
           </select>
         </div>
         <div>
-          <label className={labelClass}>Sub-specialty</label>
+          <label className={labelClass}>Sub-specialty <span className="text-tertiary">(display only)</span></label>
           <input className={inputClass} placeholder="Optional" {...register('subSpecialty')} />
         </div>
         <div className="sm:col-span-2">
-          <label className={labelClass}>Department</label>
+          <label className={labelClass}>Department <span className="text-tertiary">(display only)</span></label>
           <input className={inputClass} {...register('department')} />
         </div>
       </div>
@@ -218,7 +226,7 @@ function SpecialtySection() {
 }
 
 function EhrSection() {
-  const { register, handleSubmit, formState, watch } = useForm({
+  const { register, watch } = useForm({
     defaultValues: {
       fhirUrl: 'https://fhir.apollohospitals.com/r4',
       authMethod: 'bearer',
@@ -228,12 +236,13 @@ function EhrSection() {
   const authMethod = watch('authMethod')
 
   return (
-    <form
-      onSubmit={handleSubmit(() => toast.success('EHR integration settings saved'))}
-      className={cardClass}
-    >
-      <h2 className="font-display mb-6 text-base font-semibold text-foreground">EHR Integration</h2>
-      <div className="space-y-4">
+    <div className={cardClass}>
+      <h2 className="font-display mb-2 text-base font-semibold text-foreground">EHR Integration</h2>
+      <p className="mb-5 text-xs text-tertiary">
+        EHR integration credentials are configured at the organization level by administrators.
+        Contact support to update FHIR endpoint or auth settings.
+      </p>
+      <div className="space-y-4 opacity-60 pointer-events-none select-none" aria-hidden>
         <div>
           <label className={labelClass}>FHIR endpoint URL</label>
           <input className={inputClass} {...register('fhirUrl')} />
@@ -257,13 +266,12 @@ function EhrSection() {
           <span className="text-xs text-tertiary">Apollo FHIR R4</span>
         </div>
       </div>
-      <SaveButton loading={formState.isSubmitting} />
-    </form>
+    </div>
   )
 }
 
 function AbdmSection() {
-  const { register, handleSubmit, formState } = useForm({
+  const { register } = useForm({
     defaultValues: {
       hrpId: 'HRP-APOLLO-PALI-001',
       autoConsent: false,
@@ -271,15 +279,15 @@ function AbdmSection() {
   })
 
   return (
-    <form
-      onSubmit={handleSubmit(() => toast.success('ABDM settings saved'))}
-      className={cardClass}
-    >
-      <div className="mb-6 flex items-center justify-between">
+    <div className={cardClass}>
+      <div className="mb-2 flex items-center justify-between">
         <h2 className="font-display text-base font-semibold text-foreground">ABDM</h2>
         <StatusBadge label="Connected" variant="success" dot />
       </div>
-      <div className="space-y-4">
+      <p className="mb-5 text-xs text-tertiary">
+        ABDM configuration is managed at the organization level. Contact your administrator to update HRP credentials or consent settings.
+      </p>
+      <div className="space-y-4 opacity-60 pointer-events-none select-none" aria-hidden>
         <div>
           <label className={labelClass}>HRP ID</label>
           <input className={inputClass} {...register('hrpId')} />
@@ -289,19 +297,13 @@ function AbdmSection() {
           <input type="checkbox" className="accent-foreground" {...register('autoConsent')} />
         </label>
       </div>
-      <SaveButton loading={formState.isSubmitting} />
-    </form>
+    </div>
   )
 }
 
 function BillingSection() {
-  const { handleSubmit, formState } = useForm()
-
   return (
-    <form
-      onSubmit={handleSubmit(() => toast.success('Billing preferences saved'))}
-      className={`${cardClass} space-y-6`}
-    >
+    <div className={`${cardClass} space-y-6`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-wide text-tertiary">Current plan</p>
@@ -323,7 +325,10 @@ function BillingSection() {
           <p className="font-medium text-foreground">Visa <MonoValue size="sm">···· 4242</MonoValue></p>
         </div>
       </div>
-    </form>
+      <p className="text-xs text-tertiary">
+        To update your plan or payment method, contact <span className="text-foreground">billing@medisync.ai</span>.
+      </p>
+    </div>
   )
 }
 

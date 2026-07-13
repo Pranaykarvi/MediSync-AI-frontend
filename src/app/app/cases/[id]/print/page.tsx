@@ -34,9 +34,10 @@ export default function CasePrintPage({ params }: { params: Promise<{ id: string
     )
   }
 
-  const latest = latestVitals(caseData.vitals)
-  const accepted = caseData.differential.find((d) => d.doctorDecision === 'accepted')
-  const topDiagnosis = accepted ?? caseData.differential[0]
+  const latest = latestVitals(caseData.vitals ?? [])
+  const differential = caseData.differential ?? []
+  const accepted = differential.find((d) => d.doctorDecision === 'accepted')
+  const topDiagnosis = accepted ?? differential[0]
 
   return (
     <PrintLayout title="Clinical Case Summary" className="p-8 print:p-0">
@@ -163,7 +164,7 @@ export default function CasePrintPage({ params }: { params: Promise<{ id: string
             </tr>
           </thead>
           <tbody>
-            {caseData.differential.map((dx) => (
+            {differential.map((dx) => (
               <tr key={dx.id} className="border-b border-border-secondary">
                 <td className="px-3 py-2 font-semibold text-secondary">#{dx.rank}</td>
                 <td className="px-3 py-2 text-foreground">{dx.diagnosisName}</td>

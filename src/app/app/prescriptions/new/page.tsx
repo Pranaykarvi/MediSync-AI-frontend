@@ -15,6 +15,7 @@ import { MonoValue } from '@/components/ui/MonoValue'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { usePatients } from '@/hooks/usePatients'
 import { useCreatePrescription } from '@/hooks/usePrescriptions'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { cn, formatDate } from '@/lib/utils'
 import type { Patient } from '@/types/patient'
 import type { PrescribedDrug } from '@/types/prescription'
@@ -79,6 +80,7 @@ export default function NewPrescriptionPage() {
   const { data: patients, isLoading: patientsLoading } = usePatients(
     patientQuery.length >= 2 ? patientQuery : undefined
   )
+  const { data: currentUser } = useCurrentUser()
   const createMutation = useCreatePrescription()
 
   const interactions = useMemo(() => detectInteractions(drugs), [drugs])
@@ -116,10 +118,9 @@ export default function NewPrescriptionPage() {
 
     try {
       const created = await createMutation.mutateAsync({
-        caseId: `CASE-${selectedPatient.id}`,
         patientId: selectedPatient.id,
-        doctorId: 'DOC-001',
-        doctorName: 'Dr. Vikram Anand',
+        doctorId: currentUser?.id ?? '',
+        doctorName: currentUser?.name ?? '',
         diagnosisIcdCode: icdCode || 'R69',
         diagnosisName: diagnosis,
         drugs: drugs.map(({ rowKey: _rowKey, ...drug }) => drug),

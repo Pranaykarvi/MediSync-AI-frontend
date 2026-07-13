@@ -9,7 +9,7 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 const EXEMPT_PATHS = ['/force-reset-password']
 
-export function AccessGate({ children }: { children: React.ReactNode }) {
+function AccessGateWithClerk({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const { isLoaded: clerkLoaded, user } = useUser()
@@ -17,9 +17,6 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
 
   const mustResetFromClerk = Boolean(user?.publicMetadata?.mustResetPassword)
   const mustResetFromApi = Boolean(currentUser?.mustResetPassword)
-  // Prefer /users/me once loaded — complete-password-reset updates the DB and we
-  // setQueryData before redirect. Clerk's useUser() context can lag one tick after
-  // user.reload(), which previously bounced the user straight back to this page.
   const mustReset =
     currentUser !== undefined ? mustResetFromApi : mustResetFromClerk
 
@@ -50,4 +47,11 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   }
 
   return <>{children}</>
+}
+
+export function AccessGate({ children }: { children: React.ReactNode }) {
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return <>{children}</>
+  }
+  return <AccessGateWithClerk>{children}</AccessGateWithClerk>
 }

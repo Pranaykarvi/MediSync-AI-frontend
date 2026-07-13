@@ -49,6 +49,13 @@ export async function createReferral(payload: Partial<Referral>): Promise<Referr
   return data
 }
 
+export async function completeHomeVisit(visitId: string): Promise<HomeVisit> {
+  const { data } = await apiClient.patch<HomeVisit>(
+    `/community-health/visits/${visitId}/complete`
+  )
+  return data
+}
+
 export async function captureCommunityVitals(
   payload: Record<string, unknown>
 ): Promise<unknown> {

@@ -21,6 +21,7 @@ import { StatCard } from '@/components/ui/StatCard'
 import { useAlerts } from '@/hooks/useAlerts'
 import { useAlertStore } from '@/store/useAlertStore'
 import { updateAlertStatus } from '@/lib/api/alerts'
+import { toast } from 'sonner'
 import { AGENT_META } from '@/types/agent'
 import { cn, formatRelativeTime } from '@/lib/utils'
 import type { Alert, AlertSeverity } from '@/types/alert'
@@ -185,12 +186,17 @@ export default function AlertsPage() {
 
   const handleReview = (id: string) => {
     markAlertReviewed(id)
-    void updateAlertStatus(id, 'reviewed').catch(() => undefined)
+    void updateAlertStatus(id, 'reviewed').catch(() => toast.error('Failed to mark alert as reviewed'))
+  }
+
+  const handleEscalate = (id: string) => {
+    markAlertReviewed(id)
+    void updateAlertStatus(id, 'escalated').catch(() => toast.error('Failed to escalate alert'))
   }
 
   const handleDismiss = (id: string) => {
     dismissAlert(id)
-    void updateAlertStatus(id, 'dismissed').catch(() => undefined)
+    void updateAlertStatus(id, 'dismissed').catch(() => toast.error('Failed to dismiss alert'))
   }
 
   const counts = useMemo(
@@ -282,7 +288,7 @@ export default function AlertsPage() {
               key={alert.id}
               alert={alert}
               onReview={handleReview}
-              onEscalate={handleReview}
+              onEscalate={handleEscalate}
               onDismiss={handleDismiss}
             />
           ))}

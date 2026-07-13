@@ -170,10 +170,12 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
       if (caseData?.patientId) {
         try {
           await indexPatientVault(caseData.patientId)
-          void queryClient.invalidateQueries({ queryKey: ['patient-vault', caseData.patientId] })
         } catch {
           /* vault index is best-effort — upload path already indexes */
         }
+        // Invalidate regardless of whether the explicit re-index call succeeds;
+        // the backend upload handler already indexes the document.
+        void queryClient.invalidateQueries({ queryKey: ['patient-vault', caseData.patientId] })
       }
     },
     onError: (err) => {
@@ -234,7 +236,6 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
         ? `/app/telemedicine?patientId=${encodeURIComponent(patientId)}&caseId=${encodeURIComponent(id)}`
         : '/app/telemedicine'
     )
-    toast.message('Open or create a telemedicine session for specialist referral')
   }
 
   async function handleExportFhir() {

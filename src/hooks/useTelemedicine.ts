@@ -1,7 +1,8 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
-import { getSessions, getSession } from '@/lib/api/telemedicine'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { getSessions, getSession, createSession } from '@/lib/api/telemedicine'
+import type { TelemedicineSession } from '@/types/telemedicine'
 
 export function useTelemedicineSessions() {
   return useQuery({
@@ -15,5 +16,15 @@ export function useTelemedicineSession(id: string) {
     queryKey: ['telemedicine', id],
     queryFn: () => getSession(id),
     enabled: Boolean(id),
+  })
+}
+
+export function useCreateTelemedicineSession() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: Partial<TelemedicineSession>) => createSession(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['telemedicine', 'sessions'] })
+    },
   })
 }

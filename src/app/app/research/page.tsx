@@ -103,6 +103,7 @@ export default function ResearchPage() {
         fieldsIncluded: [...selectedFields],
         exportFormat,
         pseudonymize,
+        removeDates,
         aggregateOnly,
       })
       toast.success('Export queued — you will be notified when ready')

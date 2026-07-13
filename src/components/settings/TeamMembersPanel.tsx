@@ -32,6 +32,37 @@ const ROLE_LABEL: Record<OrgRole, string> = {
   community_health_worker: 'CHW',
 }
 
+function SpecializationCell({
+  memberId,
+  initial,
+  updateMutation,
+}: {
+  memberId: string
+  initial: string
+  updateMutation: { mutate: (args: { id: string; updates: { specialization: string } }) => void }
+}) {
+  const [value, setValue] = useState(initial)
+  const [committed, setCommitted] = useState(initial)
+
+  function handleBlur() {
+    if (value.trim() !== committed.trim()) {
+      updateMutation.mutate({ id: memberId, updates: { specialization: value.trim() } })
+      setCommitted(value.trim())
+    }
+  }
+
+  return (
+    <input
+      type="text"
+      value={value}
+      onChange={e => setValue(e.target.value)}
+      onBlur={handleBlur}
+      placeholder="e.g. Cardiology"
+      className="w-32 rounded-md border border-border-primary bg-background px-2 py-1 text-xs text-foreground placeholder:text-tertiary focus:border-foreground focus:outline-none"
+    />
+  )
+}
+
 export function TeamMembersPanel() {
   const queryClient = useQueryClient()
   const { data: members = [], isLoading } = useQuery({
@@ -55,7 +86,7 @@ export function TeamMembersPanel() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, updates }: { id: string; updates: { role?: OrgRole; status?: 'active' | 'disabled' } }) =>
+    mutationFn: ({ id, updates }: { id: string; updates: { role?: OrgRole; status?: 'active' | 'disabled'; specialization?: string } }) =>
       updateOrgMember(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['org', 'members'] })
@@ -126,6 +157,7 @@ export function TeamMembersPanel() {
                 <th>Name</th>
                 <th>Email</th>
                 <th>Role</th>
+                <th>Specialization</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -151,6 +183,17 @@ export function TeamMembersPanel() {
                         <option key={r} value={r}>{ROLE_LABEL[r]}</option>
                       ))}
                     </select>
+                  </td>
+                  <td>
+                    {member.role === 'doctor' ? (
+                      <SpecializationCell
+                        memberId={member.id}
+                        initial={member.specialization ?? ''}
+                        updateMutation={updateMutation}
+                      />
+                    ) : (
+                      <span className="text-xs text-tertiary">—</span>
+                    )}
                   </td>
                   <td>
                     <StatusBadge

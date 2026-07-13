@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import Link from 'next/link'
 import axios from 'axios'
 import { completePasswordReset } from '@/lib/api/users'
 import { useQueryClient } from '@tanstack/react-query'
@@ -14,7 +15,7 @@ function formatResetError(err: unknown): string {
     return data?.message || data?.error || err.message || 'Backend password-reset call failed'
   }
   if (err && typeof err === 'object' && 'errors' in err) {
-    const clerkErrors = (err as { errors?: Array<{ longMessage?: string; message?: string }> }).errors
+    const clerkErrors = (err as { errors?: Array<{ longMessage?: string; message?: string; code?: string }> }).errors
     const first = clerkErrors?.[0]
     if (first?.longMessage || first?.message) {
       return first.longMessage || first.message || 'Password update failed'
@@ -24,6 +25,16 @@ function formatResetError(err: unknown): string {
   return 'Failed to update password'
 }
 
+function requiresCurrentPassword(err: unknown): boolean {
+  if (err && typeof err === 'object' && 'errors' in err) {
+    const clerkErrors = (err as { errors?: Array<{ code?: string }> }).errors
+    return clerkErrors?.some((e) =>
+      e.code === 'form_password_incorrect' || e.code === 'form_current_password_incorrect'
+    ) ?? false
+  }
+  return false
+}
+
 export default function ForceResetPasswordPage() {
   const { user, isLoaded } = useUser()
   const router = useRouter()
@@ -31,10 +42,11 @@ export default function ForceResetPasswordPage() {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [needsCurrentPassword, setNeedsCurrentPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
-  // If flags are already clear (e.g. reset succeeded but AccessGate bounced us), leave this page.
+  // Redirect away if the flag is already clear.
   useEffect(() => {
     if (!isLoaded || !user) return
     if (user.publicMetadata?.mustResetPassword) return
@@ -44,28 +56,34 @@ export default function ForceResetPasswordPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!user) return
-
     setFormError(null)
 
     if (newPassword.length < 8) {
-      const msg = 'Password must be at least 8 characters'
-      setFormError(msg)
-      toast.error(msg)
+      setFormError('Password must be at least 8 characters')
       return
     }
     if (newPassword !== confirmPassword) {
-      const msg = 'Passwords do not match'
-      setFormError(msg)
-      toast.error(msg)
+      setFormError('Passwords do not match')
       return
     }
 
     setSubmitting(true)
     try {
-      // 1) Clerk password update
+      // Try without current password first (works when Clerk's
+      // "require current password for update" setting is off).
+      // If Clerk rejects it, fall back to asking for the current password.
       try {
-        await user.updatePassword({ currentPassword, newPassword })
+        const params: { newPassword: string; currentPassword?: string } = { newPassword }
+        if (needsCurrentPassword) params.currentPassword = currentPassword
+        await user.updatePassword(params)
       } catch (clerkErr) {
+        if (!needsCurrentPassword && requiresCurrentPassword(clerkErr)) {
+          // Clerk requires the current password — show that field and ask user to retry.
+          setNeedsCurrentPassword(true)
+          setFormError('Please enter your current password to continue.')
+          toast.error('Please enter your current password to continue.')
+          return
+        }
         const msg = formatResetError(clerkErr)
         console.error('[force-reset] user.updatePassword failed', clerkErr)
         setFormError(msg)
@@ -73,7 +91,7 @@ export default function ForceResetPasswordPage() {
         return
       }
 
-      // 2) Backend clears organization_members + Clerk publicMetadata
+      // Backend clears organization_members + Clerk publicMetadata
       let updatedUser
       try {
         updatedUser = await completePasswordReset()
@@ -81,14 +99,14 @@ export default function ForceResetPasswordPage() {
         const msg = formatResetError(apiErr)
         console.error('[force-reset] complete-password-reset failed', apiErr)
         setFormError(
-          `Password was changed in Clerk, but clearing the reset flag failed: ${msg}. Refresh and try again, or contact support.`
+          `Password was changed, but clearing the access flag failed: ${msg}. Refresh and try again, or contact support.`
         )
         toast.error(msg)
         return
       }
 
       if (updatedUser.mustResetPassword) {
-        const msg = 'Server still reports mustResetPassword=true after reset — not redirecting'
+        const msg = 'Server still reports mustResetPassword=true — not redirecting'
         console.error('[force-reset]', msg, updatedUser)
         setFormError(msg)
         toast.error(msg)
@@ -103,16 +121,12 @@ export default function ForceResetPasswordPage() {
         reloaded = await user.reload()
       }
       if (reloaded.publicMetadata?.mustResetPassword) {
-        const msg =
-          'Password updated, but Clerk still shows mustResetPassword. Open /app/dashboard — the server flag is already cleared.'
-        console.error('[force-reset] Clerk metadata still true after reload', reloaded.publicMetadata)
-        // Still redirect: AccessGate now trusts /users/me (setQueryData) over lagging Clerk context
+        // Backend already cleared — AccessGate trusts /users/me cache; redirect anyway.
         toast.success('Password updated')
         router.replace('/app/dashboard')
         return
       }
 
-      // 3) Redirect only after both flags are confirmed clear
       toast.success('Password updated successfully')
       router.replace('/app/dashboard')
     } catch (err) {
@@ -138,22 +152,25 @@ export default function ForceResetPasswordPage() {
       <div className="w-full max-w-sm rounded-xl border border-border-primary bg-background p-6 shadow-sm">
         <h1 className="font-display text-xl font-semibold text-foreground">Set your password</h1>
         <p className="mt-2 text-sm text-secondary">
-          For security, you must choose a new password before accessing MediSync AI.
+          Choose a new password to secure your account before continuing.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="current" className="app-label">Temporary password</label>
-            <input
-              id="current"
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="app-input"
-              required
-            />
-          </div>
+          {needsCurrentPassword && (
+            <div>
+              <label htmlFor="current" className="app-label">Current password</label>
+              <input
+                id="current"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="app-input"
+                required
+                autoFocus
+              />
+            </div>
+          )}
           <div>
             <label htmlFor="new" className="app-label">New password</label>
             <input
@@ -184,9 +201,16 @@ export default function ForceResetPasswordPage() {
             </p>
           )}
           <button type="submit" className="btn-primary w-full" disabled={submitting}>
-            {submitting ? 'Updating…' : 'Update password & continue'}
+            {submitting ? 'Updating…' : 'Set password & continue'}
           </button>
         </form>
+
+        <p className="mt-4 text-center text-xs text-tertiary">
+          Don&apos;t know your current password?{' '}
+          <Link href="/reset-password" className="text-foreground hover:underline">
+            Reset via email
+          </Link>
+        </p>
       </div>
     </div>
   )

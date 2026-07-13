@@ -20,7 +20,7 @@ export async function inviteOrgMember(params: {
 
 export async function updateOrgMember(
   memberId: string,
-  updates: { role?: OrgRole; status?: 'active' | 'disabled' }
+  updates: { role?: OrgRole; status?: 'active' | 'disabled'; specialization?: string }
 ): Promise<OrganizationMember> {
   const { data } = await apiClient.patch<OrganizationMember>(`/org/members/${memberId}`, updates)
   return data

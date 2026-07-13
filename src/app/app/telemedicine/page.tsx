@@ -1,11 +1,13 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   Calendar,
   ChevronDown,
   Clock,
+  Plus,
   Stethoscope,
   Video,
 } from 'lucide-react'
@@ -16,6 +18,7 @@ import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { NewSessionDialog } from '@/components/telemedicine/new-session-dialog'
 import { useTelemedicineSessions } from '@/hooks/useTelemedicine'
 import { useUsers } from '@/hooks/useUsers'
 import { cn, formatDate, formatRelativeTime } from '@/lib/utils'
@@ -36,6 +39,40 @@ export default function TelemedicinePage() {
   const [specialtyFilter, setSpecialtyFilter] = useState('All')
   const { data: sessions, isLoading, isError } = useTelemedicineSessions()
   const { data: users } = useUsers()
+  const searchParams = useSearchParams()
+
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogPatientId, setDialogPatientId] = useState<string | undefined>()
+  const [dialogCaseId, setDialogCaseId] = useState<string | undefined>()
+  const [dialogSpecialistId, setDialogSpecialistId] = useState<string | undefined>()
+  const [dialogSpecialistName, setDialogSpecialistName] = useState<string | undefined>()
+
+  // Auto-open dialog when navigated from a case's Refer button
+  useEffect(() => {
+    const pid = searchParams.get('patientId') ?? undefined
+    const cid = searchParams.get('caseId') ?? undefined
+    if (pid || cid) {
+      setDialogPatientId(pid)
+      setDialogCaseId(cid)
+      setDialogOpen(true)
+    }
+  }, [searchParams])
+
+  function openForSpecialist(id: string, name: string) {
+    setDialogSpecialistId(id)
+    setDialogSpecialistName(name)
+    setDialogPatientId(undefined)
+    setDialogCaseId(undefined)
+    setDialogOpen(true)
+  }
+
+  function openNew() {
+    setDialogSpecialistId(undefined)
+    setDialogSpecialistName(undefined)
+    setDialogPatientId(undefined)
+    setDialogCaseId(undefined)
+    setDialogOpen(true)
+  }
 
   const upcoming = useMemo(
     () =>
@@ -76,7 +113,13 @@ export default function TelemedicinePage() {
     <div className="page-layout">
       <PageHeader
         title="Telemedicine Hub"
-        subtitle="Manage video sessions and specialist referrals"
+        subtitle="Schedule and join video consultations with specialists"
+        actions={
+          <button type="button" onClick={openNew} className="btn-primary">
+            <Plus className="h-4 w-4" />
+            New Session
+          </button>
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -101,6 +144,7 @@ export default function TelemedicinePage() {
                   icon={Calendar}
                   title="No upcoming sessions"
                   description="Scheduled and active consultations will appear here."
+                  action={{ label: 'Schedule a session', onClick: openNew }}
                 />
               ) : (
                 upcoming.map((session) => (
@@ -146,7 +190,7 @@ export default function TelemedicinePage() {
           </Panel>
 
           <Panel>
-            <PanelHeader title="Specialist Directory" description="Request specialist opinions" />
+            <PanelHeader title="Specialist Directory" description="Request specialist consultations" />
             <PanelBody className="space-y-3">
               <div className="relative">
                 <select
@@ -166,7 +210,7 @@ export default function TelemedicinePage() {
                 <EmptyState
                   icon={Stethoscope}
                   title="No specialists yet"
-                  description="Invite specialists to your organization to enable referrals."
+                  description="Invite specialists via Organization Settings to enable consultations."
                 />
               ) : (
                 <div className="space-y-2">
@@ -189,6 +233,7 @@ export default function TelemedicinePage() {
                         type="button"
                         disabled={!sp.available}
                         className="btn-secondary btn-sm shrink-0 disabled:opacity-40"
+                        onClick={() => openForSpecialist(sp.id, sp.name)}
                       >
                         {sp.available ? 'Request' : 'Away'}
                       </button>
@@ -200,6 +245,21 @@ export default function TelemedicinePage() {
           </Panel>
         </div>
       )}
+
+      <NewSessionDialog
+        open={dialogOpen}
+        onClose={() => {
+          setDialogOpen(false)
+          // clear params from URL so re-opening the page doesn't re-trigger
+          if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', '/app/telemedicine')
+          }
+        }}
+        initialPatientId={dialogPatientId}
+        initialCaseId={dialogCaseId}
+        initialSpecialistId={dialogSpecialistId}
+        initialSpecialistName={dialogSpecialistName}
+      />
     </div>
   )
 }

@@ -82,53 +82,39 @@ export default function OrganizationSettingsPage() {
         <SettingsSubnav organizationActive />
 
         <div className="space-y-6">
-      {/* Org profile */}
-      <form
-        onSubmit={profileForm.handleSubmit(() => toast.success('Organization profile saved'))}
-        className={cardClass}
-      >
-        <div className="mb-4">
+      {/* Org profile — read-only display; org updates require admin action via support */}
+      <div className={cardClass}>
+        <div className="mb-4 flex items-start justify-between gap-3">
           <h2 className="font-display text-base font-semibold text-foreground">Organization Profile</h2>
+          <span className="text-xs text-tertiary">Contact support to update</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="app-label">Hospital / Clinic name</label>
-            <input className="app-input" {...profileForm.register('facilityName')} />
+            <input className="app-input opacity-60 pointer-events-none" readOnly {...profileForm.register('facilityName')} />
           </div>
           <div>
             <label className="app-label">Facility type</label>
-            <select className="app-select" {...profileForm.register('facilityType')}>
-              <option>Government PHC</option>
-              <option>District Hospital</option>
-              <option>Multi-specialty Hospital</option>
-            </select>
+            <input className="app-input opacity-60 pointer-events-none" readOnly {...profileForm.register('facilityType')} />
           </div>
           <div>
             <label className="app-label">Official email</label>
-            <input className="app-input" {...profileForm.register('contactEmail')} />
+            <input className="app-input opacity-60 pointer-events-none" readOnly {...profileForm.register('contactEmail')} />
           </div>
           <div>
             <label className="app-label">District</label>
-            <input className="app-input" {...profileForm.register('district')} />
+            <input className="app-input opacity-60 pointer-events-none" readOnly {...profileForm.register('district')} />
           </div>
           <div>
             <label className="app-label">State</label>
-            <input className="app-input" {...profileForm.register('state')} />
+            <input className="app-input opacity-60 pointer-events-none" readOnly {...profileForm.register('state')} />
           </div>
           <div>
             <label className="app-label">Pincode</label>
-            <input className="app-input" {...profileForm.register('pincode')} />
+            <input className="app-input opacity-60 pointer-events-none" readOnly {...profileForm.register('pincode')} />
           </div>
         </div>
-        <div className="mt-6 flex justify-end">
-          <button
-            type="submit"
-            className="btn-primary"
-          >
-            Save Profile
-          </button>
-        </div>
-      </form>
+      </div>
 
       {/* Departments */}
       <section className={cardClass}>
@@ -138,10 +124,9 @@ export default function OrganizationSettingsPage() {
           </h2>
           <button
             type="button"
-            onClick={() =>
-              toast.info('Add department form — connect to org API when available')
-            }
-            className="btn-primary btn-sm inline-flex items-center gap-1.5"
+            disabled
+            title="Department management coming soon"
+            className="btn-primary btn-sm inline-flex items-center gap-1.5 opacity-40 cursor-not-allowed"
           >
             <Plus className="h-3.5 w-3.5" />
             Add
@@ -188,17 +173,13 @@ export default function OrganizationSettingsPage() {
 
       {/* Agent config */}
       <section className={cardClass}>
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4">
           <h2 className="font-display text-base font-semibold text-foreground">
             Agent Config by Department
           </h2>
-          <button
-            type="button"
-            onClick={() => toast.success('Agent configuration saved')}
-            className="btn-primary"
-          >
-            Save Config
-          </button>
+          <p className="mt-1 text-xs text-tertiary">
+            Toggling agents updates local display only — agent config changes take effect through the backend pipeline configuration.
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="data-table">

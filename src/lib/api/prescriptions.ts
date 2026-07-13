@@ -4,7 +4,7 @@ import type { Prescription, PrescribedDrug } from '@/types/prescription'
 // ── Local Types ──────────────────────────────────────────────────────────────
 
 export interface CreatePrescriptionInput {
-  caseId: string
+  caseId?: string
   patientId: string
   doctorId: string
   doctorName: string

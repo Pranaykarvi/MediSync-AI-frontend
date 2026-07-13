@@ -105,8 +105,10 @@ export default function AuditLogPage() {
     const anchor = document.createElement('a')
     anchor.href = url
     anchor.download = `audit-log-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(anchor)
     anchor.click()
-    URL.revokeObjectURL(url)
+    document.body.removeChild(anchor)
+    setTimeout(() => URL.revokeObjectURL(url), 150)
   }
 
   if (isLoading) return <LoadingSkeleton variant="page" />

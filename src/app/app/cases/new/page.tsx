@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import axios from 'axios'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   Check,
   ChevronRight,
@@ -221,6 +222,7 @@ function StepIndicator({
 
 export default function NewCasePage() {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [currentStep, setCurrentStep] = useState(1)
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
   const [formData, setFormData] = useState<FormData>(INITIAL_FORM)
@@ -282,6 +284,7 @@ export default function NewCasePage() {
       }
 
       await triggerPipeline(created.id)
+      await queryClient.invalidateQueries({ queryKey: ['cases'] })
       setSubmitted(true)
       setCreatedCaseId(created.id)
     } catch (err) {

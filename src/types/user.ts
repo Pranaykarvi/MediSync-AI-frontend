@@ -36,6 +36,7 @@ export interface OrganizationMember {
   clerkUserId: string
   email: string
   name?: string
+  specialization?: string
   role: OrgRole
   status: OrgMemberStatus
   mustResetPassword: boolean
