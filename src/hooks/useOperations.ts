@@ -32,9 +32,8 @@ export function useUpdateBed() {
   return useMutation({
     mutationFn: ({ id, updates }: { id: string; updates: UpdateBedInput }) =>
       updateBed(id, updates),
-    onSuccess: (bed) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['operations', 'beds'] })
-      toast.success(`Bed ${bed.bedNumber} marked ${bed.isOccupied ? 'occupied' : 'available'}`)
     },
     onError: () => toast.error('Failed to update bed'),
   })

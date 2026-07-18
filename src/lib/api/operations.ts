@@ -5,6 +5,8 @@ export interface BedData {
   wardName: string
   bedNumber: string
   patientName?: string
+  patientId?: string
+  caseId?: string
   admittedAt?: string
   riskScore?: number
   isOccupied: boolean
@@ -13,6 +15,8 @@ export interface BedData {
 export interface UpdateBedInput {
   isOccupied?: boolean
   patientName?: string
+  patientId?: string
+  caseId?: string
 }
 
 export interface CreateOTBookingInput {

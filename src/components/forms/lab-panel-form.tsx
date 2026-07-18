@@ -38,6 +38,15 @@ const PANEL_TEMPLATES: Record<string, Omit<LabResultRow, 'id' | 'value'>[]> = {
   ],
 }
 
+export function createPanelRows(panel: keyof typeof PANEL_TEMPLATES): LabResultRow[] {
+  const template = PANEL_TEMPLATES[panel] ?? []
+  return template.map((t) => ({
+    ...t,
+    id: `${panel}-${t.testName}-${Date.now()}`,
+    value: '',
+  }))
+}
+
 interface LabPanelFormProps {
   value?: LabResultRow[]
   onChange?: (rows: LabResultRow[]) => void

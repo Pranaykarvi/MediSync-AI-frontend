@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Bed, Calendar, Package, Phone, Plus } from 'lucide-react'
+import Link from 'next/link'
+import { Bed, Calendar, LogOut, Package, Phone, Plus, UserPlus } from 'lucide-react'
+import { toast } from 'sonner'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -20,6 +22,8 @@ import {
 } from '@/hooks/useOperations'
 import type { BedData, DrugInventory, OTSchedule } from '@/lib/api/operations'
 import { VoiceCallLog } from '@/components/voice/voice-call-log'
+import { AssignBedDialog } from '@/components/operations/assign-bed-dialog'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formatDate } from '@/lib/utils'
 import { cn } from '@/lib/utils/cn'
 
@@ -132,6 +136,8 @@ function BedsTab({
   isError: boolean
 }) {
   const updateBed = useUpdateBed()
+  const [assignBed, setAssignBed] = useState<BedData | null>(null)
+  const [dischargeBed, setDischargeBed] = useState<BedData | null>(null)
 
   if (isError) {
     return (
@@ -141,23 +147,19 @@ function BedsTab({
 
   const wards = [...new Set(beds.map((b) => b.wardName))]
 
-  function toggleBed(bed: BedData) {
-    if (updateBed.isPending) return
-    if (bed.isOccupied) {
-      updateBed.mutate({
-        id: bed.id,
+  async function confirmDischarge() {
+    if (!dischargeBed || updateBed.isPending) return
+    try {
+      await updateBed.mutateAsync({
+        id: dischargeBed.id,
         updates: { isOccupied: false },
       })
-      return
+      toast.success('Bed released')
+    } catch {
+      // useUpdateBed surfaces the error toast
+    } finally {
+      setDischargeBed(null)
     }
-    const patientName = window.prompt('Patient name for this bed (optional)') ?? undefined
-    updateBed.mutate({
-      id: bed.id,
-      updates: {
-        isOccupied: true,
-        patientName: patientName?.trim() || 'Unnamed patient',
-      },
-    })
   }
 
   return (
@@ -173,7 +175,7 @@ function BedsTab({
         <StatCard
           label="Available"
           value={beds.length - occupiedCount}
-          hint="Click a bed to toggle occupancy"
+          hint="Use Assign Patient to admit to a bed"
           icon={Bed}
           variant="success"
         />
@@ -187,18 +189,13 @@ function BedsTab({
               {beds
                 .filter((b) => b.wardName === ward)
                 .map((bed) => (
-                  <button
+                  <div
                     key={bed.id}
-                    type="button"
-                    onClick={() => toggleBed(bed)}
-                    disabled={updateBed.isPending}
-                    aria-pressed={bed.isOccupied}
-                    aria-label={`${bed.bedNumber}: ${bed.isOccupied ? 'occupied — click to free' : 'available — click to occupy'}`}
                     className={cn(
-                      'rounded-xl border p-4 text-left transition-all duration-fast disabled:opacity-60',
+                      'flex flex-col rounded-xl border p-4 text-left transition-all duration-fast',
                       bed.isOccupied
                         ? 'border-border-primary bg-background hover:shadow-sm'
-                        : 'border-border-secondary border-dashed bg-surface-secondary/50 opacity-80 hover:opacity-100'
+                        : 'border-border-secondary border-dashed bg-surface-secondary/50'
                     )}
                   >
                     <div className="mb-2 flex items-center justify-between">
@@ -218,22 +215,69 @@ function BedsTab({
                     </div>
                     {bed.isOccupied ? (
                       <>
-                        <p className="text-sm font-medium text-foreground">{bed.patientName}</p>
+                        {bed.patientId ? (
+                          <Link
+                            href={`/app/patients/${bed.patientId}`}
+                            className="text-sm font-medium text-foreground hover:underline"
+                          >
+                            {bed.patientName}
+                          </Link>
+                        ) : (
+                          <p className="text-sm font-medium text-foreground">{bed.patientName}</p>
+                        )}
                         {bed.admittedAt ? (
                           <p className="mt-1 text-2xs text-tertiary">
                             Admitted <MonoValue size="xs">{formatDate(bed.admittedAt)}</MonoValue>
                           </p>
                         ) : null}
+                        <button
+                          type="button"
+                          onClick={() => setDischargeBed(bed)}
+                          disabled={updateBed.isPending}
+                          className="btn-secondary btn-sm mt-3 inline-flex items-center gap-1.5 self-start"
+                        >
+                          <LogOut className="h-3.5 w-3.5" aria-hidden />
+                          Discharge
+                        </button>
                       </>
                     ) : (
-                      <p className="text-sm text-tertiary">Available</p>
+                      <>
+                        <p className="text-sm text-tertiary">Available</p>
+                        <button
+                          type="button"
+                          onClick={() => setAssignBed(bed)}
+                          disabled={updateBed.isPending}
+                          className="btn-secondary btn-sm mt-3 inline-flex items-center gap-1.5 self-start"
+                        >
+                          <UserPlus className="h-3.5 w-3.5" aria-hidden />
+                          Assign Patient
+                        </button>
+                      </>
                     )}
-                  </button>
+                  </div>
                 ))}
             </div>
           </PanelBody>
         </Panel>
       ))}
+
+      <AssignBedDialog
+        open={assignBed !== null}
+        onClose={() => setAssignBed(null)}
+        bed={assignBed}
+      />
+
+      <ConfirmDialog
+        open={dischargeBed !== null}
+        onOpenChange={(open) => {
+          if (!open) setDischargeBed(null)
+        }}
+        title="Discharge patient"
+        description={`Discharge patient from bed ${dischargeBed?.bedNumber ?? ''}? This frees the bed.`}
+        confirmLabel="Discharge"
+        variant="danger"
+        onConfirm={() => void confirmDischarge()}
+      />
     </div>
   )
 }

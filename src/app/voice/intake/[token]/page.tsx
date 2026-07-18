@@ -1,155 +1,199 @@
 'use client'
 
-import { use, useCallback, useEffect, useRef, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
+import { Phone, PhoneOff, Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { VoiceSessionOrb, MONO_ORB_COLORS, type AgentState } from '@/components/voice/voice-session-orb'
-import {
-  completePublicIntake,
-  getPublicVoiceSession,
-  sendPublicVoiceTurn,
-  type VoiceSession,
-} from '@/lib/api/voicePublic'
+import { useUltravoxCall, type UltravoxCallStatus } from '@/hooks/useUltravoxCall'
+import { getIntakeJoinUrl, IntakeLinkError } from '@/lib/api/voicePublic'
+
+function agentStateFor(status: UltravoxCallStatus): AgentState {
+  switch (status) {
+    case 'listening':
+      return 'listening'
+    case 'thinking':
+      return 'thinking'
+    case 'speaking':
+      return 'talking'
+    default:
+      return null
+  }
+}
+
+function statusText(status: UltravoxCallStatus): string {
+  switch (status) {
+    case 'connecting':
+      return 'Connecting…'
+    case 'thinking':
+      return 'Aarogya is thinking…'
+    case 'speaking':
+      return 'Aarogya is speaking'
+    default:
+      return 'Aarogya is listening'
+  }
+}
 
 export default function VoiceIntakePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params)
-  const [session, setSession] = useState<VoiceSession | null>(null)
-  const [agentState, setAgentState] = useState<AgentState>('listening')
-  const [error, setError] = useState<string | null>(null)
-  const [completed, setCompleted] = useState(false)
-  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null)
+  const { status, transcripts, join, leave } = useUltravoxCall()
 
-  type BrowserSpeechRecognition = {
-    lang: string
-    interimResults: boolean
-    onresult: ((event: { results: { [index: number]: { [index: number]: { transcript: string } } } }) => void) | null
-    onend: (() => void) | null
-    start: () => void
-    stop: () => void
-  }
+  const [joinUrl, setJoinUrl] = useState<string | null>(null)
+  const [patientName, setPatientName] = useState<string | null>(null)
+  const [linkError, setLinkError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [ended, setEnded] = useState(false)
+  const startedRef = useRef(false)
 
   useEffect(() => {
-    getPublicVoiceSession(token)
-      .then(setSession)
-      .catch(() => setError('This intake link is invalid or has expired.'))
+    let cancelled = false
+    getIntakeJoinUrl(token)
+      .then((res) => {
+        if (cancelled) return
+        setJoinUrl(res.joinUrl)
+        setPatientName(res.patientName ?? null)
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        setLinkError(
+          err instanceof IntakeLinkError
+            ? err.message
+            : 'This intake link is invalid or has expired.'
+        )
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [token])
 
-  const speak = useCallback((text: string) => {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return
-    setAgentState('talking')
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = 'en-IN'
-    utterance.onend = () => setAgentState('listening')
-    window.speechSynthesis.speak(utterance)
-  }, [])
+  const inCall = startedRef.current && !ended && status !== 'idle' && status !== 'disconnected'
+  const callDropped = startedRef.current && !ended && status === 'disconnected'
 
-  const handleUserText = useCallback(
-    async (text: string) => {
-      setAgentState('thinking')
-      try {
-        const result = await sendPublicVoiceTurn(token, text)
-        setSession(result.session)
-        if (result.turn.escalated) {
-          setError(result.turn.escalationReason ?? 'Urgent symptoms detected — a clinician will be alerted.')
-          setAgentState(null)
-          return
-        }
-        if (result.turn.assistantText) speak(result.turn.assistantText)
-        else setAgentState('listening')
-      } catch {
-        setError('Could not process your response. Please try again.')
-        setAgentState('listening')
-      }
-    },
-    [token, speak]
-  )
-
-  const startListening = useCallback(() => {
-    const w = window as unknown as {
-      SpeechRecognition?: new () => BrowserSpeechRecognition
-      webkitSpeechRecognition?: new () => BrowserSpeechRecognition
-    }
-    const SpeechRecognitionCtor = w.SpeechRecognition ?? w.webkitSpeechRecognition
-    if (!SpeechRecognitionCtor) {
-      setError('Voice input is not supported in this browser.')
-      return
-    }
-    const recognition = new SpeechRecognitionCtor()
-    recognition.lang = 'en-IN'
-    recognition.interimResults = false
-    recognition.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript?.trim()
-      if (transcript) void handleUserText(transcript)
-    }
-    recognition.onend = () => {
-      if (!completed && !error) recognition.start()
-    }
-    recognitionRef.current = recognition
-    recognition.start()
-    setAgentState('listening')
-  }, [completed, error, handleUserText])
-
-  useEffect(() => {
-    if (!session || session.status !== 'in_progress' || completed) return
-    const intro =
-      session.transcript.length === 0
-        ? 'Welcome to MediSync intake. Please tell me your main symptoms and how long you have had them.'
-        : null
-    if (intro) {
-      speak(intro)
-      const t = setTimeout(startListening, 2500)
-      return () => clearTimeout(t)
-    }
-    startListening()
-    return () => recognitionRef.current?.stop()
-  }, [session, completed, speak, startListening])
-
-  const finishIntake = async () => {
-    recognitionRef.current?.stop()
-    setAgentState('thinking')
+  const startCall = async () => {
+    if (!joinUrl || inCall) return
+    startedRef.current = true
     try {
-      const done = await completePublicIntake(token)
-      setSession(done)
-      setCompleted(true)
-      speak('Thank you. Your information has been sent to the clinical team for review.')
+      await join(joinUrl)
     } catch {
-      setError('Could not complete intake. Please contact the clinic.')
+      startedRef.current = false
+      setLinkError('Could not connect the call. Please check your microphone and try again.')
     }
   }
 
+  const endCall = async () => {
+    setEnded(true)
+    await leave()
+  }
+
+  const lastLine = transcripts.length > 0 ? transcripts[transcripts.length - 1] : null
+
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-md text-center space-y-6">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-tertiary mb-1">MediSync</p>
-          <h1 className="font-display text-2xl text-foreground">Symptom Intake</h1>
-          <p className="text-sm text-tertiary mt-1">
-            AI-assisted collection only — no diagnosis is provided on this line.
-          </p>
-        </div>
+    <div className="flex min-h-dvh flex-col bg-background">
+      {/* Wordmark */}
+      <header className="shrink-0 pt-8 pb-2 text-center">
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-tertiary">MediSync</p>
+        <h1 className="font-display text-xl font-semibold text-foreground">Aarogya</h1>
+        <p className="mt-0.5 text-xs text-tertiary">
+          AI-assisted intake — no diagnosis is provided on this line.
+        </p>
+      </header>
 
-        <div className="h-56 w-full rounded-xl border border-border-secondary bg-surface-secondary overflow-hidden">
-          <VoiceSessionOrb colors={MONO_ORB_COLORS} agentState={agentState} className="h-full w-full" />
-        </div>
+      {loading ? (
+        <main className="flex flex-1 flex-col items-center justify-center gap-3 p-6">
+          <Loader2 className="h-6 w-6 animate-spin text-tertiary" aria-hidden />
+          <p className="text-sm text-tertiary">Preparing your intake session…</p>
+        </main>
+      ) : linkError ? (
+        <main className="flex flex-1 items-center justify-center p-6">
+          <div className="w-full max-w-sm text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-border-secondary bg-surface-secondary">
+              <PhoneOff className="h-6 w-6 text-tertiary" aria-hidden />
+            </div>
+            <p className="text-base font-medium text-foreground">{linkError}</p>
+            <p className="mt-2 text-sm text-tertiary">
+              If you still need help, please contact your clinic directly.
+            </p>
+          </div>
+        </main>
+      ) : ended ? (
+        <main className="flex flex-1 items-center justify-center p-6">
+          <div className="w-full max-w-sm text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-success/40 bg-success-bg">
+              <Phone className="h-6 w-6 text-success" aria-hidden />
+            </div>
+            <p className="text-base font-medium text-foreground">
+              Thank you, the care team will follow up.
+            </p>
+            <p className="mt-2 text-sm text-tertiary">You can close this page now.</p>
+          </div>
+        </main>
+      ) : (
+        <>
+          <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6">
+            <div className="h-64 w-64 sm:h-72 sm:w-72">
+              <VoiceSessionOrb
+                colors={MONO_ORB_COLORS}
+                agentState={inCall ? agentStateFor(status) : null}
+                className="h-full w-full"
+              />
+            </div>
 
-        {error && (
-          <p className="text-sm text-danger bg-background border border-danger/40 rounded-md p-3">{error}</p>
-        )}
+            <p
+              className={cn(
+                'text-center text-base font-medium',
+                inCall ? 'text-foreground' : 'text-tertiary'
+              )}
+              aria-live="polite"
+            >
+              {inCall
+                ? statusText(status)
+                : callDropped
+                  ? 'The call was disconnected.'
+                  : patientName
+                    ? `Hello, ${patientName} — ready when you are.`
+                    : 'Ready when you are.'}
+            </p>
 
-        {session && !completed && !error && (
-          <button
-            type="button"
-            onClick={() => void finishIntake()}
-            className="btn-primary"
-          >
-            Finish intake
-          </button>
-        )}
+            {inCall && lastLine && (
+              <p className="max-w-md text-center text-sm text-tertiary line-clamp-2">
+                {lastLine.speaker === 'agent' ? 'Aarogya: ' : 'You: '}
+                {lastLine.text}
+              </p>
+            )}
+          </main>
 
-        {completed && session?.caseId && (
-          <p className="text-sm text-secondary">
-            Reference recorded. Case <span className="font-mono-clinical text-foreground">{session.caseId}</span> created for clinical review.
-          </p>
-        )}
-      </div>
+          <footer className="shrink-0 p-5 pb-8">
+            <div className="mx-auto w-full max-w-md">
+              {inCall ? (
+                <button
+                  type="button"
+                  onClick={() => void endCall()}
+                  className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-xl bg-danger text-base font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  <PhoneOff className="h-5 w-5" aria-hidden />
+                  End Call
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void startCall()}
+                  className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-xl bg-foreground text-base font-semibold text-background transition-opacity hover:opacity-90"
+                >
+                  <Phone className="h-5 w-5" aria-hidden />
+                  {callDropped ? 'Reconnect' : 'Start Call'}
+                </button>
+              )}
+              <p className="mt-3 text-center text-xs text-tertiary">
+                {inCall
+                  ? 'Speak naturally — Aarogya will guide you.'
+                  : 'Your microphone will be used for this call.'}
+              </p>
+            </div>
+          </footer>
+        </>
+      )}
     </div>
   )
 }

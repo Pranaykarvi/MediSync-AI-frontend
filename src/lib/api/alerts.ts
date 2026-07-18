@@ -10,8 +10,12 @@ export async function getAlerts(severity?: string): Promise<Alert[]> {
 
 export async function updateAlertStatus(
   id: string,
-  status: Alert['status']
+  status: Alert['status'],
+  note?: string
 ): Promise<Alert> {
-  const { data } = await apiClient.put<Alert>(`/alerts/${id}`, { status })
+  const { data } = await apiClient.put<Alert>(`/alerts/${id}`, {
+    status,
+    ...(note ? { note } : {}),
+  })
   return data
 }

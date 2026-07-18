@@ -56,10 +56,16 @@ function getRankConfig(rank: number) {
   }
 }
 
+export interface ModifyPayload {
+  reason?: OverrideReason
+  modifiedDiagnosis?: string
+  doctorNote?: string
+}
+
 export interface DiagnosisCardProps {
   diagnosis: DiagnosisCandidate
   onAccept?: () => void
-  onModify?: (reason?: OverrideReason) => void
+  onModify?: (payload: ModifyPayload) => void
   onReject?: (reason?: OverrideReason) => void
   className?: string
 }
@@ -76,6 +82,8 @@ export function DiagnosisCard({
   const [overrideMode, setOverrideMode] = useState<OverrideMode>('none')
   const [selectedReason, setSelectedReason] = useState<OverrideReasonCode | null>(null)
   const [otherNote, setOtherNote] = useState('')
+  const [modifiedName, setModifiedName] = useState('')
+  const [reasoningNote, setReasoningNote] = useState('')
 
   const confidencePct =
     diagnosis.confidence <= 1
@@ -92,17 +100,36 @@ export function DiagnosisCard({
       code: selectedReason,
       note: selectedReason === 'other' ? otherNote || undefined : undefined,
     }
-    if (overrideMode === 'reject') onReject?.(reason)
-    else onModify?.(reason)
-    setOverrideMode('none')
-    setSelectedReason(null)
-    setOtherNote('')
+    if (overrideMode === 'reject') {
+      onReject?.(reason)
+    } else {
+      onModify?.({
+        reason,
+        modifiedDiagnosis: modifiedName.trim() || diagnosis.diagnosisName,
+        doctorNote: reasoningNote.trim() || undefined,
+      })
+    }
+    handleOverrideCancel()
   }
 
   function handleOverrideCancel() {
     setOverrideMode('none')
     setSelectedReason(null)
     setOtherNote('')
+    setModifiedName('')
+    setReasoningNote('')
+  }
+
+  function openOverridePanel(mode: Exclude<OverrideMode, 'none'>) {
+    if (overrideMode === mode) {
+      handleOverrideCancel()
+      return
+    }
+    setOverrideMode(mode)
+    setSelectedReason(null)
+    setOtherNote('')
+    setModifiedName(mode === 'modify' ? diagnosis.diagnosisName : '')
+    setReasoningNote('')
   }
 
   return (
@@ -155,6 +182,23 @@ export function DiagnosisCard({
           </p>
         </div>
       </div>
+
+      {/* Doctor modification — shown once the diagnosis has been modified */}
+      {diagnosis.doctorDecision === 'modified' && (
+        <div className="border-t border-border-secondary border-l-[3px] border-l-warning px-6 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex shrink-0 items-center rounded-full border border-warning/40 px-2 py-0.5 text-[10px] font-medium text-warning">
+              Modified
+            </span>
+            <span className="text-sm font-semibold text-foreground">
+              {diagnosis.modifiedDiagnosis ?? diagnosis.diagnosisName}
+            </span>
+          </div>
+          {diagnosis.doctorNote && (
+            <p className="mt-1.5 text-xs leading-snug text-secondary">{diagnosis.doctorNote}</p>
+          )}
+        </div>
+      )}
 
       {/* Inline top evidence — single strongest source, always visible */}
       {topEvidence && (
@@ -266,7 +310,7 @@ export function DiagnosisCard({
         </button>
         <button
           type="button"
-          onClick={() => setOverrideMode((m) => m === 'modify' ? 'none' : 'modify')}
+          onClick={() => openOverridePanel('modify')}
           aria-label={`Modify diagnosis: ${diagnosis.diagnosisName}`}
           aria-expanded={overrideMode === 'modify'}
           className={cn(
@@ -279,7 +323,7 @@ export function DiagnosisCard({
         </button>
         <button
           type="button"
-          onClick={() => setOverrideMode((m) => m === 'reject' ? 'none' : 'reject')}
+          onClick={() => openOverridePanel('reject')}
           aria-label={`Reject diagnosis: ${diagnosis.diagnosisName}`}
           aria-expanded={overrideMode === 'reject'}
           className={cn(
@@ -307,6 +351,41 @@ export function DiagnosisCard({
               <p className="text-xs font-semibold text-secondary">
                 Why are you {overrideMode === 'reject' ? 'rejecting' : 'modifying'} this diagnosis?
               </p>
+              {overrideMode === 'modify' && (
+                <div className="space-y-3">
+                  <div>
+                    <label
+                      className="app-label"
+                      htmlFor={`modified-diagnosis-${diagnosis.id}`}
+                    >
+                      Modified diagnosis name
+                    </label>
+                    <input
+                      id={`modified-diagnosis-${diagnosis.id}`}
+                      type="text"
+                      value={modifiedName}
+                      onChange={(e) => setModifiedName(e.target.value)}
+                      className="app-input"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      className="app-label"
+                      htmlFor={`clinical-reasoning-${diagnosis.id}`}
+                    >
+                      Clinical reasoning
+                    </label>
+                    <textarea
+                      id={`clinical-reasoning-${diagnosis.id}`}
+                      rows={2}
+                      placeholder="Document your clinical reasoning…"
+                      value={reasoningNote}
+                      onChange={(e) => setReasoningNote(e.target.value)}
+                      className="app-textarea"
+                    />
+                  </div>
+                </div>
+              )}
               <fieldset className="space-y-2">
                 <legend className="sr-only">Override reason</legend>
                 {OVERRIDE_REASONS.map((r) => (

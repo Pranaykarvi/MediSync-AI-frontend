@@ -83,6 +83,42 @@ export async function exportCaseFhir(caseId: string): Promise<Blob> {
   return data as Blob
 }
 
+export interface NewLabResultPayload {
+  testName: string
+  value: string
+  unit: string
+  refLow: number
+  refHigh: number
+}
+
+export async function addCaseLabs(
+  caseId: string,
+  labs: NewLabResultPayload[]
+): Promise<unknown> {
+  const { data } = await apiClient.post(`/cases/${caseId}/labs`, labs)
+  return data
+}
+
+export interface NewVitalsPayload {
+  bpSystolic: number
+  bpDiastolic: number
+  heartRate: number
+  respiratoryRate: number
+  temperatureCelsius: number
+  spo2: number
+  weightKg: number
+  heightCm: number
+  bmi: number
+}
+
+export async function addCaseVitals(
+  caseId: string,
+  vitals: NewVitalsPayload
+): Promise<unknown> {
+  const { data } = await apiClient.post(`/cases/${caseId}/vitals`, vitals)
+  return data
+}
+
 export type DiagnosisDecision = 'accepted' | 'rejected' | 'modified'
 
 export interface DiagnosisDecisionPayload {

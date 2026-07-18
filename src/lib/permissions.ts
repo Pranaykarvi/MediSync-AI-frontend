@@ -8,6 +8,7 @@ export type AppRoute =
   | '/app/alerts'
   | '/app/prescriptions'
   | '/app/telemedicine'
+  | '/app/reception'
   | '/app/operations'
   | '/app/community-health'
   | '/app/analytics'
@@ -68,6 +69,13 @@ const MATRIX: Record<AppRoute, Record<OrgRole, AccessLevel>> = {
     front_desk: 'limited',
     community_health_worker: 'no',
   },
+  '/app/reception': {
+    hospital_admin: 'yes',
+    doctor: 'limited',
+    nurse: 'yes',
+    front_desk: 'yes',
+    community_health_worker: 'no',
+  },
   '/app/operations': {
     hospital_admin: 'yes',
     doctor: 'view',
@@ -85,7 +93,7 @@ const MATRIX: Record<AppRoute, Record<OrgRole, AccessLevel>> = {
   '/app/analytics': {
     hospital_admin: 'yes',
     doctor: 'limited',
-    nurse: 'no',
+    nurse: 'view',
     front_desk: 'no',
     community_health_worker: 'no',
   },

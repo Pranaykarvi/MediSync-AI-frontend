@@ -8,6 +8,8 @@ import {
   createVoiceSession,
   sendVoiceTurn,
 } from '@/lib/api/voice'
+import type { VoiceSession } from '@/lib/api/voice'
+import { useUltravoxCall } from '@/hooks/useUltravoxCall'
 
 interface DoctorDictationControlProps {
   caseId: string
@@ -16,6 +18,11 @@ interface DoctorDictationControlProps {
   className?: string
 }
 
+// ---------------------------------------------------------------------------
+// LEGACY PATH: browser SpeechRecognition. Only used when the voice session has
+// no metadata.ultravoxJoinUrl (older sessions). The Ultravox SDK path below is
+// the primary branch.
+// ---------------------------------------------------------------------------
 type BrowserSpeechRecognition = {
   lang: string
   interimResults: boolean
@@ -43,18 +50,36 @@ export function DoctorDictationControl({
   onNoteConfirmed,
   className,
 }: DoctorDictationControlProps) {
-  const [sessionId, setSessionId] = useState<string | null>(null)
+  const [session, setSession] = useState<VoiceSession | null>(null)
   const [listening, setListening] = useState(false)
   const [draft, setDraft] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null)
 
+  const {
+    status: uvStatus,
+    transcripts: uvTranscripts,
+    join,
+    leave,
+  } = useUltravoxCall()
+  // Indices of final user transcripts already forwarded to the backend.
+  const forwardedRef = useRef<Set<number>>(new Set())
+
+  const sessionId = session?.id ?? null
+  const ultravoxJoinUrl = session?.metadata?.ultravoxJoinUrl
+  const uvActive =
+    uvStatus === 'connecting' ||
+    uvStatus === 'idle' ||
+    uvStatus === 'listening' ||
+    uvStatus === 'thinking' ||
+    uvStatus === 'speaking'
+
   useEffect(() => {
     let cancelled = false
     createVoiceSession({ persona: 'doctor_dictation', caseId })
       .then((s) => {
-        if (!cancelled) setSessionId(s.id)
+        if (!cancelled) setSession(s)
       })
       .catch(() => undefined)
     return () => {
@@ -63,18 +88,20 @@ export function DoctorDictationControl({
   }, [caseId])
 
   const ensureSession = useCallback(async () => {
-    if (sessionId) return sessionId
+    if (session) return session
     const s = await createVoiceSession({ persona: 'doctor_dictation', caseId })
-    setSessionId(s.id)
-    return s.id
-  }, [caseId, sessionId])
+    setSession(s)
+    return s
+  }, [caseId, session])
 
   const handleTranscript = useCallback(
     async (text: string) => {
-      const sid = await ensureSession()
+      const s = await ensureSession()
       setBusy(true)
       try {
-        const result = await sendVoiceTurn(sid, text)
+        // Keep the server-side draft note accumulating. The returned reply
+        // text is ignored on the Ultravox path — Ultravox does the speaking.
+        const result = await sendVoiceTurn(s.id, text)
         if (result.session.draftNotes) setDraft(result.session.draftNotes)
       } finally {
         setBusy(false)
@@ -83,7 +110,34 @@ export function DoctorDictationControl({
     [ensureSession]
   )
 
-  const toggleListening = () => {
+  // PRIMARY PATH: forward final user transcripts from the Ultravox call so the
+  // server-side draft keeps accumulating.
+  useEffect(() => {
+    if (!sessionId) return
+    uvTranscripts.forEach((t, i) => {
+      if (t.speaker !== 'user' || !t.isFinal) return
+      if (forwardedRef.current.has(i)) return
+      forwardedRef.current.add(i)
+      void handleTranscript(t.text)
+    })
+  }, [uvTranscripts, sessionId, handleTranscript])
+
+  const toggleListening = async () => {
+    const s = await ensureSession().catch(() => null)
+    const joinUrl = s?.metadata?.ultravoxJoinUrl
+
+    // PRIMARY PATH: Ultravox call via the official SDK.
+    if (joinUrl) {
+      if (uvActive) {
+        await leave()
+      } else {
+        forwardedRef.current = new Set()
+        await join(joinUrl)
+      }
+      return
+    }
+
+    // LEGACY PATH: browser SpeechRecognition (sessions without a join URL).
     const SpeechRecognition = getSpeechRecognitionCtor()
     if (!SpeechRecognition) return
 
@@ -109,10 +163,18 @@ export function DoctorDictationControl({
     setListening(true)
   }
 
+  // Stop the legacy recognizer on unmount (the Ultravox hook auto-leaves).
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop()
+    }
+  }, [])
+
   const handleConfirm = async () => {
     if (!sessionId || !draft.trim()) return
     setBusy(true)
     try {
+      if (uvActive) await leave()
       await confirmDictationDraft(sessionId, authorName)
       setDraft('')
       setConfirmOpen(false)
@@ -121,6 +183,11 @@ export function DoctorDictationControl({
       setBusy(false)
     }
   }
+
+  const isDictating = ultravoxJoinUrl ? uvActive : listening
+  const liveText = uvActive
+    ? uvTranscripts.filter((t) => t.speaker === 'user' && !t.isFinal).at(-1)?.text
+    : undefined
 
   return (
     <>
@@ -132,23 +199,31 @@ export function DoctorDictationControl({
       >
         <button
           type="button"
-          onClick={toggleListening}
+          onClick={() => void toggleListening()}
           disabled={busy}
-          aria-pressed={listening}
-          aria-label={listening ? 'Stop dictation' : 'Start dictation'}
+          aria-pressed={isDictating}
+          aria-label={isDictating ? 'Stop dictation' : 'Start dictation'}
           className={cn(
             'flex h-10 w-10 items-center justify-center rounded-md border border-border-secondary transition-colors',
-            listening ? 'bg-foreground text-background' : 'bg-surface-secondary text-foreground hover:bg-background'
+            isDictating ? 'bg-foreground text-background' : 'bg-surface-secondary text-foreground hover:bg-background'
           )}
         >
-          {listening ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          {isDictating ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
         </button>
-        <div className="hidden sm:block min-w-[120px]">
+        <div className="hidden sm:block min-w-[120px] max-w-[220px]">
           <p className="text-xs font-medium text-foreground">
-            {listening ? 'Dictating…' : 'Dictate note'}
+            {uvStatus === 'connecting'
+              ? 'Connecting…'
+              : isDictating
+                ? 'Dictating…'
+                : 'Dictate note'}
           </p>
-          <p className="text-[10px] text-tertiary">
-            {draft ? `${draft.length} chars in draft` : 'Tap mic to start'}
+          <p className="text-[10px] text-tertiary truncate">
+            {liveText
+              ? liveText
+              : draft
+                ? `${draft.length} chars in draft`
+                : 'Tap mic to start'}
           </p>
         </div>
         {draft.trim().length > 0 && (
@@ -160,7 +235,7 @@ export function DoctorDictationControl({
             Review
           </button>
         )}
-        {listening && (
+        {isDictating && (
           <span className="flex gap-0.5 items-end h-4" aria-hidden>
             {[0, 1, 2].map((i) => (
               <span

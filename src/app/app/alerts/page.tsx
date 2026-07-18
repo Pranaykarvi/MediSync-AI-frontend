@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import axios from 'axios'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
   Info,
@@ -21,6 +23,7 @@ import { StatCard } from '@/components/ui/StatCard'
 import { useAlerts } from '@/hooks/useAlerts'
 import { useAlertStore } from '@/store/useAlertStore'
 import { updateAlertStatus } from '@/lib/api/alerts'
+import { EscalateDialog } from '@/components/alerts/escalate-dialog'
 import { toast } from 'sonner'
 import { AGENT_META } from '@/types/agent'
 import { cn, formatRelativeTime } from '@/lib/utils'
@@ -159,7 +162,17 @@ function AlertCard({
             </button>
           )}
           {!isDismissed && alert.status === 'active' && (
-            <button type="button" onClick={() => onDismiss(alert.id)} className="btn-secondary btn-sm inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onDismiss(alert.id)}
+              disabled={alert.severity === 'critical'}
+              title={
+                alert.severity === 'critical'
+                  ? 'Critical alerts cannot be dismissed — review or escalate instead'
+                  : undefined
+              }
+              className="btn-secondary btn-sm inline-flex items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+            >
               <X className="h-3.5 w-3.5" aria-hidden />
               Dismiss
             </button>
@@ -179,24 +192,58 @@ function AlertCard({
 
 export default function AlertsPage() {
   const [activeTab, setActiveTab] = useState<TabKey>('all')
+  const [escalateAlertId, setEscalateAlertId] = useState<string | null>(null)
+  const queryClient = useQueryClient()
   const { isLoading } = useAlerts()
   const alerts = useAlertStore((s) => s.alerts)
   const markAlertReviewed = useAlertStore((s) => s.markAlertReviewed)
   const dismissAlert = useAlertStore((s) => s.dismissAlert)
 
+  // Refetching re-runs useAlerts, whose effect calls setAlerts and recomputes
+  // unreadCriticalCount in the store.
+  const refreshAlerts = () => {
+    void queryClient.invalidateQueries({ queryKey: ['alerts'] })
+  }
+
   const handleReview = (id: string) => {
     markAlertReviewed(id)
-    void updateAlertStatus(id, 'reviewed').catch(() => toast.error('Failed to mark alert as reviewed'))
+    void updateAlertStatus(id, 'reviewed')
+      .catch(() => toast.error('Failed to mark alert as reviewed'))
+      .finally(refreshAlerts)
   }
 
   const handleEscalate = (id: string) => {
-    markAlertReviewed(id)
-    void updateAlertStatus(id, 'escalated').catch(() => toast.error('Failed to escalate alert'))
+    setEscalateAlertId(id)
+  }
+
+  const handleEscalateConfirm = async (note: string) => {
+    if (!escalateAlertId) return
+    try {
+      await updateAlertStatus(escalateAlertId, 'escalated', note || undefined)
+    } catch (err) {
+      toast.error('Failed to escalate alert')
+      throw err
+    } finally {
+      refreshAlerts()
+    }
   }
 
   const handleDismiss = (id: string) => {
+    const alert = alerts.find((a) => a.id === id)
+    if (alert?.severity === 'critical') {
+      toast.error('Critical alerts cannot be dismissed — review or escalate instead')
+      return
+    }
     dismissAlert(id)
-    void updateAlertStatus(id, 'dismissed').catch(() => toast.error('Failed to dismiss alert'))
+    void updateAlertStatus(id, 'dismissed')
+      .catch((err: unknown) => {
+        if (axios.isAxiosError(err) && err.response?.status === 400) {
+          toast.error('Critical alerts cannot be dismissed — review or escalate instead')
+        } else {
+          toast.error('Failed to dismiss alert')
+        }
+      })
+      .finally(refreshAlerts)
   }
 
   const counts = useMemo(
@@ -294,6 +341,12 @@ export default function AlertsPage() {
           ))}
         </div>
       )}
+
+      <EscalateDialog
+        open={escalateAlertId !== null}
+        onClose={() => setEscalateAlertId(null)}
+        onConfirm={handleEscalateConfirm}
+      />
     </div>
   )
 }

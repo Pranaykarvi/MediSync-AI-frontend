@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import axios from 'axios'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Check,
+  CheckCircle,
   ChevronRight,
   ChevronLeft,
   User,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { createCase, triggerPipeline, uploadCaseDocument } from '@/lib/api/cases'
+import { getPatient } from '@/lib/api/patients'
 import { MonoValue } from '@/components/ui/MonoValue'
 import {
   LanguageSelector,
@@ -220,9 +222,10 @@ function StepIndicator({
   )
 }
 
-export default function NewCasePage() {
+function NewCaseWizard() {
   const router = useRouter()
   const queryClient = useQueryClient()
+  const searchParams = useSearchParams()
   const [currentStep, setCurrentStep] = useState(1)
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
   const [formData, setFormData] = useState<FormData>(INITIAL_FORM)
@@ -230,6 +233,56 @@ export default function NewCasePage() {
   const [analyzing, setAnalyzing] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [createdCaseId, setCreatedCaseId] = useState<string | null>(null)
+  const [linkedPatientId, setLinkedPatientId] = useState<string | null>(null)
+
+  // --- Prefill support (?prefill=true&patientId=&chiefComplaint=&symptoms=a,b) ---
+  const isPrefill = searchParams.get('prefill') === 'true'
+  const prefillPatientId = isPrefill ? searchParams.get('patientId') : null
+
+  const { data: prefillPatient, isError: prefillPatientError } = useQuery({
+    queryKey: ['patients', prefillPatientId],
+    queryFn: () => getPatient(prefillPatientId as string),
+    enabled: Boolean(prefillPatientId),
+  })
+
+  const prefillApplied = useRef(false)
+  useEffect(() => {
+    if (!isPrefill || prefillApplied.current) return
+    // Wait for the patient lookup before applying (unless it failed or was absent)
+    if (prefillPatientId && !prefillPatient && !prefillPatientError) return
+    prefillApplied.current = true
+
+    const chiefComplaint = searchParams.get('chiefComplaint') ?? ''
+    const symptoms = (searchParams.get('symptoms') ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+
+    setFormData((d) => ({
+      ...d,
+      patient: prefillPatient
+        ? {
+            abhaId: prefillPatient.abhaId ?? '',
+            name: prefillPatient.name,
+            age: String(prefillPatient.age),
+            gender: prefillPatient.gender,
+            contact: prefillPatient.contact,
+            district: prefillPatient.location.district,
+            state: prefillPatient.location.state,
+            language: prefillPatient.language || 'en',
+          }
+        : d.patient,
+      chiefComplaint: chiefComplaint || d.chiefComplaint,
+      symptoms: Array.from(new Set([...d.symptoms, ...symptoms])),
+    }))
+
+    if (prefillPatient) {
+      setLinkedPatientId(prefillPatient.id)
+      // Patient is confirmed — collapse the ABHA lookup step and start at Symptoms
+      setCompletedSteps((prev) => new Set([...prev, 1]))
+      setCurrentStep(2)
+    }
+  }, [isPrefill, prefillPatient, prefillPatientError, prefillPatientId, searchParams])
 
   const markCompleted = (step: number) =>
     setCompletedSteps((prev) => new Set([...prev, step]))
@@ -253,7 +306,7 @@ export default function NewCasePage() {
     setAnalyzing(true)
     try {
       const created = await createCase({
-        patientId: formData.patient.abhaId || undefined,
+        patientId: linkedPatientId ?? (formData.patient.abhaId || undefined),
         patientAbhaId: formData.patient.abhaId || undefined,
         patientName: formData.patient.name,
         patientAge: formData.patient.age,
@@ -420,6 +473,20 @@ export default function NewCasePage() {
 
         {currentStep === 1 && (
           <div className="space-y-6">
+            {linkedPatientId ? (
+              <div className="flex items-center gap-3 rounded-lg border border-success/30 bg-surface-secondary p-4">
+                <CheckCircle className="h-5 w-5 shrink-0 text-success" aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">
+                    {formData.patient.name}
+                  </p>
+                  <p className="text-xs text-tertiary">
+                    Patient confirmed from health record ·{' '}
+                    <span className="font-mono">{linkedPatientId}</span>
+                  </p>
+                </div>
+              </div>
+            ) : (
             <div className="rounded-lg border border-border-secondary bg-surface-secondary p-4">
               <p className="text-sm font-medium text-foreground mb-3">ABHA Lookup</p>
               <div className="flex gap-2">
@@ -448,6 +515,7 @@ export default function NewCasePage() {
                 Mock lookup populates Rajesh Kumar from ABDM registry.
               </p>
             </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -603,7 +671,7 @@ export default function NewCasePage() {
             <div>
               <p className="text-sm font-medium text-secondary mb-3">Associated Symptoms</p>
               <div className="flex flex-wrap gap-2">
-                {SYMPTOM_OPTIONS.map((symptom) => {
+                {Array.from(new Set([...SYMPTOM_OPTIONS, ...formData.symptoms])).map((symptom) => {
                   const selected = formData.symptoms.includes(symptom)
                   return (
                     <button
@@ -840,5 +908,19 @@ export default function NewCasePage() {
         )}
       </div>
     </div>
+  )
+}
+
+export default function NewCasePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[40vh] items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-tertiary" aria-hidden />
+        </div>
+      }
+    >
+      <NewCaseWizard />
+    </Suspense>
   )
 }

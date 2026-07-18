@@ -49,9 +49,27 @@ export async function createReferral(payload: Partial<Referral>): Promise<Referr
   return data
 }
 
-export async function completeHomeVisit(visitId: string): Promise<HomeVisit> {
+export interface CompleteVisitVitals {
+  bpSystolic?: number
+  bpDiastolic?: number
+  heartRate?: number
+  temperature?: number
+  spo2?: number
+}
+
+export interface CompleteVisitPayload {
+  vitals: CompleteVisitVitals
+  notes?: string
+  vitalsRecorded: boolean
+}
+
+export async function completeHomeVisit(
+  visitId: string,
+  payload: CompleteVisitPayload
+): Promise<HomeVisit> {
   const { data } = await apiClient.patch<HomeVisit>(
-    `/community-health/visits/${visitId}/complete`
+    `/community-health/visits/${visitId}/complete`,
+    payload
   )
   return data
 }

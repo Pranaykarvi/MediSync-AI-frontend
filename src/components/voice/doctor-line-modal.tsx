@@ -7,7 +7,13 @@ import { VoiceSessionOrb } from './voice-session-orb'
 import { createDoctorLineSession, sendVoiceTurn } from '@/lib/api/voice'
 import type { VoiceSession } from '@/lib/api/voicePublic'
 import type { AgentState } from './voice-session-orb'
+import { useUltravoxCall, type UltravoxCallStatus } from '@/hooks/useUltravoxCall'
 
+// ---------------------------------------------------------------------------
+// LEGACY PATH: browser SpeechRecognition + speechSynthesis. Only used when the
+// voice session has no metadata.ultravoxJoinUrl (older sessions). The Ultravox
+// SDK path is the primary branch.
+// ---------------------------------------------------------------------------
 // Minimal local type covering the Web Speech API surface we use
 type BrowserSR = {
   lang: string
@@ -40,6 +46,19 @@ interface DoctorLineModalProps {
 // Clinical blue pair for the orb — distinct from Aarogya's default
 const ORB_COLORS: [string, string] = ['#3B82F6', '#06B6D4']
 
+function ultravoxStatusToAgentState(status: UltravoxCallStatus): AgentState {
+  switch (status) {
+    case 'listening':
+      return 'listening'
+    case 'thinking':
+      return 'thinking'
+    case 'speaking':
+      return 'talking'
+    default:
+      return null
+  }
+}
+
 export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineModalProps) {
   const [session, setSession] = useState<VoiceSession | null>(null)
   const [agentState, setAgentState] = useState<AgentState>(null)
@@ -50,15 +69,39 @@ export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineM
   const recognitionRef = useRef<BrowserSR | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  // Create session on mount
+  const {
+    status: uvStatus,
+    transcripts: uvTranscripts,
+    join,
+    leave,
+  } = useUltravoxCall()
+  // Indices of final user transcripts already forwarded to the backend.
+  const forwardedRef = useRef<Set<number>>(new Set())
+
+  const isUltravox = Boolean(session?.metadata?.ultravoxJoinUrl)
+  const uvConnected =
+    uvStatus === 'connecting' ||
+    uvStatus === 'idle' ||
+    uvStatus === 'listening' ||
+    uvStatus === 'thinking' ||
+    uvStatus === 'speaking'
+
+  // Create session on mount; PRIMARY PATH joins the Ultravox call immediately.
   useEffect(() => {
     let cancelled = false
     async function init() {
       try {
         const s = await createDoctorLineSession(patientId)
-        if (!cancelled) {
-          setSession(s)
-          setStarting(false)
+        if (cancelled) return
+        setSession(s)
+        setStarting(false)
+        const joinUrl = s.metadata?.ultravoxJoinUrl
+        if (joinUrl) {
+          try {
+            await join(joinUrl)
+          } catch {
+            if (!cancelled) toast.error('Failed to connect voice call')
+          }
         }
       } catch {
         if (!cancelled) {
@@ -69,15 +112,47 @@ export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineM
     }
     void init()
     return () => { cancelled = true }
-  }, [patientId, onClose])
+  }, [patientId, onClose, join])
+
+  // Derived UI state for the Ultravox path
+  const displayTranscript = isUltravox
+    ? uvTranscripts
+        .filter((t) => t.isFinal)
+        .map((t) => ({
+          speaker: t.speaker === 'agent' ? ('assistant' as const) : ('user' as const),
+          text: t.text,
+        }))
+    : transcript
+  const displayInterim = isUltravox
+    ? uvTranscripts.filter((t) => !t.isFinal).at(-1)?.text ?? ''
+    : interimText
+  const displayAgentState = isUltravox ? ultravoxStatusToAgentState(uvStatus) : agentState
 
   // Scroll transcript to bottom on new entries
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [transcript])
+  }, [displayTranscript.length])
 
+  // PRIMARY PATH: forward final user transcripts so the server-side safety
+  // interrupt / audit path still runs. The returned reply text/audio is NOT
+  // used for speaking — Ultravox handles the audio — we only log it.
+  useEffect(() => {
+    if (!isUltravox || !session) return
+    uvTranscripts.forEach((t, i) => {
+      if (t.speaker !== 'user' || !t.isFinal) return
+      if (forwardedRef.current.has(i)) return
+      forwardedRef.current.add(i)
+      sendVoiceTurn(session.id, t.text)
+        .then((result) => {
+          console.debug('[doctor-line] server turn reply (unused for speech):', result.turn.assistantText)
+        })
+        .catch(() => undefined)
+    })
+  }, [uvTranscripts, isUltravox, session])
+
+  // LEGACY PATH: send a turn to the backend and speak the reply locally.
   const sendTurn = useCallback(async (text: string) => {
     if (!session || !text.trim()) return
     setTranscript(prev => [...prev, { speaker: 'user', text }])
@@ -102,7 +177,8 @@ export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineM
     }
   }, [session])
 
-  const startListening = useCallback(() => {
+  // LEGACY PATH: browser SpeechRecognition capture.
+  const startLegacyListening = useCallback(() => {
     const SRCtor = getSpeechRecognitionCtor()
     if (!SRCtor) { toast.error('Speech recognition not supported in this browser'); return }
     const rec = new SRCtor()
@@ -127,12 +203,34 @@ export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineM
     setAgentState('listening')
   }, [sendTurn])
 
-  const stopListening = useCallback(() => {
+  const stopLegacyListening = useCallback(() => {
     recognitionRef.current?.stop()
     setIsListening(false)
   }, [])
 
-  // Clean up speech on unmount
+  // Mic button: on the Ultravox path this hangs up / rejoins the live call; on
+  // the legacy path it toggles browser speech recognition.
+  const handleMicToggle = useCallback(() => {
+    if (isUltravox) {
+      const joinUrl = session?.metadata?.ultravoxJoinUrl
+      if (uvConnected) {
+        void leave()
+      } else if (joinUrl) {
+        forwardedRef.current = new Set()
+        void join(joinUrl).catch(() => toast.error('Failed to reconnect voice call'))
+      }
+      return
+    }
+    if (isListening) stopLegacyListening()
+    else startLegacyListening()
+  }, [isUltravox, session, uvConnected, leave, join, isListening, stopLegacyListening, startLegacyListening])
+
+  const handleClose = useCallback(() => {
+    void leave()
+    onClose()
+  }, [leave, onClose])
+
+  // Clean up speech on unmount (the Ultravox hook auto-leaves its call).
   useEffect(() => {
     return () => {
       recognitionRef.current?.stop()
@@ -141,6 +239,8 @@ export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineM
       }
     }
   }, [])
+
+  const micActive = isUltravox ? uvConnected : isListening
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -153,7 +253,7 @@ export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineM
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="rounded-lg p-1.5 text-tertiary transition-colors hover:bg-surface-secondary hover:text-foreground"
             aria-label="Close"
           >
@@ -170,29 +270,30 @@ export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineM
           ) : (
             <VoiceSessionOrb
               colors={ORB_COLORS}
-              agentState={agentState}
+              agentState={displayAgentState}
               className="h-48 w-48"
             />
           )}
           <p className="text-sm text-secondary">
             {starting ? 'Starting session…' :
-             agentState === 'listening' ? 'Listening…' :
-             agentState === 'thinking' ? 'Thinking…' :
-             agentState === 'talking' ? 'Speaking…' :
+             isUltravox && uvStatus === 'connecting' ? 'Connecting…' :
+             displayAgentState === 'listening' ? 'Listening…' :
+             displayAgentState === 'thinking' ? 'Thinking…' :
+             displayAgentState === 'talking' ? 'Speaking…' :
              'Ask about this patient'}
           </p>
-          {interimText && (
-            <p className="max-w-xs text-center text-sm italic text-tertiary">{interimText}</p>
+          {displayInterim && (
+            <p className="max-w-xs text-center text-sm italic text-tertiary">{displayInterim}</p>
           )}
         </div>
 
         {/* Transcript */}
-        {transcript.length > 0 && (
+        {displayTranscript.length > 0 && (
           <div
             ref={scrollRef}
             className="mx-4 mb-4 max-h-48 space-y-2 overflow-y-auto rounded-xl border border-border-secondary bg-surface-secondary p-3"
           >
-            {transcript.map((entry, i) => (
+            {displayTranscript.map((entry, i) => (
               <div key={i} className={`flex gap-2 ${entry.speaker === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div
                   className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
@@ -212,20 +313,20 @@ export function DoctorLineModal({ patientId, patientName, onClose }: DoctorLineM
         <div className="flex items-center justify-center gap-4 border-t border-border-secondary px-5 py-4">
           <button
             type="button"
-            onClick={isListening ? stopListening : startListening}
-            disabled={starting || agentState === 'thinking' || agentState === 'talking'}
+            onClick={handleMicToggle}
+            disabled={starting || (!isUltravox && (agentState === 'thinking' || agentState === 'talking'))}
             className={`flex h-14 w-14 items-center justify-center rounded-full transition-all disabled:opacity-40 ${
-              isListening
+              micActive
                 ? 'bg-red-500/20 text-red-400 ring-2 ring-red-500/40 hover:bg-red-500/30'
                 : 'bg-blue-600 text-white hover:bg-blue-500'
             }`}
-            aria-label={isListening ? 'Stop' : 'Start speaking'}
+            aria-label={micActive ? 'Stop' : 'Start speaking'}
           >
-            {isListening ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+            {micActive ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
           </button>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-secondary text-tertiary hover:bg-surface-tertiary"
             aria-label="End session"
           >

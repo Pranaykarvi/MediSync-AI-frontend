@@ -22,8 +22,9 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import {
   useCommunityDashboard,
   useCaptureCommunityVitals,
-  useCompleteHomeVisit,
 } from '@/hooks/useCommunityHealth'
+import { CompleteVisitDialog } from '@/components/community-health/complete-visit-dialog'
+import type { HomeVisit } from '@/lib/api/communityHealth'
 import { formatDate, formatRelativeTime } from '@/lib/utils'
 
 function riskVariant(level: string) {
@@ -97,7 +98,7 @@ function FieldMap({ patients }: { patients: { village: string; riskLevel: string
 export default function CommunityHealthPage() {
   const { data, isLoading, isError, refetch, isFetching } = useCommunityDashboard()
   const vitalsMutation = useCaptureCommunityVitals()
-  const completeVisitMutation = useCompleteHomeVisit()
+  const [completingVisit, setCompletingVisit] = useState<HomeVisit | null>(null)
 
   const [vitals, setVitals] = useState({
     patientSearch: '',
@@ -270,15 +271,7 @@ export default function CommunityHealthPage() {
                       </MonoValue>
                       <button
                         type="button"
-                        disabled={completeVisitMutation.isPending}
-                        onClick={async () => {
-                          try {
-                            await completeVisitMutation.mutateAsync(v.id)
-                            toast.success(`Visit marked complete for ${v.patientName}`)
-                          } catch {
-                            toast.error('Failed to complete visit')
-                          }
-                        }}
+                        onClick={() => setCompletingVisit(v)}
                         className="btn-secondary btn-sm inline-flex items-center gap-1"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -390,6 +383,12 @@ export default function CommunityHealthPage() {
           </PanelBody>
         </Panel>
       </div>
+
+      <CompleteVisitDialog
+        open={completingVisit !== null}
+        onClose={() => setCompletingVisit(null)}
+        visit={completingVisit}
+      />
     </div>
   )
 }

@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Upload,
   Eye,
+  Plus,
 } from 'lucide-react'
 import { TriageBadge } from '@/components/clinical/TriageBadge'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -37,6 +38,8 @@ import { AgentDebatePanel } from '@/components/clinical/agent-debate-panel'
 import { DoctorDictationControl } from '@/components/voice/doctor-dictation-control'
 import { DocumentPreviewModal } from '@/components/clinical/document-preview-modal'
 import { AssignDoctorControl } from '@/components/clinical/AssignDoctorControl'
+import { AddLabResultsDialog } from '@/components/clinical/add-lab-results-dialog'
+import { UpdateVitalsDialog } from '@/components/clinical/update-vitals-dialog'
 import { useCase, useDiagnosisDecision } from '@/hooks/useCases'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import {
@@ -50,7 +53,7 @@ import { vitalsToGrid, latestVitals } from '@/lib/clinical-utils'
 import { cn, formatRelativeTime, formatDate } from '@/lib/utils'
 import { AGENT_META } from '@/types/agent'
 import type { AgentId, AgentStatus } from '@/types/agent'
-import type { EvidenceItem, PipelineStatus, UploadedDocument } from '@/types/case'
+import type { EvidenceItem, LabResult, PipelineStatus, UploadedDocument } from '@/types/case'
 
 const TABS = [
   'Overview',
@@ -154,6 +157,8 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
   const [criticalAcknowledged, setCriticalAcknowledged] = useState(false)
   const [noteDraft, setNoteDraft] = useState('')
   const [previewDoc, setPreviewDoc] = useState<UploadedDocument | null>(null)
+  const [labsDialogOpen, setLabsDialogOpen] = useState(false)
+  const [vitalsDialogOpen, setVitalsDialogOpen] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const invalidateCase = () => {
@@ -244,7 +249,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `case-${id}-fhir.json`
+      a.download = `medisync-case-${id}-fhir.json`
       a.click()
       URL.revokeObjectURL(url)
       toast.success('FHIR bundle downloaded')
@@ -280,6 +285,30 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
           : caseData.interAgentAgreementScore
       )
     : 0
+
+  const labRows = useMemo(
+    () =>
+      (caseData?.labResults ?? []).map((lab) => {
+        const raw = lab as Partial<LabResult> & {
+          testName?: string
+          refLow?: number
+          refHigh?: number
+        }
+        const refMin = raw.referenceMin ?? raw.refLow
+        const refMax = raw.referenceMax ?? raw.refHigh
+        return {
+          name: raw.name ?? raw.testName ?? 'Unknown test',
+          value: raw.value ?? '—',
+          unit: raw.unit ?? '',
+          reference:
+            refMin != null && refMax != null && !(refMin === 0 && refMax === 0)
+              ? `${refMin}–${refMax}`
+              : '—',
+          recordedAt: raw.recordedAt,
+        }
+      }),
+    [caseData]
+  )
 
   const allDrugWarnings = useMemo(
     () => caseData?.differential?.flatMap((d) => d.drugWarnings ?? []) ?? [],
@@ -359,6 +388,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             {canAssignDoctor && (
               <AssignDoctorControl
                 caseId={caseData.id}
+                currentDoctorId={caseData.assignedDoctorId}
                 currentDoctorName={caseData.assignedDoctorName}
               />
             )}
@@ -430,14 +460,25 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                     pipelineComplete={caseData.pipelineStatus === 'complete'}
                   />
 
-                  {latest && (
-                    <div className="card p-6">
-                      <p className="text-xs font-medium uppercase tracking-widest text-tertiary mb-3">
+                  <div className="card p-6">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <p className="text-xs font-medium uppercase tracking-widest text-tertiary">
                         Latest Vitals
                       </p>
-                      <VitalsGrid vitals={vitalsToGrid(latest)} compact />
+                      <button
+                        type="button"
+                        className="btn-secondary btn-sm"
+                        onClick={() => setVitalsDialogOpen(true)}
+                      >
+                        Update Vitals
+                      </button>
                     </div>
-                  )}
+                    {latest ? (
+                      <VitalsGrid vitals={vitalsToGrid(latest)} compact />
+                    ) : (
+                      <p className="text-sm text-tertiary">No vitals recorded yet.</p>
+                    )}
+                  </div>
 
                   <div>
                     <p className="text-xs font-medium uppercase tracking-widest text-tertiary mb-3">
@@ -477,11 +518,13 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                           payload: { decision: 'accepted' },
                         })
                       }
-                      onModify={(reason) =>
+                      onModify={({ reason, modifiedDiagnosis, doctorNote }) =>
                         diagnosisDecision.mutate({
                           dxId: dx.id,
                           payload: {
                             decision: 'modified',
+                            modifiedDiagnosis,
+                            doctorNote,
                             overrideReasonCode: reason?.code,
                             overrideReasonNote: reason?.note,
                           },
@@ -568,6 +611,60 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                   ) : (
                     <p className="text-sm text-tertiary">No medication warnings flagged by agents.</p>
                   )}
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-xs font-medium uppercase tracking-widest text-tertiary">
+                        Lab Results
+                      </p>
+                      <button
+                        type="button"
+                        className="btn-secondary btn-sm inline-flex items-center gap-1.5"
+                        onClick={() => setLabsDialogOpen(true)}
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden />
+                        Add Lab Results
+                      </button>
+                    </div>
+                    {labRows.length === 0 ? (
+                      <p className="text-sm text-tertiary py-4 text-center">
+                        No lab results recorded for this case yet.
+                      </p>
+                    ) : (
+                      <div className="overflow-x-auto rounded-xl border border-border-primary">
+                        <table className="w-full text-sm" aria-label="Case lab results">
+                          <thead>
+                            <tr className="border-b border-border-primary bg-background text-left text-xs text-tertiary">
+                              <th className="px-3 py-2 font-medium">Test</th>
+                              <th className="px-3 py-2 font-medium">Value</th>
+                              <th className="px-3 py-2 font-medium">Unit</th>
+                              <th className="px-3 py-2 font-medium">Reference</th>
+                              <th className="px-3 py-2 font-medium">Recorded</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {labRows.map((row, i) => (
+                              <tr key={i} className="border-b border-border-secondary last:border-b-0">
+                                <td className="px-3 py-2 text-foreground">{row.name}</td>
+                                <td className="px-3 py-2">
+                                  <MonoValue size="xs">{String(row.value)}</MonoValue>
+                                </td>
+                                <td className="px-3 py-2 text-tertiary">{row.unit}</td>
+                                <td className="px-3 py-2">
+                                  <MonoValue size="xs" className="text-tertiary">
+                                    {row.reference}
+                                  </MonoValue>
+                                </td>
+                                <td className="px-3 py-2 text-xs text-tertiary">
+                                  {row.recordedAt ? formatRelativeTime(row.recordedAt) : '—'}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -653,6 +750,17 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
                 document={previewDoc}
                 open={previewDoc !== null}
                 onClose={() => setPreviewDoc(null)}
+              />
+              <AddLabResultsDialog
+                open={labsDialogOpen}
+                onClose={() => setLabsDialogOpen(false)}
+                caseId={id}
+              />
+              <UpdateVitalsDialog
+                open={vitalsDialogOpen}
+                onClose={() => setVitalsDialogOpen(false)}
+                caseId={id}
+                latestVitals={latest}
               />
               {activeTab === 'Notes' && (
                 <div className="space-y-4">

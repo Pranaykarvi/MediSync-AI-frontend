@@ -2,22 +2,26 @@
 
 import { use, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { AlertTriangle, FileText, Phone } from 'lucide-react'
-import { useQueries } from '@tanstack/react-query'
+import { AlertTriangle, FileText, Phone, PhoneIncoming } from 'lucide-react'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { PatientHeader, HealthTimeline } from '@/components/patient'
+import { PatientHeader } from '@/components/patient'
 import { PatientVaultPanel } from '@/components/patient/patient-vault-panel'
+import { PatientHealthSummaryBar } from '@/components/patients/patient-health-summary-bar'
+import { HealthTimeline } from '@/components/patients/health-timeline'
 import { LabTrendSparkline } from '@/components/charts/lab-trend-sparkline'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { DoctorLineModal } from '@/components/voice/doctor-line-modal'
+import { StartIntakeDialog } from '@/components/reception/start-intake-dialog'
 import { usePatient } from '@/hooks/usePatients'
 import { useCases } from '@/hooks/useCases'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { getCase } from '@/lib/api/cases'
-import { formatDate, formatRelativeTime, formatConfidence } from '@/lib/utils'
+import { getHealthTimeline, getHealthSummary } from '@/lib/api/patients'
+import { formatDate, formatConfidence } from '@/lib/utils'
 import type { Case } from '@/types/case'
 
 export default function PatientProfilePage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,6 +30,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
   const { data: allCases, isLoading: casesLoading } = useCases()
   const { data: currentUser } = useCurrentUser()
   const [patientLineOpen, setPatientLineOpen] = useState(false)
+  const [intakeDialogOpen, setIntakeDialogOpen] = useState(false)
 
   const patientCases = useMemo(
     () => (allCases ?? []).filter((c) => c.patientId === id),
@@ -50,11 +55,6 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [fullCaseQueries.map((q) => q.dataUpdatedAt).join(',')]
   )
-  const fullCaseById = useMemo(
-    () => new Map(fullCases.map((c) => [c.id, c])),
-    [fullCases]
-  )
-
   const labTrends = useMemo(() => {
     const plateletSeries: number[] = []
     const glucoseSeries: number[] = []
@@ -72,54 +72,17 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
     ].filter((s) => s.data.length > 0)
   }, [fullCases])
 
-  const timelineEvents = useMemo(() => {
-    type TimelineEvent = {
-      id: string
-      timestamp: string
-      type: 'case_opened' | 'vitals' | 'lab' | 'diagnosis' | 'prescription' | 'note' | 'pipeline' | 'alert' | 'consult'
-      title: string
-      description?: string
-      actor?: string
-    }
+  const { data: healthEvents, isLoading: timelineLoading } = useQuery({
+    queryKey: ['health-timeline', id],
+    queryFn: () => getHealthTimeline(id, { limit: 100 }),
+    staleTime: 30000,
+  })
 
-    const events: TimelineEvent[] = []
-
-    patientCases.forEach((c) => {
-      const full = fullCaseById.get(c.id)
-      events.push({
-        id: `${c.id}-opened`,
-        timestamp: formatRelativeTime(c.createdAt),
-        type: 'case_opened',
-        title: `Case opened — ${c.chiefComplaint}`,
-        description: c.topDiagnosis
-          ? `Top diagnosis: ${c.topDiagnosis} (${formatConfidence(c.topDiagnosisConfidence ?? 0)})`
-          : undefined,
-        actor: c.assignedDoctorName,
-      })
-      if (full?.pipelineStatus === 'complete') {
-        events.push({
-          id: `${c.id}-pipeline`,
-          timestamp: formatRelativeTime(c.updatedAt),
-          type: 'pipeline',
-          title: 'AI pipeline complete',
-          description: `${full.differential.length} differential diagnoses generated`,
-          actor: 'MediSync AI',
-        })
-      }
-      full?.vitals.slice(-1).forEach((v) => {
-        events.push({
-          id: v.id,
-          timestamp: formatRelativeTime(v.recordedAt),
-          type: 'vitals',
-          title: 'Vitals recorded',
-          description: `BP ${v.bpSystolic}/${v.bpDiastolic}, HR ${v.heartRate}, Temp ${v.temperatureCelsius}°C`,
-          actor: v.recordedBy,
-        })
-      })
-    })
-
-    return events.slice(0, 12)
-  }, [patientCases, fullCaseById])
+  const { data: healthSummary } = useQuery({
+    queryKey: ['health-summary', id],
+    queryFn: () => getHealthSummary(id),
+    staleTime: 60000,
+  })
 
   if (patientLoading || casesLoading) {
     return (
@@ -156,6 +119,12 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
         subtitle="Longitudinal clinical record"
         actions={
           <div className="flex items-center gap-2">
+            {['hospital_admin', 'front_desk', 'nurse'].includes(currentUser?.role ?? '') && (
+              <button type="button" onClick={() => setIntakeDialogOpen(true)} className="btn-secondary">
+                <PhoneIncoming className="h-4 w-4" />
+                Start Intake Call
+              </button>
+            )}
             {currentUser?.role === 'doctor' && (
               <button type="button" onClick={() => setPatientLineOpen(true)} className="btn-secondary">
                 <Phone className="h-4 w-4" />
@@ -182,6 +151,8 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
         department={activeCases[0]?.department}
         pipelineStatus={activeCases[0]?.pipelineStatus}
       />
+
+      {healthSummary && <PatientHealthSummaryBar summary={healthSummary} />}
 
       {patient.allergies.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-danger/40 bg-background px-4 py-3">
@@ -274,11 +245,15 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
 
       <section>
         <h2 className="font-display text-base font-semibold text-foreground mb-4">Health Timeline</h2>
-        {timelineEvents.length === 0 ? (
-          <p className="text-sm text-tertiary">No clinical events recorded yet.</p>
+        {timelineLoading ? (
+          <LoadingSkeleton variant="card" />
+        ) : !healthEvents || healthEvents.length === 0 ? (
+          <p className="text-sm text-tertiary">
+            No health record events yet — interactions will appear here automatically.
+          </p>
         ) : (
           <div className="card p-6">
-            <HealthTimeline events={timelineEvents} />
+            <HealthTimeline events={healthEvents} />
           </div>
         )}
       </section>
@@ -334,6 +309,14 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
           </div>
         )}
       </section>
+
+      {patient && (
+        <StartIntakeDialog
+          open={intakeDialogOpen}
+          onClose={() => setIntakeDialogOpen(false)}
+          defaultPatient={{ id: patient.id, name: patient.name, contact: patient.contact }}
+        />
+      )}
 
       {patientLineOpen && patient && (
         <DoctorLineModal

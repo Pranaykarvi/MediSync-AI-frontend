@@ -1,49 +1,42 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
-import { listOrgMembers } from '@/lib/api/org'
-import { useAssignDoctor } from '@/hooks/useCases'
+import { useState } from 'react'
+import { UserPlus } from 'lucide-react'
+import { AssignDoctorDialog } from './assign-doctor-dialog'
 
 interface AssignDoctorControlProps {
   caseId: string
+  currentDoctorId?: string
   currentDoctorName?: string
   className?: string
 }
 
 export function AssignDoctorControl({
   caseId,
+  currentDoctorId,
   currentDoctorName,
   className,
 }: AssignDoctorControlProps) {
-  const { data: members = [] } = useQuery({
-    queryKey: ['org-members'],
-    queryFn: listOrgMembers,
-    staleTime: 60_000,
-  })
-
-  const doctors = members.filter((m) => m.role === 'doctor' && m.status === 'active')
-  const mutation = useAssignDoctor(caseId)
-
-  if (doctors.length === 0) return null
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   return (
-    <select
-      className={`app-select app-input-sm ${className ?? ''}`}
-      defaultValue=""
-      disabled={mutation.isPending}
-      onChange={(e) => {
-        if (e.target.value) mutation.mutate(e.target.value)
-      }}
-      aria-label="Assign doctor"
-    >
-      <option value="" disabled>
-        {currentDoctorName ? `Dr. ${currentDoctorName}` : 'Assign doctor…'}
-      </option>
-      {doctors.map((d) => (
-        <option key={d.clerkUserId} value={d.clerkUserId}>
-          {d.name ?? d.email}
-        </option>
-      ))}
-    </select>
+    <>
+      <button
+        type="button"
+        className={`btn-secondary btn-sm inline-flex items-center gap-1.5 ${className ?? ''}`}
+        onClick={() => setDialogOpen(true)}
+        aria-label="Assign doctor"
+      >
+        <UserPlus className="h-3.5 w-3.5" aria-hidden />
+        {currentDoctorName ? `Dr. ${currentDoctorName}` : 'Assign doctor'}
+      </button>
+      <AssignDoctorDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        caseId={caseId}
+        currentDoctorId={currentDoctorId}
+        currentDoctorName={currentDoctorName}
+      />
+    </>
   )
 }

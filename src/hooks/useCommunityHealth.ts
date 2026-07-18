@@ -5,6 +5,7 @@ import {
   completeHomeVisit,
   createReferral,
   captureCommunityVitals,
+  type CompleteVisitPayload,
 } from '@/lib/api/communityHealth'
 
 export function useCommunityDashboard() {
@@ -25,7 +26,8 @@ export function useScheduleHomeVisit() {
 export function useCompleteHomeVisit() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: completeHomeVisit,
+    mutationFn: ({ visitId, payload }: { visitId: string; payload: CompleteVisitPayload }) =>
+      completeHomeVisit(visitId, payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['community-health'] }),
   })
 }
