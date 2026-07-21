@@ -1,8 +1,21 @@
-import { Inter, JetBrains_Mono, Libre_Baskerville } from 'next/font/google'
+import {
+  Inter,
+  JetBrains_Mono,
+  Libre_Baskerville,
+  Spectral,
+} from 'next/font/google'
 
 export const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+  display: 'swap',
+})
+
+export const spectral = Spectral({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-spectral',
   display: 'swap',
 })
 
