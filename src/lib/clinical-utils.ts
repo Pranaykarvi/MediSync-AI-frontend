@@ -1,4 +1,17 @@
 import type { Vitals } from '@/types/case'
+import type { AgentId } from '@/types/agent'
+
+/** Single source of truth for per-agent identity colours (CSS variables). */
+export const AGENT_COLORS: Record<AgentId, string> = {
+  nlp: 'var(--agent-nlp)',
+  hypothesis: 'var(--agent-hypothesis)',
+  lab: 'var(--agent-lab)',
+  drug: 'var(--agent-drug)',
+  temporal: 'var(--agent-temporal)',
+  evidence: 'var(--agent-evidence)',
+  imaging: 'var(--agent-imaging)',
+  epidemiological: 'var(--agent-epi)',
+}
 
 /** Normalize Vitals for legacy VitalsGrid component */
 export function vitalsToGrid(v: Vitals) {

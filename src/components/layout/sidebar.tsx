@@ -193,16 +193,20 @@ export function Sidebar({ className }: SidebarProps) {
 
       {!sidebarCollapsed && (
         <div className="border-b border-border-secondary px-3 py-2.5">
-          <div
-            className="flex h-8 cursor-default items-center gap-2 rounded-md border border-border-primary bg-background px-2.5 transition-colors duration-fast hover:border-foreground"
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent('medisync:open-command-palette'))
+            }
+            className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border border-border-primary bg-background px-2.5 transition-colors duration-fast hover:border-foreground"
             aria-label="Search or jump to… (Cmd+K)"
           >
             <Search className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
-            <span className="flex-1 truncate text-xs text-tertiary">Search or jump to…</span>
+            <span className="flex-1 truncate text-left text-xs text-tertiary">Search or jump to…</span>
             <kbd className="inline-flex shrink-0 items-center gap-px rounded border border-border-secondary px-1 py-0.5 text-[10px] leading-none text-tertiary">
               ⌘K
             </kbd>
-          </div>
+          </button>
         </div>
       )}
 

@@ -2,6 +2,7 @@
 
 import { AppShell } from '@/components/layout/AppShell'
 import { AlertsBootstrap } from '@/components/providers/AlertsBootstrap'
+import { CommandPalette } from '@/components/layout/CommandPalette'
 import { useAlertStore } from '@/store/useAlertStore'
 
 export function AppShellClient({ children }: { children: React.ReactNode }) {
@@ -11,6 +12,7 @@ export function AppShellClient({ children }: { children: React.ReactNode }) {
   return (
     <AppShell notificationCount={activeAlerts || unreadCriticalCount}>
       <AlertsBootstrap />
+      <CommandPalette />
       {children}
     </AppShell>
   )

@@ -651,6 +651,12 @@ function NewCaseWizard() {
                 <VoiceInputButton
                   isRecording={voiceRecording}
                   onToggle={setVoiceRecording}
+                  onTranscript={(text) =>
+                    setFormData((d) => ({
+                      ...d,
+                      chiefComplaint: d.chiefComplaint ? `${d.chiefComplaint} ${text}` : text,
+                    }))
+                  }
                 />
               </div>
               <textarea

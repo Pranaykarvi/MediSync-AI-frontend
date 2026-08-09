@@ -4,18 +4,8 @@ import { useState } from 'react'
 import { ChevronDown, ChevronUp, MessageSquare } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { AGENT_META, type AgentId } from '@/types/agent'
+import { AGENT_COLORS } from '@/lib/clinical-utils'
 import type { CaseConflict, DebateTranscriptEntry } from '@/types/case'
-
-const AGENT_COLORS: Record<AgentId, string> = {
-  nlp: 'var(--agent-nlp)',
-  hypothesis: 'var(--agent-hypothesis)',
-  lab: 'var(--agent-lab)',
-  drug: 'var(--agent-drug)',
-  temporal: 'var(--agent-temporal)',
-  evidence: 'var(--agent-evidence)',
-  imaging: 'var(--agent-imaging)',
-  epidemiological: 'var(--agent-epi)',
-}
 
 function speakerLabel(speaker: string): string {
   if (speaker === 'arbiter') return 'Orchestrator'
