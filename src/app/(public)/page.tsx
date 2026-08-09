@@ -371,7 +371,7 @@ function buildHTML() {
     </div>
     <div class="ms-ghost ms-navpill" data-anim style="display:flex;align-items:center;gap:2px;padding:5px 7px;border-radius:999px;opacity:0;animation:msBlurUp 1s ease-out .18s forwards">${navLinks}</div>
     <div style="display:flex;align-items:center;gap:10px">
-      <a href="/sign-in" data-anim style="font-family:'Inter',system-ui,sans-serif;font-weight:500;font-size:14px;color:rgba(255,255,255,.82);white-space:nowrap;opacity:0;animation:msBlurUp 1s ease-out .28s forwards">Sign in</a>
+      <a href="/sign-in" class="ms-ghost ms-btn" data-anim style="display:flex;align-items:center;font-family:'Inter',system-ui,sans-serif;font-weight:500;font-size:13.5px;padding:9px 22px;white-space:nowrap;opacity:0;animation:msBlurUp 1s ease-out .28s forwards">Sign in</a>
       <button type="button" data-nav="/demo" class="ms-ghost ms-btn" data-anim style="display:flex;align-items:center;gap:8px;padding:9px 22px;font-size:13.5px;opacity:0;animation:msBlurUp 1s ease-out .35s forwards"><span style="width:7px;height:7px;border-radius:50%;background:#E8601C;display:block"></span>Get a demo</button>
     </div>
   </nav>
