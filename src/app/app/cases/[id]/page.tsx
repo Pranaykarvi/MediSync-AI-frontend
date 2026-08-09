@@ -19,6 +19,7 @@ import {
   Upload,
   Eye,
   Plus,
+  Phone,
 } from 'lucide-react'
 import { TriageBadge } from '@/components/clinical/TriageBadge'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -36,6 +37,7 @@ import { RiskScorePanel } from '@/components/clinical/risk-score-panel'
 import { EvidenceTrail } from '@/components/clinical/evidence-trail'
 import { AgentDebatePanel } from '@/components/clinical/agent-debate-panel'
 import { DoctorDictationControl } from '@/components/voice/doctor-dictation-control'
+import { VoiceCallPanel } from '@/components/voice/VoiceCallPanel'
 import { DocumentPreviewModal } from '@/components/clinical/document-preview-modal'
 import { AssignDoctorControl } from '@/components/clinical/AssignDoctorControl'
 import { AddLabResultsDialog } from '@/components/clinical/add-lab-results-dialog'
@@ -159,6 +161,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
   const [previewDoc, setPreviewDoc] = useState<UploadedDocument | null>(null)
   const [labsDialogOpen, setLabsDialogOpen] = useState(false)
   const [vitalsDialogOpen, setVitalsDialogOpen] = useState(false)
+  const [showDoctorLine, setShowDoctorLine] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const invalidateCase = () => {
@@ -417,6 +420,15 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
             >
               <UserPlus className="h-3.5 w-3.5" aria-hidden />
               Refer
+            </button>
+            <button
+              type="button"
+              className="btn-secondary btn-sm inline-flex items-center gap-1.5"
+              aria-label="Call doctor line"
+              onClick={() => setShowDoctorLine(true)}
+            >
+              <Phone className="h-3.5 w-3.5" aria-hidden />
+              Call Doctor Line
             </button>
           </div>
         </header>
@@ -953,6 +965,18 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
         authorName={caseData.assignedDoctorName}
         onNoteConfirmed={() => void refetch()}
       />
+
+      {showDoctorLine && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-6">
+          <div className="h-[600px] w-full max-w-3xl">
+            <VoiceCallPanel
+              agentPersona="doctor_line"
+              caseId={id}
+              onEnd={() => setShowDoctorLine(false)}
+            />
+          </div>
+        </div>
+      )}
     </>
   )
 }

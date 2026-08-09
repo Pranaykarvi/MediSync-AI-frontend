@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   MapPin,
+  Mic,
   RefreshCw,
   Stethoscope,
   User,
@@ -24,6 +25,7 @@ import {
   useCaptureCommunityVitals,
 } from '@/hooks/useCommunityHealth'
 import { CompleteVisitDialog } from '@/components/community-health/complete-visit-dialog'
+import { VoiceCallPanel } from '@/components/voice/VoiceCallPanel'
 import type { HomeVisit } from '@/lib/api/communityHealth'
 import { formatDate, formatRelativeTime } from '@/lib/utils'
 
@@ -99,6 +101,7 @@ export default function CommunityHealthPage() {
   const { data, isLoading, isError, refetch, isFetching } = useCommunityDashboard()
   const vitalsMutation = useCaptureCommunityVitals()
   const [completingVisit, setCompletingVisit] = useState<HomeVisit | null>(null)
+  const [intakeOpen, setIntakeOpen] = useState(false)
 
   const [vitals, setVitals] = useState({
     patientSearch: '',
@@ -166,18 +169,28 @@ export default function CommunityHealthPage() {
         title="Community Health"
         subtitle="ASHA worker dashboard — field operations in Sector 7, Rajasthan"
         actions={
-          <button
-            type="button"
-            onClick={() => {
-              refetch()
-              toast.success('Field data synced')
-            }}
-            disabled={isFetching}
-            className="btn-secondary"
-          >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-            Sync Field Data
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setIntakeOpen(true)}
+              className="btn-primary"
+            >
+              <Mic className="h-4 w-4" />
+              Start Intake Call
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                refetch()
+                toast.success('Field data synced')
+              }}
+              disabled={isFetching}
+              className="btn-secondary"
+            >
+              <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+              Sync Field Data
+            </button>
+          </>
         }
       />
 
@@ -389,6 +402,14 @@ export default function CommunityHealthPage() {
         onClose={() => setCompletingVisit(null)}
         visit={completingVisit}
       />
+
+      {intakeOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-6">
+          <div className="h-[600px] w-full max-w-3xl">
+            <VoiceCallPanel agentPersona="patient_intake" onEnd={() => setIntakeOpen(false)} />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -19,6 +20,7 @@ import {
   ChevronUp,
   Plus,
   Search,
+  Calendar,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -27,6 +29,7 @@ import { useAlertStore } from '@/store/useAlertStore'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { canAccessNavItem } from '@/lib/permissions'
 import { UserMenu } from '@/components/layout/user-menu'
+import { VoiceCallPanel } from '@/components/voice/VoiceCallPanel'
 import type { OrgRole } from '@/types/user'
 
 const ROLE_LABEL: Record<OrgRole, string> = {
@@ -136,6 +139,8 @@ export function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname()
   const { sidebarCollapsed } = useUIStore()
   const { data: currentUser } = useCurrentUser()
+  const role = currentUser?.role
+  const [showSetu, setShowSetu] = useState(false)
   const activeAlertCount = useAlertStore(
     (s) => s.alerts.filter((a) => a.status === 'active').length
   )
@@ -240,6 +245,58 @@ export function Sidebar({ className }: SidebarProps) {
             </div>
           )
         })}
+
+        {(role === 'front_desk' || role === 'hospital_admin') && (
+          <div>
+            {!sidebarCollapsed && (
+              <div className="mb-1.5 px-2">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-tertiary">
+                  Booking
+                </p>
+              </div>
+            )}
+            <ul className="space-y-0.5" role="list">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setShowSetu(true)}
+                  className={cn(
+                    'group relative flex w-full items-center rounded-lg transition-colors duration-200',
+                    sidebarCollapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-8 px-3 gap-2.5',
+                    'text-secondary hover:bg-surface-secondary hover:text-foreground'
+                  )}
+                  aria-label={sidebarCollapsed ? 'Call Setu' : undefined}
+                  title={sidebarCollapsed ? 'Call Setu' : undefined}
+                >
+                  <Calendar
+                    className={cn(
+                      'shrink-0 text-tertiary group-hover:text-secondary',
+                      sidebarCollapsed ? 'h-[18px] w-[18px]' : 'h-4 w-4'
+                    )}
+                    aria-hidden
+                  />
+
+                  {!sidebarCollapsed && (
+                    <>
+                      <span className="min-w-0 flex-1 truncate text-left text-sm font-medium">
+                        Call Setu
+                      </span>
+                      <span className="ml-auto flex h-4 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-background px-1.5 text-2xs font-semibold text-primary">
+                        Booking
+                      </span>
+                    </>
+                  )}
+
+                  {sidebarCollapsed && (
+                    <div className="pointer-events-none absolute left-full ml-3 hidden rounded-md border border-border-primary bg-background px-2.5 py-1.5 text-xs font-medium text-foreground whitespace-nowrap shadow-sm group-hover:block z-50">
+                      Call Setu
+                    </div>
+                  )}
+                </button>
+              </li>
+            </ul>
+          </div>
+        )}
       </nav>
 
       <div
@@ -265,6 +322,14 @@ export function Sidebar({ className }: SidebarProps) {
           </div>
         )}
       </div>
+
+      {showSetu && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-6">
+          <div className="h-[600px] w-full max-w-3xl">
+            <VoiceCallPanel agentPersona="appointment_taker" onEnd={() => setShowSetu(false)} />
+          </div>
+        </div>
+      )}
     </aside>
   )
 }

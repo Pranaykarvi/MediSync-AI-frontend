@@ -44,8 +44,10 @@ function mapStatus(raw: string): UltravoxCallStatus {
 export interface UseUltravoxCallResult {
   status: UltravoxCallStatus
   transcripts: UltravoxTranscript[]
+  muted: boolean
   join: (joinUrl: string) => Promise<void>
   leave: () => Promise<void>
+  toggleMute: () => void
 }
 
 /**
@@ -55,7 +57,15 @@ export interface UseUltravoxCallResult {
 export function useUltravoxCall(): UseUltravoxCallResult {
   const [status, setStatus] = useState<UltravoxCallStatus>('idle')
   const [transcripts, setTranscripts] = useState<UltravoxTranscript[]>([])
+  const [muted, setMuted] = useState(false)
   const sessionRef = useRef<UltravoxSession | null>(null)
+
+  const toggleMute = useCallback(() => {
+    const session = sessionRef.current
+    if (!session) return
+    session.toggleMicMute()
+    setMuted(session.isMicMuted)
+  }, [])
 
   const leave = useCallback(async () => {
     const session = sessionRef.current
@@ -78,6 +88,7 @@ export function useUltravoxCall(): UseUltravoxCallResult {
       }
       setStatus('connecting')
       setTranscripts([])
+      setMuted(false)
 
       // Dynamic import keeps this SSR-safe (the SDK touches browser APIs).
       const { UltravoxSession } = await import('ultravox-client')
@@ -116,5 +127,5 @@ export function useUltravoxCall(): UseUltravoxCallResult {
     }
   }, [])
 
-  return { status, transcripts, join, leave }
+  return { status, transcripts, muted, join, leave, toggleMute }
 }

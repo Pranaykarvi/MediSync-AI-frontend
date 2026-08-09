@@ -16,6 +16,7 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { StatCard } from '@/components/ui/StatCard'
 import { Panel, PanelHeader, PanelBody } from '@/components/ui/Panel'
+import { VoiceQuickAction } from '@/components/voice/VoiceQuickAction'
 import { useCases } from '@/hooks/useCases'
 import { useAlerts } from '@/hooks/useAlerts'
 import {
@@ -292,6 +293,7 @@ export default function DashboardPage() {
           <Panel>
             <PanelHeader title="Quick Actions" />
             <PanelBody className="space-y-2">
+              <VoiceQuickAction />
               {[
                 { href: '/app/patients', label: 'Patient Registry', icon: Users },
                 { href: '/app/telemedicine', label: 'Schedule Teleconsult', icon: Video },
