@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Plus, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TeamMembersPanel } from '@/components/settings/TeamMembersPanel'
+import { CRDLThresholdCard } from '@/components/admin/CRDLThresholdCard'
 import { SettingsSubnav } from '@/components/settings/SettingsSubnav'
 import { MonoValue } from '@/components/ui/MonoValue'
 
@@ -214,6 +215,9 @@ export default function OrganizationSettingsPage() {
           </table>
         </div>
       </section>
+
+      {/* MACS-Dx adaptive debate threshold (CRDL) */}
+      <CRDLThresholdCard />
         </div>
       </div>
     </div>
