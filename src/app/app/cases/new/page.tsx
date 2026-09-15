@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import axios from 'axios'
+import { toast } from 'sonner'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Check,
@@ -332,6 +333,7 @@ function NewCaseWizard() {
             await uploadCaseDocument(created.id, entry.file)
           } catch (uploadErr) {
             console.error('Document upload failed', entry.name, uploadErr)
+            toast.error(`Could not upload ${entry.name} — case was still created`)
           }
         }
       }
@@ -356,7 +358,7 @@ function NewCaseWizard() {
       } else if (err instanceof Error) {
         message = err.message
       }
-      alert(message)
+      toast.error(message)
       return
     } finally {
       setAnalyzing(false)

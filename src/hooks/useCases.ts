@@ -22,6 +22,12 @@ export function useCase(id: string) {
     queryKey: ['cases', id],
     queryFn: () => getCase(id),
     enabled: Boolean(id),
+    // While the diagnostic pipeline is running, poll so the agent statuses and
+    // differential update live and the Re-analyze button re-enables on
+    // completion. Without this the case never refreshes after a trigger, so the
+    // button appears stuck on "Re-analyzing…" and the differential never shows.
+    refetchInterval: (query) =>
+      query.state.data?.pipelineStatus === 'running' ? 3000 : false,
   })
 }
 

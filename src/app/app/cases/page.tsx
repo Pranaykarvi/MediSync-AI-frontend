@@ -108,7 +108,7 @@ function SortableHeader({ label, field, sortField, sortDir, onSort }: SortableHe
 }
 
 export default function CasesPage() {
-  const { data: cases, isLoading } = useCases()
+  const { data: cases, isLoading, isError, refetch } = useCases()
   const { data: currentUser } = useCurrentUser()
   const canAssignDoctor = currentUser?.role === 'hospital_admin' || currentUser?.role === 'front_desk'
   const [search, setSearch] = useState('')
@@ -158,6 +158,16 @@ export default function CasesPage() {
 
   if (isLoading) {
     return <LoadingSkeleton variant="page" />
+  }
+
+  if (isError) {
+    return (
+      <EmptyState
+        title="Could not load cases"
+        description="The case list failed to load. The backend may be unreachable — check your connection and try again."
+        action={{ label: 'Retry', onClick: () => void refetch() }}
+      />
+    )
   }
 
   return (

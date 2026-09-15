@@ -11,6 +11,7 @@ import {
 import { PageHeader } from '@/components/layout/PageHeader'
 import { MonoValue } from '@/components/ui/MonoValue'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { StatCard } from '@/components/ui/StatCard'
 import { Panel, PanelHeader, PanelBody } from '@/components/ui/Panel'
 import { DiagnosticAccuracyChart } from '@/components/charts/diagnostic-accuracy-chart'
@@ -28,7 +29,7 @@ import {
 import { formatConfidence } from '@/lib/utils'
 
 export default function AnalyticsPage() {
-  const { data: summary, isLoading: summaryLoading } = useAnalyticsSummary()
+  const { data: summary, isLoading: summaryLoading, isError: summaryError, refetch: refetchSummary } = useAnalyticsSummary()
   const { data: accuracy, isLoading: accuracyLoading } = useDiagnosticAccuracy()
   const { data: calibration, isLoading: calibrationLoading } = useCalibrationData()
   const { data: disagreement, isLoading: disagreementLoading } = useAgentDisagreement()
@@ -45,6 +46,16 @@ export default function AnalyticsPage() {
 
   if (isLoading) {
     return <LoadingSkeleton variant="page" />
+  }
+
+  if (summaryError) {
+    return (
+      <EmptyState
+        title="Analytics unavailable"
+        description="Could not load analytics. The backend may be unreachable — check your connection and try again."
+        action={{ label: 'Retry', onClick: () => void refetchSummary() }}
+      />
+    )
   }
 
   const pipelineSeconds = summary

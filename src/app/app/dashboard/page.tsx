@@ -60,7 +60,7 @@ function ChartTooltip({ active, payload, label, suffix = '' }: TooltipProps<Valu
 }
 
 export default function DashboardPage() {
-  const { data: cases, isLoading: casesLoading } = useCases()
+  const { data: cases, isLoading: casesLoading, isError: casesError, refetch: refetchCases } = useCases()
   const { data: alerts, isLoading: alertsLoading } = useAlerts()
   const { data: summary, isLoading: summaryLoading } = useAnalyticsSummary()
   const { data: accuracySeries } = useDiagnosticAccuracy()
@@ -74,6 +74,16 @@ export default function DashboardPage() {
 
   if (casesLoading || alertsLoading || summaryLoading) {
     return <LoadingSkeleton variant="page" />
+  }
+
+  if (casesError) {
+    return (
+      <EmptyState
+        title="Dashboard unavailable"
+        description="Could not load dashboard data. The backend may be unreachable — check your connection and try again."
+        action={{ label: 'Retry', onClick: () => void refetchCases() }}
+      />
+    )
   }
 
   const activeCases = cases?.filter((c) => c.status === 'active' || c.status === 'critical').length ?? 0
