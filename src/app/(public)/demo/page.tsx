@@ -158,7 +158,7 @@ export default function DemoPage() {
             Demo
           </span>
         </div>
-        <Link href="/#request-demo" className="btn-primary btn-sm">
+        <Link href="/request-demo" className="btn-primary btn-sm">
           Request a Demo
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
@@ -382,7 +382,7 @@ export default function DemoPage() {
           MediSync AI analyses clinical notes, vitals, and lab data to generate differential
           diagnoses in under 90 seconds.
         </p>
-        <Link href="/#request-demo" className="btn-primary">
+        <Link href="/request-demo" className="btn-primary">
           Request a Demo
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>

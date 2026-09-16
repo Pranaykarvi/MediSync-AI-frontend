@@ -18,6 +18,7 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
   const isPublicRoute = createRouteMatcher([
     '/',
     '/demo(.*)',
+    '/request-demo(.*)', // public demo-request form → creates demo_requests for admin approval
     '/sign-in(.*)',
     '/reset-password', // custom forgot-password page — must be public AND reachable post-setActive()
     '/voice/intake(.*)', // patient intake call via SMS link — patients have no accounts
